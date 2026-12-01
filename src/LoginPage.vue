@@ -9,11 +9,16 @@
 
       <div class="relative z-10 h-full flex flex-col justify-between gap-10 px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
         <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="h-11 w-auto drop-shadow-[0_4px_16px_rgba(56,189,248,0.35)]" />
-          <p class="font-display font-bold tracking-tight leading-tight">
-            SITRIA <span class="text-slate-500 font-medium">— FSTI Institut Teknologi Kalimantan</span>
-          </p>
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="h-11 w-auto shrink-0 drop-shadow-[0_4px_16px_rgba(56,189,248,0.35)]" />
+            <p class="font-display font-bold tracking-tight leading-tight">
+              SITRIA <span class="hidden sm:inline text-slate-500 font-medium">— FSTI Institut Teknologi Kalimantan</span>
+            </p>
+          </div>
+          <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="shrink-0 rounded-xl bg-white/95 px-3 py-1.5 hover:bg-white transition-colors" title="Fakultas Sains dan Teknologi Informasi ITK">
+            <img :src="`${baseUrl}images/logo-fsti.png`" alt="FSTI ITK" class="h-7 w-auto" />
+          </a>
         </div>
 
         <!-- What + Why -->

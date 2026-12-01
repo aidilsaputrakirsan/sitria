@@ -60,6 +60,9 @@
             </a>
           </div>
         </div>
+        <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="block opacity-90 hover:opacity-100 transition-opacity" title="Fakultas Sains dan Teknologi Informasi ITK">
+          <img :src="`${baseUrl}images/logo-fsti.png`" alt="FSTI ITK" class="h-9 w-auto" />
+        </a>
         <div class="flex items-center gap-3">
           <img :src="`${baseUrl}images/profil.jpg`" alt="ADL" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
           <p class="text-xs text-slate-500 leading-tight flex-1">Dibuat oleh <span class="font-black text-slate-700">ADL</span></p>

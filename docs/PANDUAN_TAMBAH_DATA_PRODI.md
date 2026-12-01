@@ -13,8 +13,8 @@
               └──────────────────┘    └──────────────────────────────────────────────────┘
                                                           │
                                                           v
-                                              5. (otomatis) index.js
-                                              6. npm run build
+                                              5. npm run upload-data
+                                                 (kirim ke Supabase)
 ```
 
 **Yang perlu kamu buat manual hanya `lecturers.json`** (daftar dosen + SINTA ID).
@@ -92,39 +92,43 @@ Script ini akan:
 python scripts/build_expertise_data.py teknik-elektro
 
 # Generate research clusters (per prodi)
-python scripts/research_clustering.py teknik-elektro
+python scripts/build_clusters.py teknik-elektro
 
 # Generate research roadmap (gabungan semua prodi)
-python scripts/research_roadmap.py
+python scripts/build_roadmap.py
 ```
 
 Atau untuk generate semua prodi sekaligus:
 ```bash
 python scripts/build_expertise_data.py
-python scripts/research_clustering.py
-python scripts/research_roadmap.py
+python scripts/build_clusters.py
+python scripts/build_roadmap.py
 ```
 
-### Langkah 4: Tidak perlu mengubah `src/data/prodi/index.js`
+### Langkah 4: Kirim ke Supabase
 
-Sejak November 2026 registry prodi memakai `import.meta.glob`, jadi semua file
-`src/data/prodi/<slug>/*.json` terdeteksi otomatis. Status prodi dihitung sendiri:
+```bash
+npm run upload-data
+```
 
-| File yang ada | Status di dashboard |
+Situs membaca data dari Supabase, bukan dari file JSON lokal. File JSON di
+`src/data/` tidak di-commit (masuk `.gitignore`) dan berfungsi sebagai sumber + backup.
+**Tidak perlu `npm run build`, commit, atau push** untuk perubahan data. Cukup refresh situs.
+
+Status prodi dihitung otomatis dari data yang ter-upload:
+
+| Data yang ada | Status di dashboard |
 |---|---|
 | belum ada apa-apa | Belum ada data |
 | `lecturers.json` | Menunggu sinkron SINTA |
 | `lecturers.json` + `sinta_data.json` | Tersinkron (tampil di semua menu) |
 
-Yang perlu diubah di `index.js` hanya bila menambah **prodi atau jurusan baru** yang
-belum ada di daftar `PRODI` / `jurusanList`.
+`src/data/prodi/index.js` hanya perlu diubah bila menambah **prodi atau jurusan baru**
+yang belum ada di daftar `PRODI` / `jurusanList` (perubahan kode → commit + push).
 
-### Langkah 5: Build & Verifikasi
+### Langkah 5: Verifikasi
 
-```bash
-npm run build
-npm run dev
-```
+Buka situs (atau `npm run dev`), login, lalu cek menu prodi tersebut.
 
 ---
 
@@ -136,7 +140,7 @@ npm run dev
 ```bash
 python scripts/sinta_scraper.py teknik-elektro     # Hanya TE
 python scripts/build_expertise_data.py teknik-elektro
-python scripts/research_clustering.py teknik-elektro
+python scripts/build_clusters.py teknik-elektro
 ```
 
 Jika tanpa argument, baru semua prodi yang punya data diproses.
@@ -148,10 +152,10 @@ Jika tanpa argument, baru semua prodi yang punya data diproses.
    ```bash
    python scripts/sinta_scraper.py sistem-informasi
    python scripts/build_expertise_data.py sistem-informasi
-   python scripts/research_clustering.py sistem-informasi
-   python scripts/research_roadmap.py
+   python scripts/build_clusters.py sistem-informasi
+   python scripts/build_roadmap.py
    ```
-3. `npm run build`
+3. `npm run upload-data`
 
 **Data lama akan di-overwrite** dengan data fresh dari SINTA.
 
@@ -161,8 +165,9 @@ Jalankan ulang scraper untuk prodi tersebut:
 ```bash
 python scripts/sinta_scraper.py bisnis-digital
 python scripts/build_expertise_data.py bisnis-digital
-python scripts/research_clustering.py bisnis-digital
-python scripts/research_roadmap.py
+python scripts/build_clusters.py bisnis-digital
+python scripts/build_roadmap.py
+npm run upload-data
 ```
 
 ### Apa bedanya 4 script Python?
@@ -171,8 +176,8 @@ python scripts/research_roadmap.py
 |--------|-------|--------|--------|
 | `sinta_scraper.py` | lecturers.json | sinta_data.json | Scrape data dari website SINTA |
 | `build_expertise_data.py` | sinta_data.json | expertise_data.json | Extract keyword keahlian (TF-IDF) |
-| `research_clustering.py` | sinta_data.json | clusters_data.json | Kelompokkan riset (K-Means) |
-| `research_roadmap.py` | semua sinta_data.json | shared/roadmap_data.json | Analisis tren riset lintas prodi |
+| `build_clusters.py` | sinta_data.json | clusters_data.json | Kelompokkan riset (definisi klaster hasil kurasi AI) |
+| `build_roadmap.py` | semua sinta_data.json | shared/roadmap_data.json | Analisis tren riset lintas prodi (kurasi AI) |
 
 Urutan wajib: `sinta_scraper` dulu, baru 3 script analysis.
 
@@ -216,10 +221,10 @@ Tolong:
 1. Buat file lecturers.json di src/data/prodi/[slug]/
 2. Jalankan sinta_scraper.py untuk prodi ini
 3. Jalankan build_expertise_data.py untuk prodi ini
-4. Jalankan research_clustering.py untuk prodi ini
-5. Jalankan research_roadmap.py
-6. (Tidak perlu lagi) index.js mendeteksi file data secara otomatis
-7. Build dan verifikasi
+4. Jalankan build_clusters.py untuk prodi ini
+5. Jalankan build_roadmap.py
+6. Jalankan npm run upload-data
+7. Verifikasi di situs
 
 Lihat panduan di docs/PANDUAN_TAMBAH_DATA_PRODI.md
 ```
