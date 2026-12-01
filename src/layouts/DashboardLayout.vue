@@ -62,7 +62,8 @@
         </div>
         <div class="flex items-center gap-3">
           <img :src="`${baseUrl}images/profil.jpg`" alt="ADL" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
-          <p class="text-xs text-slate-500 leading-tight">Dibuat oleh <span class="font-black text-slate-700">ADL</span></p>
+          <p class="text-xs text-slate-500 leading-tight flex-1">Dibuat oleh <span class="font-black text-slate-700">ADL</span></p>
+          <button @click="logout" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition-colors">Keluar</button>
         </div>
       </div>
     </aside>
@@ -125,9 +126,11 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
 import ClickSpark from '../components/vue-bits/ClickSpark.vue'
+import { supabase } from '../lib/supabase.js'
 
 const mobileMenuOpen = ref(false)
 const baseUrl = import.meta.env.BASE_URL
+const logout = () => supabase.auth.signOut()
 const route = useRoute()
 
 // Tutup menu mobile setiap kali pindah halaman

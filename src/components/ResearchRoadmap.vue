@@ -147,7 +147,7 @@ import VChart, { THEME_KEY } from 'vue-echarts';
 
 use([CanvasRenderer, LineChart, TitleComponent, TooltipComponent, LegendComponent, GridComponent]);
 
-import roadmapData from '../data/shared/roadmap_data.json';
+import { sharedData } from '../data/prodi/index.js';
 import AiNote from './ui/AiNote.vue';
 
 export default {
@@ -163,26 +163,26 @@ export default {
   },
   computed: {
     hasData() {
-      return roadmapData?.sankey?.nodes?.length > 0;
+      return sharedData.roadmap_data?.sankey?.nodes?.length > 0;
     },
     metadata() {
-      return roadmapData?.metadata || {};
+      return sharedData.roadmap_data?.metadata || {};
     },
     timeline() {
-      return roadmapData?.timeline || [];
+      return sharedData.roadmap_data?.timeline || [];
     },
     timelineMax() {
       return Math.max(1, ...this.timeline.map(t => t.count || 0));
     },
     phases() {
-      return roadmapData?.phases || [];
+      return sharedData.roadmap_data?.phases || [];
     },
     topics() {
-      return roadmapData?.topics || [];
+      return sharedData.roadmap_data?.topics || [];
     },
     yearAxis() {
       // All years across timeline (continuous range, no gaps)
-      const years = (roadmapData?.timeline || []).map(t => t.year);
+      const years = (sharedData.roadmap_data?.timeline || []).map(t => t.year);
       if (!years.length) return [];
       const min = Math.min(...years);
       const max = Math.max(...years);
@@ -193,7 +193,7 @@ export default {
     nodeMap() {
       // Quick lookup: `${topic_id}|${year}` -> node (with titles)
       const m = {};
-      (roadmapData?.sankey?.nodes || []).forEach(n => {
+      (sharedData.roadmap_data?.sankey?.nodes || []).forEach(n => {
         m[`${n.topic_id}|${n.year}`] = n;
       });
       return m;

@@ -1,12 +1,15 @@
 // Registry prodi & jurusan FSTI.
 //
-// File data di src/data/prodi/<slug>/*.json dideteksi otomatis, jadi menambah prodi
-// cukup dengan membuat foldernya (lecturers.json dulu, lalu hasil pipeline scraper).
-// Tidak perlu lagi menambah baris import manual di sini.
+// Data diambil dari Supabase (tabel `datasets`) lewat loadData(), yang dipanggil
+// di main.js setelah user login dan SEBELUM aplikasi di-mount. Karena itu
+// prodiRegistry / prodiList / sharedData bisa langsung dipakai komponen seperti dulu.
+//
+// Menambah data prodi: taruh JSON di src/data/prodi/<slug>/ (folder ini tidak di-commit),
+// lalu jalankan `npm run upload-data`.
 
-const files = import.meta.glob('./*/*.json', { eager: true, import: 'default' })
+import { supabase } from '../../lib/supabase.js'
 
-// nama file -> kunci di registry (dipakai komponen)
+// nama file / key di database -> kunci di registry (dipakai komponen)
 const FILE_KEYS = {
   lecturers: 'config',
   sinta_data: 'sintaData',
@@ -40,15 +43,13 @@ const PRODI = [
   { slug: 'ilmu-aktuaria', name: 'Ilmu Aktuaria', code: 'AKT', jurusan: 'jsad' },
 ]
 
-export const prodiRegistry = Object.fromEntries(PRODI.map(p => [p.slug, Object.fromEntries(Object.values(FILE_KEYS).map(k => [k, null]))]))
-for (const [path, json] of Object.entries(files)) {
-  const [, slug, file] = path.match(/^\.\/([^/]+)\/([^/]+)\.json$/) || []
-  const key = FILE_KEYS[file]
-  if (slug && key) {
-    prodiRegistry[slug] ??= {}
-    prodiRegistry[slug][key] = json
-  }
-}
+// Diisi oleh loadData(). Objek/array-nya tetap sama (diisi in-place),
+// jadi import di komponen tetap valid.
+export const prodiRegistry = Object.fromEntries(
+  PRODI.map(p => [p.slug, Object.fromEntries(Object.values(FILE_KEYS).map(k => [k, null]))])
+)
+export const prodiList = []
+export const sharedData = {} // mis. sharedData.roadmap_data
 
 /**
  * status:
@@ -56,16 +57,36 @@ for (const [path, json] of Object.entries(files)) {
  *  - 'roster' : daftar dosen + SINTA ID sudah ada, menunggu sinkron SINTA
  *  - 'empty'  : belum ada data
  */
-export const prodiList = PRODI.map(p => {
-  const r = prodiRegistry[p.slug]
-  const status = r.sintaData ? 'ready' : r.config ? 'roster' : 'empty'
-  const jurusan = jurusanList.find(j => j.slug === p.jurusan)
-  return {
-    ...p,
-    jurusanSlug: p.jurusan,
-    jurusan: jurusan.name,
-    status,
-    hasData: status === 'ready',
-    lecturerCount: r.config?.lecturers?.length || 0,
+function buildProdiList() {
+  prodiList.length = 0
+  for (const p of PRODI) {
+    const r = prodiRegistry[p.slug]
+    const status = r.sintaData ? 'ready' : r.config ? 'roster' : 'empty'
+    const jurusan = jurusanList.find(j => j.slug === p.jurusan)
+    prodiList.push({
+      ...p,
+      jurusanSlug: p.jurusan,
+      jurusan: jurusan.name,
+      status,
+      hasData: status === 'ready',
+      lecturerCount: r.config?.lecturers?.length || 0,
+    })
   }
-})
+}
+
+export async function loadData() {
+  const { data, error } = await supabase.from('datasets').select('prodi, key, data')
+  if (error) throw error
+
+  for (const row of data) {
+    if (row.prodi === '_shared') {
+      sharedData[row.key] = row.data
+      continue
+    }
+    const key = FILE_KEYS[row.key]
+    if (!key) continue
+    prodiRegistry[row.prodi] ??= {}
+    prodiRegistry[row.prodi][key] = row.data
+  }
+  buildProdiList()
+}

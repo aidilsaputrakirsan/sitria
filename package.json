@@ -8,9 +8,11 @@
         "server": "node server.js",
         "dev:all": "concurrently \"npm run server\" \"npm run dev\"",
         "build": "vite build",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "upload-data": "node scripts/upload_to_supabase.mjs"
     },
     "dependencies": {
+        "@supabase/supabase-js": "^2.120.0",
         "@vueuse/core": "^13.9.0",
         "axios": "^1.6.5",
         "chart.js": "^4.5.1",

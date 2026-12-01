@@ -38,3 +38,10 @@ __pycache__/
 
 # Python virtualenv
 .venv/
+
+# Data sensitif — sekarang disimpan di Supabase (lihat supabase/schema.sql)
+src/data/prodi/*/*.json
+src/data/shared/*.json
+*.docx
+*.xlsx
+*.pdf
