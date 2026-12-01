@@ -52,7 +52,7 @@
                 </p>
               </div>
             </button>
-            <div v-if="!filteredLecturers.length" class="p-6 text-center text-sm text-slate-400">
+            <div v-if="!filteredLecturers.length" class="p-6 text-center text-sm text-slate-500">
               Tidak ada hasil.
             </div>
           </div>
@@ -121,13 +121,13 @@
 
           <!-- Mata Kuliah -->
           <div v-if="activeSubTab === 'matkul'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-            <div v-if="!selected.teachingBySemester?.length" class="text-sm text-slate-400 text-center py-6">
+            <div v-if="!selected.teachingBySemester?.length" class="text-sm text-slate-500 text-center py-6">
               Belum ada riwayat mengajar.
             </div>
             <div v-for="sem in selected.teachingBySemester" :key="sem.semester">
               <div class="flex items-center gap-3 mb-3">
                 <h3 class="text-sm font-bold text-slate-800">{{ sem.semester }}</h3>
-                <span class="text-xs text-slate-400">{{ sem.classes.length }} kelas</span>
+                <span class="text-xs text-slate-500">{{ sem.classes.length }} kelas</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div v-for="(c, i) in sem.classes" :key="i" class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
@@ -145,7 +145,7 @@
 
           <!-- Pendidikan -->
           <div v-if="activeSubTab === 'pendidikan'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div v-if="!selected.studyHistory?.length" class="text-sm text-slate-400 text-center py-6">
+            <div v-if="!selected.studyHistory?.length" class="text-sm text-slate-500 text-center py-6">
               Belum ada data pendidikan.
             </div>
             <div v-else class="relative pl-6 space-y-5">
@@ -165,7 +165,7 @@
 
           <!-- HKI -->
           <div v-if="activeSubTab === 'hki'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div v-if="!selected.paten?.length" class="text-sm text-slate-400 text-center py-6">
+            <div v-if="!selected.paten?.length" class="text-sm text-slate-500 text-center py-6">
               Belum ada HKI tercatat.
             </div>
             <div v-else class="space-y-2">

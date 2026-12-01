@@ -59,7 +59,7 @@
           Rekomendasi Dosen
           <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">{{ results.length }}</span>
         </h3>
-        <button @click="clearResults" class="text-sm font-semibold text-slate-400 transition-colors hover:text-rose-500">Reset</button>
+        <button @click="clearResults" class="text-sm font-semibold text-slate-500 transition-colors hover:text-rose-500">Reset</button>
       </div>
 
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +86,7 @@
               </div>
               <div class="shrink-0 text-right">
                 <div class="text-2xl font-black tabular-nums text-emerald-600">{{ result.relevance }}%</div>
-                <div class="text-xs font-bold text-slate-400">Relevansi</div>
+                <div class="text-xs font-bold text-slate-500">Relevansi</div>
               </div>
             </div>
 
@@ -110,7 +110,7 @@
           </div>
         </component>
       </div>
-      <p class="mt-4 text-xs text-slate-400">
+      <p class="mt-4 text-xs text-slate-500">
         Relevansi dibandingkan terhadap dosen dengan kecocokan tertinggi (= 100%), bukan skor mutlak.
       </p>
     </section>

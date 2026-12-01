@@ -37,7 +37,7 @@
             </span>
           </div>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="text-xs text-slate-500 mt-1">
           {{ scopeLabel }}, semua tahun ({{ chartYears[0] || '-' }}–{{ chartYears[chartYears.length - 1] || '-' }}). Daftar karya di bawah mengikuti periode {{ periode.short }}.
         </p>
       </div>
@@ -90,7 +90,7 @@
         <!-- Category Badge -->
         <div class="flex items-center justify-between mb-2">
           <span :class="getBadgeClass(item)">{{ getBadgeText(item) }}</span>
-          <span v-if="item.year" class="text-xs text-slate-400 font-medium">{{ item.year }}</span>
+          <span v-if="item.year" class="text-xs text-slate-500 font-medium">{{ item.year }}</span>
         </div>
 
         <!-- Title -->
@@ -140,7 +140,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <div class="flex items-center gap-2">
                 <span :class="getBadgeClass(selectedItem)" class="text-xs">{{ getBadgeText(selectedItem) }}</span>
-                <span v-if="selectedItem.year" class="text-xs text-slate-400">{{ selectedItem.year }}</span>
+                <span v-if="selectedItem.year" class="text-xs text-slate-500">{{ selectedItem.year }}</span>
               </div>
               <button
                 @click="closeModal"
@@ -185,38 +185,38 @@
               <div v-if="selectedItem.type === 'research' || selectedItem.type === 'services'" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                   <div class="bg-slate-50 rounded-xl p-3">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Tahun</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Tahun</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.year || '-' }}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Status</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Status</div>
                     <div class="text-sm font-bold" :class="selectedItem.raw?.status === 'Approved' ? 'text-emerald-600' : 'text-slate-600'">
                       {{ selectedItem.raw?.status || '-' }}
                     </div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.fundingFormatted">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Dana</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Dana</div>
                     <div class="text-sm font-bold text-rose-600">{{ selectedItem.raw.fundingFormatted }}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.grantCategory">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Kategori Hibah</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Kategori Hibah</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.raw.grantCategory }}</div>
                   </div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.grantType">
-                  <div class="text-xs text-slate-400 font-bold mb-1">Jenis Hibah</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">Jenis Hibah</div>
                   <div class="text-sm text-slate-700">{{ selectedItem.raw.grantType }}</div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.source">
-                  <div class="text-xs text-slate-400 font-bold mb-1">Sumber Dana</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">Sumber Dana</div>
                   <div class="text-sm text-slate-700">{{ selectedItem.raw.source }}</div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.leader && selectedItem.raw.leader !== selectedItem.raw.grantType">
-                  <div class="text-xs text-slate-400 font-bold mb-1">Ketua</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">Ketua</div>
                   <div class="text-sm font-medium text-slate-700">{{ selectedItem.raw.leader }}</div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.members?.length">
-                  <div class="text-xs text-slate-400 font-bold mb-2">Anggota</div>
+                  <div class="text-xs text-slate-500 font-bold mb-2">Anggota</div>
                   <div class="flex flex-wrap gap-2">
                     <span
                       v-for="m in selectedItem.raw.members"
@@ -231,20 +231,20 @@
               <div v-else-if="['scopus','sinta','google','rama'].includes(selectedItem.type)" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                   <div class="bg-slate-50 rounded-xl p-3">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Tahun</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Tahun</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.year || '-' }}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Indeks</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Indeks</div>
                     <div class="text-sm font-bold text-indigo-600">{{ selectedItem.q || '-' }}</div>
                   </div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.journal">
-                  <div class="text-xs text-slate-400 font-bold mb-1">Jurnal</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">Jurnal</div>
                   <div class="text-sm text-slate-700">{{ selectedItem.raw.journal }}</div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.doi">
-                  <div class="text-xs text-slate-400 font-bold mb-1">DOI</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">DOI</div>
                   <a :href="'https://doi.org/' + selectedItem.raw.doi" target="_blank" class="text-sm text-blue-600 hover:underline break-all">{{ selectedItem.raw.doi }}</a>
                 </div>
               </div>
@@ -253,16 +253,16 @@
               <div v-else-if="selectedItem.type === 'books'" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                   <div class="bg-slate-50 rounded-xl p-3">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Tahun</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Tahun</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.year || '-' }}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.isbn">
-                    <div class="text-xs text-slate-400 font-bold mb-1">ISBN</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">ISBN</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.raw.isbn }}</div>
                   </div>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.publisher">
-                  <div class="text-xs text-slate-400 font-bold mb-1">Penerbit</div>
+                  <div class="text-xs text-slate-500 font-bold mb-1">Penerbit</div>
                   <div class="text-sm text-slate-700">{{ selectedItem.raw.publisher }}</div>
                 </div>
               </div>
@@ -271,11 +271,11 @@
               <div v-else-if="selectedItem.type === 'ipr'" class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                   <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.registrationNumber">
-                    <div class="text-xs text-slate-400 font-bold mb-1">No. Registrasi</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">No. Registrasi</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.raw.registrationNumber }}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-3" v-if="selectedItem.raw?.year">
-                    <div class="text-xs text-slate-400 font-bold mb-1">Tahun</div>
+                    <div class="text-xs text-slate-500 font-bold mb-1">Tahun</div>
                     <div class="text-sm font-bold text-slate-700">{{ selectedItem.raw.year }}</div>
                   </div>
                 </div>
@@ -293,7 +293,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
       </svg>
       <h3 class="text-lg font-bold text-slate-600 mb-1">Tidak ada data ditemukan</h3>
-      <p class="text-sm text-slate-400">Coba ubah filter atau kata kunci pencarian</p>
+      <p class="text-sm text-slate-500">Coba ubah filter atau kata kunci pencarian</p>
     </div>
 
     <!-- Stats Footer -->

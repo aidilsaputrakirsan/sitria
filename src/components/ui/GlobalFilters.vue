@@ -27,7 +27,7 @@
       </select>
     </label>
 
-    <span v-if="show.scope && !show.periode" class="text-xs text-slate-400">Periode tidak berlaku di menu ini</span>
+    <span v-if="show.scope && !show.periode" class="text-xs text-slate-500">Periode tidak berlaku di menu ini</span>
 
     <button
       type="button"

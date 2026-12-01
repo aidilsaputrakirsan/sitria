@@ -26,7 +26,7 @@
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Daftar DTPS - {{ selectedProdi }}</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Centang dosen dari prodi lain untuk menambahkan ke hitungan DTPS</p>
+            <p class="text-xs text-slate-500 mt-1">Centang dosen dari prodi lain untuk menambahkan ke hitungan DTPS</p>
           </div>
           <div class="flex items-center gap-2 text-sm">
             <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg font-bold">{{ currentDtpsCount }} DTPS terpilih</span>

@@ -1,5 +1,6 @@
 <template>
-  <div class="flex h-screen bg-slate-50 text-slate-600 font-sans selection:bg-rose-500/30">
+  <div class="flex h-screen bg-slate-50 text-slate-600 font-sans selection:bg-rose-500/30" @keydown.esc="mobileMenuOpen = false">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Lewati ke konten</a>
     <!-- Sidebar -->
     <aside 
       class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:inset-0 flex flex-col"
@@ -16,18 +17,19 @@
               <GradientText :colors="['#1e3a8a', '#2563eb', '#38bdf8', '#2563eb', '#1e3a8a']" :animation-speed="10">SITRIA</GradientText>
               <span class="text-slate-300 font-bold"> · </span><span class="text-slate-700">FSTI</span>
             </h1>
-            <p class="text-xs text-slate-400 leading-tight mt-0.5">Sistem Informasi Tridarma Akademik</p>
+            <p class="text-xs text-slate-500 leading-tight mt-0.5">Sistem Informasi Tridarma Akademik</p>
           </div>
         </div>
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 overflow-y-auto py-5 px-3 space-y-0.5 custom-scrollbar">
+      <nav aria-label="Menu utama" class="flex-1 overflow-y-auto py-5 px-3 space-y-0.5 custom-scrollbar">
         <template v-for="item in menuItems" :key="item.isHeader ? `h-${item.label}` : item.path">
-          <p v-if="item.isHeader" class="px-3 pt-5 pb-1.5 text-xs font-semibold text-slate-400">{{ item.label }}</p>
+          <p v-if="item.isHeader" class="px-3 pt-5 pb-1.5 text-xs font-semibold text-slate-500">{{ item.label }}</p>
           <router-link
             v-else
             :to="item.path"
+            :aria-current="isActive(item.path) ? 'page' : undefined"
             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
             :class="isActive(item.path)
               ? 'bg-slate-100 font-semibold text-slate-900'
@@ -36,6 +38,7 @@
             <component
               :is="item.icon"
               class="h-5 w-5"
+              aria-hidden="true"
               :class="isActive(item.path) ? 'text-blue-600' : 'text-slate-400'"
             />
             <span>{{ item.label }}</span>
@@ -46,7 +49,7 @@
       <!-- Sumber data + kredit (ringkas) -->
       <div class="px-5 pt-4 pb-5 border-t border-slate-100 space-y-4">
         <div>
-          <p class="text-xs font-semibold text-slate-400 mb-2">Sumber data</p>
+          <p class="text-xs font-semibold text-slate-500 mb-2">Sumber data</p>
           <div class="flex flex-wrap gap-x-3 gap-y-1.5">
             <a
               v-for="src in dataSources"
@@ -66,7 +69,7 @@
         <div class="flex items-center gap-3">
           <img :src="`${baseUrl}images/profil.jpg`" alt="ADL" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
           <p class="text-xs text-slate-500 leading-tight flex-1">Dibuat oleh <span class="font-black text-slate-700">ADL</span></p>
-          <button @click="logout" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition-colors">Keluar</button>
+          <button @click="logout" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors">Keluar</button>
         </div>
       </div>
     </aside>
@@ -91,7 +94,7 @@
               <span class="text-[11px] text-slate-400">Tridarma Akademik</span>
             </div>
          </div>
-         <button @click="mobileMenuOpen = true" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
+         <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
            </svg>
@@ -101,8 +104,7 @@
       <!-- Content -->
       <!-- id dipakai Vue Bits FadeContent (GSAP ScrollTrigger) sebagai scroller -->
       <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-8 md:pt-10 scroll-smooth">
-        <ClickSpark spark-color="#3b82f6" :spark-size="9" :spark-radius="22" :spark-count="7" :duration="420" class-name="!h-auto">
-        <div class="max-w-7xl mx-auto w-full">
+        <div id="konten" tabindex="-1" class="max-w-7xl mx-auto w-full focus:outline-none">
            <div class="sticky top-0 z-20 -mt-2 mb-4 pt-2">
              <GlobalFilters />
            </div>
@@ -121,7 +123,6 @@
             </transition>
           </router-view>
         </div>
-        </ClickSpark>
       </div>
     </main>
   </div>
@@ -131,7 +132,6 @@
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
-import ClickSpark from '../components/vue-bits/ClickSpark.vue'
 import { supabase } from '../lib/supabase.js'
 import GlobalFilters from '../components/ui/GlobalFilters.vue'
 

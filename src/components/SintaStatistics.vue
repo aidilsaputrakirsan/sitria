@@ -35,11 +35,11 @@
               <span class="px-2 py-0.5 bg-sky-100 text-sky-700 rounded">SINTA</span>
             </div>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Data kumulatif keseluruhan karir dosen</p>
+          <p class="text-xs text-slate-500 mt-1">Data kumulatif keseluruhan karir dosen</p>
         </div>
         <div class="h-64">
           <Bar v-if="hasPublicationData" :data="publicationChartData" :options="publicationChartOptions" />
-          <div v-else class="h-full flex items-center justify-center text-slate-400 text-sm">Data publikasi tidak tersedia</div>
+          <div v-else class="h-full flex items-center justify-center text-slate-500 text-sm">Data publikasi tidak tersedia</div>
         </div>
       </div>
 
@@ -49,7 +49,7 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-800">Top Dosen - Sitasi</h3>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Sitasi kumulatif dari Google Scholar (lebih komprehensif)</p>
+          <p class="text-xs text-slate-500 mt-1">Sitasi kumulatif dari Google Scholar (lebih komprehensif)</p>
         </div>
         <div class="h-64">
           <Bar :data="citationChartData" :options="horizontalBarOptions" />
@@ -65,7 +65,7 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-800">Proporsi IPR/HKI</h3>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Hak Kekayaan Intelektual terdaftar</p>
+          <p class="text-xs text-slate-500 mt-1">Hak Kekayaan Intelektual terdaftar</p>
         </div>
         <div class="h-64 flex items-center justify-center">
           <div v-if="stats.totalIpr > 0" class="w-full h-full">
@@ -86,7 +86,7 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-800">Produktivitas Tridarma</h3>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Top 10 dosen | Publikasi = Scopus + SINTA Garuda</p>
+          <p class="text-xs text-slate-500 mt-1">Top 10 dosen | Publikasi = Scopus + SINTA Garuda</p>
         </div>
         <div class="h-64">
           <Bar :data="productivityChartData" :options="stackedBarOptions" />
@@ -173,7 +173,7 @@
               <th class="text-center py-3 px-2 font-bold text-teal-600 uppercase tracking-wider text-xs" rowspan="2">
                 Buku
               </th>
-              <th class="text-center py-3 px-4 font-bold text-slate-400 uppercase tracking-wider text-xs" rowspan="2">Link</th>
+              <th class="text-center py-3 px-4 font-bold text-slate-500 uppercase tracking-wider text-xs" rowspan="2">Link</th>
             </tr>
             <tr class="bg-slate-50/50 border-b border-slate-200">
               <th class="text-center py-2 px-1 font-semibold text-indigo-800 text-[11px] border-l border-slate-200 bg-indigo-100/50">Q1</th>
@@ -201,7 +201,7 @@
               <td class="py-3 px-4">
                 <router-link v-if="lecturer.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }" class="font-bold text-slate-800 hover:text-blue-700 hover:underline transition-colors text-sm">{{ lecturer.name }}</router-link>
                 <div v-else class="font-bold text-slate-800 text-sm">{{ lecturer.name }}</div>
-                <div class="text-xs text-slate-400 font-medium">{{ lecturer.prodi }} · SINTA {{ lecturer.sintaId }}</div>
+                <div class="text-xs text-slate-500 font-medium">{{ lecturer.prodi }} · SINTA {{ lecturer.sintaId }}</div>
               </td>
               <td class="text-center py-3 px-2">
                 <span :class="[

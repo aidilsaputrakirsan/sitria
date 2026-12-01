@@ -26,7 +26,7 @@
         </div>
         <div class="flex flex-col items-start gap-2 md:items-end">
           <ExportButton primary label="Unduh profil (Excel)" :action="exportProfile" />
-          <p class="text-xs text-slate-400">{{ meta }}</p>
+          <p class="text-xs text-slate-500">{{ meta }}</p>
         </div>
       </section>
 
@@ -42,7 +42,7 @@
         <!-- Rekap per tahun -->
         <section class="card lg:col-span-2">
           <h2 class="mb-1 text-base font-bold text-slate-800">Rekap per tahun</h2>
-          <p class="mb-4 text-xs text-slate-400">Enam tahun terakhir, tidak terpengaruh filter periode.</p>
+          <p class="mb-4 text-xs text-slate-500">Enam tahun terakhir, tidak terpengaruh filter periode.</p>
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
@@ -59,13 +59,13 @@
               </tbody>
             </table>
           </div>
-          <p class="mt-2 text-xs text-slate-400">Kolom berlatar biru = masuk periode terpilih.</p>
+          <p class="mt-2 text-xs text-slate-500">Kolom berlatar biru = masuk periode terpilih.</p>
         </section>
 
         <!-- Kelengkapan data -->
         <section class="card">
           <h2 class="mb-1 text-base font-bold text-slate-800">Kelengkapan data</h2>
-          <p class="mb-3 text-xs text-slate-400">Hal yang sebaiknya dirapikan di SINTA/PDDikti agar rekap akurat.</p>
+          <p class="mb-3 text-xs text-slate-500">Hal yang sebaiknya dirapikan di SINTA/PDDikti agar rekap akurat.</p>
           <ul v-if="checks.length" class="space-y-2">
             <li v-for="c in checks" :key="c.text" class="flex gap-2 text-sm">
               <span :class="c.level === 'warn' ? 'text-amber-500' : 'text-slate-400'" aria-hidden="true">{{ c.level === 'warn' ? '!' : 'i' }}</span>
@@ -82,8 +82,8 @@
           <div v-if="keywords.length" class="flex flex-wrap gap-1.5">
             <span v-for="k in keywords" :key="k" class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{{ k }}</span>
           </div>
-          <p v-else class="text-sm text-slate-400">Belum ada profil kepakaran.</p>
-          <p class="mt-3 text-xs text-slate-400">Disarikan dari judul penelitian &amp; pengabdian.</p>
+          <p v-else class="text-sm text-slate-500">Belum ada profil kepakaran.</p>
+          <p class="mt-3 text-xs text-slate-500">Disarikan dari judul penelitian &amp; pengabdian.</p>
         </section>
         <section class="card">
           <h2 class="mb-3 text-base font-bold text-slate-800">Mitra kolaborasi di FSTI</h2>
@@ -91,11 +91,11 @@
             <li v-for="p in partners" :key="p.name" class="flex items-center justify-between gap-3 py-2 text-sm">
               <router-link v-if="p.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: p.sintaId } }" class="truncate font-medium text-slate-700 hover:text-blue-700">{{ p.name }}</router-link>
               <span v-else class="truncate text-slate-600">{{ p.name }}</span>
-              <span class="shrink-0 text-xs tabular-nums text-slate-400">{{ p.count }} judul bersama</span>
+              <span class="shrink-0 text-xs tabular-nums text-slate-500">{{ p.count }} judul bersama</span>
             </li>
           </ul>
-          <p v-else class="text-sm text-slate-400">Belum ada judul bersama dosen FSTI lain.</p>
-          <p class="mt-3 text-xs text-slate-400">Dari ketua/anggota penelitian &amp; PkM, semua tahun.</p>
+          <p v-else class="text-sm text-slate-500">Belum ada judul bersama dosen FSTI lain.</p>
+          <p class="mt-3 text-xs text-slate-500">Dari ketua/anggota penelitian &amp; PkM, semua tahun.</p>
         </section>
       </div>
 
@@ -104,7 +104,7 @@
       <section class="card">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-800">{{ tabs.find(t => t.key === tab)?.label }}</h2>
-          <span class="text-xs text-slate-400">{{ tabNote }}</span>
+          <span class="text-xs text-slate-500">{{ tabNote }}</span>
         </div>
 
         <ul v-if="tab === 'research' || tab === 'services'" class="divide-y divide-slate-100">
@@ -129,7 +129,7 @@
         </ul>
 
         <div v-else-if="tab === 'teach'">
-          <p v-if="!lec.pddikti" class="text-sm text-slate-400">Belum ada data PDDikti untuk dosen ini.</p>
+          <p v-if="!lec.pddikti" class="text-sm text-slate-500">Belum ada data PDDikti untuk dosen ini.</p>
           <div v-else class="space-y-4">
             <p class="text-sm text-slate-600">
               {{ lec.pddikti.stats?.totalClassesTaught || 0 }} kelas · {{ lec.pddikti.stats?.totalUniqueCourses || 0 }} mata kuliah unik · {{ lec.pddikti.stats?.totalSemestersTaught || 0 }} semester (kumulatif)
@@ -150,7 +150,7 @@
         </div>
 
         <div v-else-if="tab === 'supervision'">
-          <p v-if="!theses.length" class="text-sm text-slate-400">Belum ada data bimbingan dari Repository ITK.</p>
+          <p v-if="!theses.length" class="text-sm text-slate-500">Belum ada data bimbingan dari Repository ITK.</p>
           <ul v-else class="divide-y divide-slate-100">
             <li v-for="t in theses" :key="t.eprintId + t.slot" class="py-3">
               <a :href="t.url" target="_blank" rel="noopener" class="text-sm font-medium text-slate-800 hover:text-blue-700">{{ t.title }}</a>
@@ -163,20 +163,20 @@
           <div>
             <p class="mb-2 text-xs font-semibold text-slate-500">HKI (semua tahun)</p>
             <ul v-if="hki.length" class="space-y-1.5 text-sm text-slate-700">
-              <li v-for="h in hki" :key="h.title">• {{ h.title }} <span class="text-xs text-slate-400">({{ h.category }})</span></li>
+              <li v-for="h in hki" :key="h.title">• {{ h.title }} <span class="text-xs text-slate-500">({{ h.category }})</span></li>
             </ul>
-            <p v-else class="text-sm text-slate-400">Tidak ada.</p>
+            <p v-else class="text-sm text-slate-500">Tidak ada.</p>
           </div>
           <div>
             <p class="mb-2 text-xs font-semibold text-slate-500">Buku · {{ periode.short }}</p>
             <ul v-if="books.length" class="space-y-1.5 text-sm text-slate-700">
-              <li v-for="b in books" :key="b.title">• {{ b.title }} <span class="text-xs text-slate-400">({{ b.year }})</span></li>
+              <li v-for="b in books" :key="b.title">• {{ b.title }} <span class="text-xs text-slate-500">({{ b.year }})</span></li>
             </ul>
-            <p v-else class="text-sm text-slate-400">Tidak ada.</p>
+            <p v-else class="text-sm text-slate-500">Tidak ada.</p>
           </div>
         </div>
 
-        <p v-if="currentEmpty" class="text-sm text-slate-400">Tidak ada data pada periode {{ periode.short }}.</p>
+        <p v-if="currentEmpty" class="text-sm text-slate-500">Tidak ada data pada periode {{ periode.short }}.</p>
       </section>
     </template>
   </div>

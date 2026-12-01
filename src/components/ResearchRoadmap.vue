@@ -38,7 +38,7 @@
           <div class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-black text-slate-500">
             {{ idx + 1 }}
           </div>
-          <p class="text-xs font-bold text-slate-400 mb-1">
+          <p class="text-xs font-bold text-slate-500 mb-1">
             {{ formatYears(phase.years) }}
           </p>
           <h3 class="text-base font-bold text-slate-800 mb-2">{{ phase.name }}</h3>
@@ -87,7 +87,7 @@
                 <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-xs font-medium rounded">
                   Puncak {{ topic.peak_year }}
                 </span>
-                <span class="text-xs text-slate-400">
+                <span class="text-xs text-slate-500">
                   Aktif {{ topic.active_years[0] }}–{{ topic.active_years[topic.active_years.length - 1] }}
                 </span>
               </div>
@@ -118,7 +118,7 @@
             <h3 class="text-2xl font-black text-slate-800">{{ selectedNode.name }}</h3>
             <p class="text-slate-500 text-sm mt-1">{{ selectedNode.titles.length }} karya pada periode ini</p>
           </div>
-          <button @click="selectedNode = null" class="text-slate-400 hover:text-slate-600 transition-colors">
+          <button @click="selectedNode = null" aria-label="Tutup detail topik" class="text-slate-500 hover:text-slate-700 transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>

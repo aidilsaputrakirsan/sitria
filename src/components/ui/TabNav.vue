@@ -9,7 +9,7 @@
       active-text-color="#ffffff"
       :colors="['#2563eb', '#60a5fa', '#93c5fd', '#1d4ed8']"
       size="md"
-      :particle-count="12"
+      :particle-count="4"
       :gooeyness="0.45"
     />
   </div>

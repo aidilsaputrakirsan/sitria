@@ -25,7 +25,7 @@
           <option value="low">Aktivitas terendah ({{ periode.short }})</option>
         </select>
       </label>
-      <p class="text-xs text-slate-400">{{ filtered.length }} dosen · {{ scopeLabel }}</p>
+      <p class="text-xs text-slate-500">{{ filtered.length }} dosen · {{ scopeLabel }}</p>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

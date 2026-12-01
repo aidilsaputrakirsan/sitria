@@ -47,7 +47,7 @@
       </div>
 
       <!-- Count -->
-      <span class="ml-auto text-xs text-slate-400 font-medium hidden sm:block">
+      <span class="ml-auto text-xs text-slate-500 font-medium hidden sm:block">
         {{ filteredClusters.length }} klaster ditampilkan
       </span>
     </div>
@@ -153,7 +153,7 @@
             class="py-2.5 border-b border-slate-50 last:border-0"
           >
             <p class="text-sm text-slate-700 font-medium leading-snug line-clamp-2">{{ item.title }}</p>
-            <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
+            <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
               <span class="font-medium text-slate-500">{{ item.author }}</span>
               <span>·</span>
               <span class="font-semibold text-slate-500" :title="item.prodi">

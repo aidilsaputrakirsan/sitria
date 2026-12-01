@@ -20,20 +20,7 @@
     <div class="relative z-10 flex flex-col gap-4 p-6 md:flex-row md:items-end md:justify-between md:p-8 pointer-events-none">
       <div class="min-w-0 max-w-3xl">
         <p v-if="eyebrow" class="mb-1 text-sm font-semibold text-blue-600">{{ eyebrow }}</p>
-        <div role="heading" aria-level="1">
-          <BlurText
-            :key="title"
-            :text="title"
-            animate-by="words"
-            direction="top"
-            :delay="90"
-            :step-duration="0.3"
-            :blur="8"
-            :distance="18"
-            trigger="load"
-            class-name="text-2xl md:text-3xl font-black tracking-tight text-slate-900"
-          />
-        </div>
+        <h1 class="page-title font-display text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">{{ title }}</h1>
         <p v-if="description || $slots.description" class="mt-2 text-sm leading-relaxed text-slate-500">
           <slot name="description">{{ description }}</slot>
         </p>
@@ -50,7 +37,6 @@
 </template>
 
 <script setup>
-import BlurText from '../vue-bits/BlurText.vue'
 import DotGrid from '../vue-bits/DotGrid.vue'
 
 defineProps({
@@ -62,3 +48,9 @@ defineProps({
   interactive: { type: Boolean, default: false },
 })
 </script>
+
+<style scoped>
+/* Muncul halus sekali saat halaman dibuka (dimatikan oleh prefers-reduced-motion di style.css) */
+.page-title { animation: title-in 0.35s ease-out both; }
+@keyframes title-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+</style>

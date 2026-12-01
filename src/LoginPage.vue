@@ -26,7 +26,9 @@
           <h1 class="font-display text-[2rem] sm:text-5xl lg:text-[3.4rem] font-extrabold leading-[1.08] tracking-[-0.03em]">
             Tridarma dosen,<br />
             dari
+            <span v-if="reduceMotion" class="text-sky-300 underline decoration-sky-400/50 decoration-[3px] underline-offset-[10px]">penelitian</span>
             <RotatingText
+              v-else
               :texts="['penelitian', 'pengabdian', 'pengajaran', 'pendanaan']"
               :rotation-interval="2400"
               :stagger-duration="0.02"
@@ -34,7 +36,9 @@
             />
             <br />sampai kepakaran.
           </h1>
+          <p v-if="reduceMotion" class="mt-6 text-[15px] text-slate-300/90 leading-relaxed max-w-lg">{{ intro }}</p>
           <BlurText
+            v-else
             text="SITRIA merangkum data SINTA, PDDIKTI, dan Repository ITK menjadi satu dashboard, supaya bahan akreditasi dan audit mutu tidak lagi dikumpulkan satu per satu."
             :delay="35"
             animate-by="words"
@@ -108,7 +112,7 @@
             </label>
 
             <Transition name="shake">
-              <p v-if="error" :key="errorKey" class="flex items-center gap-2 text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
+              <p v-if="error" :key="errorKey" role="alert" class="flex items-center gap-2 text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
                 {{ error }}
               </p>
@@ -143,6 +147,8 @@ import DotGrid from './components/vue-bits/DotGrid.vue'
 import FadeContent from './components/vue-bits/FadeContent.vue'
 
 const baseUrl = import.meta.env.BASE_URL
+const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const intro = 'SITRIA merangkum data SINTA, PDDIKTI, dan Repository ITK menjadi satu dashboard, supaya bahan akreditasi dan audit mutu tidak lagi dikumpulkan satu per satu.'
 
 // Konten informatif (tidak sensitif — data asli baru dimuat setelah login)
 const questions = [

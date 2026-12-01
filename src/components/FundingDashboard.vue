@@ -3,7 +3,7 @@
     <!-- 1. FILTER PRODI + KPI DANA -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm font-semibold text-slate-700">{{ scopeLabel }} · {{ periode.short }}</p>
-      <p class="text-xs text-slate-400">Jumlah dihitung per <strong class="text-slate-500">judul unik</strong> di SINTA</p>
+      <p class="text-xs text-slate-500">Jumlah dihitung per <strong class="text-slate-500">judul unik</strong> di SINTA</p>
     </div>
 
     <FadeContent :stagger="0.07" :duration="0.6" class-name="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -21,7 +21,7 @@
             {{ selectedProdi === 'all' ? 'Ringkasan per Program Studi' : 'Ringkasan ' + selectedProdi }}
           </h3>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="text-xs text-slate-500 mt-1">
           {{ selectedProdi === 'all' ? 'Perbandingan kinerja antar program studi' : 'Detail kinerja prodi terpilih' }}
         </p>
       </div>
@@ -123,7 +123,7 @@
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Kinerja Dosen</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Detail hibah per dosen di prodi terpilih</p>
+            <p class="text-xs text-slate-500 mt-1">Detail hibah per dosen di prodi terpilih</p>
           </div>
           <div class="flex items-center gap-3">
             <span class="text-xs text-slate-500">Periode: <strong class="text-slate-700">{{ periode.short }}</strong></span>
@@ -225,7 +225,7 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-800">Tren Pendanaan per Tahun</h3>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Perbandingan dana penelitian vs pengabdian setiap tahun</p>
+          <p class="text-xs text-slate-500 mt-1">Perbandingan dana penelitian vs pengabdian setiap tahun</p>
         </div>
         <div class="h-64">
           <Bar :data="fundingByYearData" :options="barChartOptions" />
@@ -238,7 +238,7 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-slate-800">Distribusi Sumber Pendanaan</h3>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Internal = institusi · Eksternal (BIMA) = Kemdiktisaintek</p>
+          <p class="text-xs text-slate-500 mt-1">Internal = institusi · Eksternal (BIMA) = Kemdiktisaintek</p>
         </div>
         <div class="h-64 flex items-center justify-center">
           <Doughnut :data="fundingBySourceData" :options="doughnutOptions" />
@@ -254,7 +254,7 @@
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Rincian per Jenis Hibah</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">{{ grantTypeDetails.length }} skema hibah · judul unik</p>
+            <p class="text-xs text-slate-500 mt-1">{{ grantTypeDetails.length }} skema hibah · judul unik</p>
           </div>
         </div>
       </div>
@@ -276,7 +276,7 @@
             <tr v-for="(grant, idx) in grantTypeDetails" :key="idx" class="border-b border-slate-100 hover:bg-slate-50">
               <td class="py-3 px-4">
                 <div class="font-medium text-slate-800">{{ grant.name }}</div>
-                <div class="text-xs text-slate-400">{{ grant.source }}</div>
+                <div class="text-xs text-slate-500">{{ grant.source }}</div>
               </td>
               <td class="py-3 px-4 text-center">
                 <span class="font-semibold tabular-nums text-slate-800">{{ grant.count }}</span>
@@ -321,7 +321,7 @@
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Daftar Detail Kegiatan</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">{{ filteredItems.length }} kegiatan · terbaru & dana terbesar di atas</p>
+            <p class="text-xs text-slate-500 mt-1">{{ filteredItems.length }} kegiatan · terbaru & dana terbesar di atas</p>
           </div>
           <div class="flex gap-2">
             <button
@@ -389,7 +389,7 @@
             </div>
             <div class="text-right">
               <div class="text-lg font-black text-amber-600">{{ item.fundingFormatted || formatCurrency(item.fundingAmount) }}</div>
-              <div class="text-xs text-slate-400">{{ item.prodi }}</div>
+              <div class="text-xs text-slate-500">{{ item.prodi }}</div>
             </div>
           </div>
         </div>

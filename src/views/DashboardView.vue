@@ -6,20 +6,7 @@
       interactive
     >
       <template #description>
-        Satu tempat untuk memantau
-<!-- Root RotatingText ber-display:flex, jadi dibungkus inline-flex agar tetap satu baris dengan kalimat -->
-        <span class="inline-flex align-bottom">
-          <RotatingText
-            :texts="['penelitian', 'pengabdian', 'pengajaran', 'pendanaan']"
-            highlight
-            highlight-color="#dbeafe"
-            main-class-name="font-bold text-blue-700"
-            split-level-class-name="overflow-hidden"
-            :stagger-duration="0.02"
-            stagger-from="last"
-            :rotation-interval="2400"
-          />
-        </span>
+        Satu tempat untuk memantau penelitian, pengabdian, pengajaran, dan pendanaan
         dosen, langsung dari data resmi.
       </template>
     </PageHeader>
@@ -47,7 +34,7 @@
     <section v-if="slugs.length">
       <div class="mb-4 flex items-end justify-between gap-3">
         <h2 class="text-lg font-black text-slate-900">Per Darma</h2>
-        <p class="text-xs text-slate-400">Klik kartu untuk membuka detail</p>
+        <p class="text-xs text-slate-500">Klik kartu untuk membuka detail</p>
       </div>
       <FadeContent :stagger="0.1" :duration="0.6" :delay="0.1" class-name="grid grid-cols-1 gap-4 md:grid-cols-3">
         <router-link v-for="card in tridarmaCards" :key="card.key" :to="card.to" class="group block h-full">
@@ -70,7 +57,7 @@
                 <dd class="text-sm font-bold tabular-nums text-slate-800">{{ m.value }}</dd>
               </div>
             </dl>
-            <p v-else class="text-xs text-slate-400">Belum ada data untuk prodi ini.</p>
+            <p v-else class="text-xs text-slate-500">Belum ada data untuk prodi ini.</p>
             <div class="mt-5 flex items-center border-t border-slate-100 pt-4 text-xs font-bold text-slate-500 transition-colors group-hover:text-blue-600">
               Lihat detail
               <svg class="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +73,7 @@
     <section>
       <div class="mb-4 flex items-end justify-between gap-3">
         <h2 class="text-lg font-black text-slate-900">Cakupan Data per Jurusan</h2>
-        <p class="text-xs text-slate-400">{{ readyCount }} dari {{ prodiList.length }} prodi FSTI sudah tersinkron</p>
+        <p class="text-xs text-slate-500">{{ readyCount }} dari {{ prodiList.length }} prodi FSTI sudah tersinkron</p>
       </div>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div
@@ -120,7 +107,7 @@
           </ul>
         </div>
       </div>
-      <p class="mt-3 text-xs text-slate-400">
+      <p class="mt-3 text-xs text-slate-500">
         Daftar dosen mengikuti web FSTI, SINTA ID dicocokkan otomatis. Rincian ada di <code>docs/DATA_DOSEN_JTEIB.md</code>.
       </p>
     </section>
@@ -136,7 +123,6 @@ import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
 import SpotlightCard from '../components/vue-bits/SpotlightCard.vue'
 import FadeContent from '../components/vue-bits/FadeContent.vue'
-import RotatingText from '../components/vue-bits/RotatingText.vue'
 
 // === Cakupan & periode: dari filter global (URL) ===
 const { scope, selectedJurusan, selectedProdi, scopeProdi, scopeLabel, periode, isAllTime, inPeriod } = useFilters()
