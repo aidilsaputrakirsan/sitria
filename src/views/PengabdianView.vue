@@ -4,18 +4,18 @@
       title="Pengabdian kepada Masyarakat"
       description="Kegiatan PkM dosen dan pemetaannya terhadap roadmap fakultas."
       :meta="meta"
-    >
-      <template v-if="['pemetaan'].includes(activeTab)" #actions>
-        <ProdiSelect v-model="selectedProdi" />
-      </template>
-    </PageHeader>
+    />
     <TabNav v-model="activeTab" :tabs="tabs" />
 
     <!-- Tab Content -->
     <transition name="tab" mode="out-in">
       <div :key="activeTab">
         <ResearchGallery v-if="activeTab === 'kegiatan'" initial-tab="services" />
-        <RoadmapMapping v-else-if="activeTab === 'pemetaan'" :prodiSlug="selectedProdi" :key="selectedProdi" dataset="services" />
+        <template v-else-if="activeTab === 'pemetaan'">
+          <SingleProdiNote v-if="mapProdi" :prodi="mapProdi" />
+          <RoadmapMapping v-if="mapProdi" :prodiSlug="mapProdi.slug" :key="mapProdi.slug" dataset="services" />
+          <p v-else class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada pemetaan Abdimas untuk cakupan ini.</p>
+        </template>
       </div>
     </transition>
   </div>
@@ -23,11 +23,12 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { prodiList } from '../data/prodi/index.js'
+import { prodiRegistry } from '../data/prodi/index.js'
+import { useFilters } from '../composables/useFilters.js'
+import SingleProdiNote from '../components/ui/SingleProdiNote.vue'
 import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import TabNav from '../components/ui/TabNav.vue'
-import ProdiSelect from '../components/ui/ProdiSelect.vue'
 import ResearchGallery from '../components/ResearchGallery.vue'
 import RoadmapMapping from '../components/RoadmapMapping.vue'
 
@@ -42,8 +43,9 @@ const tabs = [
 
 const activeTab = ref('kegiatan')
 const meta = syncLabel('SINTA')
-// Prodi untuk tab yang datanya per prodi (Statistik, Pemetaan Roadmap)
-const selectedProdi = ref(prodiList.find(p => p.hasData)?.slug || null)
+// Pemetaan Abdimas butuh satu prodi: ambil dari filter global (atau prodi pertama yang punya pemetaan)
+const { singleProdi } = useFilters()
+const mapProdi = singleProdi(p => !!prodiRegistry[p.slug]?.abdimasMapping)
 </script>
 
 <style scoped>

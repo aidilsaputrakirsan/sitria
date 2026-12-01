@@ -125,6 +125,7 @@
 <script>
 import { markRaw } from 'vue';
 import { prodiRegistry, prodiList } from '../data/prodi/index.js';
+import { useFilters } from '../composables/useFilters.js';
 import Aurora from './vue-bits/Aurora.vue';
 import Magnet from './vue-bits/Magnet.vue';
 import DecryptedText from './vue-bits/DecryptedText.vue';
@@ -141,6 +142,10 @@ const STOPWORDS = new Set([
 export default {
   name: 'ExpertiseFinder',
   components: { Aurora, Magnet, DecryptedText },
+  setup() {
+    const { prodiNames } = useFilters();
+    return { prodiNames };
+  },
   data() {
     return {
       query: '',
@@ -162,7 +167,7 @@ export default {
   computed: {
     profiles() {
       const all = [];
-      prodiList.filter(p => p.hasData).forEach(p => {
+      prodiList.filter(p => p.hasData && this.prodiNames.has(p.name)).forEach(p => {
         const data = prodiRegistry[p.slug];
         if (data?.expertiseData?.profiles) all.push(...data.expertiseData.profiles);
       });

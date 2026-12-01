@@ -100,20 +100,12 @@
         <div class="flex flex-col">
           <div class="flex items-center gap-3">
             <h3 class="text-lg font-bold text-slate-800">Detail Performa Dosen</h3>
-            <!-- Year Filter -->
-            <select
-              v-model="yearFilter"
-              class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 font-medium text-slate-600"
-            >
-              <option value="all">Semua Tahun</option>
-              <option value="3">3 Tahun Terakhir</option>
-              <option value="5">5 Tahun Terakhir</option>
-            </select>
-            <span v-if="yearFilter !== 'all'" class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-              Filter Aktif: Penelitian, Pengabdian, Scopus, SINTA
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium" :class="isAllTime ? 'bg-slate-100 text-slate-600' : 'bg-green-100 text-green-700'">
+              {{ periode.short }}
             </span>
+            <ExportButton label="Unduh Excel" :action="exportDetail" />
           </div>
-          <p class="text-sm text-slate-500">{{ yearFilter === 'all' ? 'Data kumulatif keseluruhan karir' : 'Filter ' + yearFilter + ' tahun terakhir (Penelitian, Pengabdian, Scopus, SINTA)' }} | Kolom "-" = tanpa kategori</p>
+          <p class="text-sm text-slate-500">{{ isAllTime ? 'Data kumulatif keseluruhan karier' : 'Periode ' + periode.label + ' berlaku untuk Penelitian, Pengabdian, Scopus, SINTA' }} | Kolom "-" = tanpa kategori</p>
         </div>
       </div>
 
@@ -213,7 +205,7 @@
               <td class="text-center py-3 px-2">
                 <span :class="[
                   'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg font-bold text-sm border',
-                  yearFilter !== 'all' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-blue-50 text-blue-700 border-blue-100'
+                  !isAllTime ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-blue-50 text-blue-700 border-blue-100'
                 ]">
                   {{ getFilteredResearchCount(lecturer) }}
                 </span>
@@ -221,7 +213,7 @@
               <td class="text-center py-3 px-2">
                 <span :class="[
                   'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg font-bold text-sm border',
-                  yearFilter !== 'all' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                  !isAllTime ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-emerald-50 text-emerald-700 border-emerald-100'
                 ]">
                   {{ getFilteredServicesCount(lecturer) }}
                 </span>
@@ -264,7 +256,7 @@
               <td class="text-center py-3 px-1">
                 <span :class="[
                   'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
-                  yearFilter !== 'all' ? 'bg-indigo-200 text-indigo-800' : 'bg-indigo-100 text-indigo-700'
+                  !isAllTime ? 'bg-indigo-200 text-indigo-800' : 'bg-indigo-100 text-indigo-700'
                 ]">
                   {{ getFilteredScopusCounts(lecturer).total }}
                 </span>
@@ -308,7 +300,7 @@
               <td class="text-center py-3 px-1">
                 <span :class="[
                   'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
-                  yearFilter !== 'all' ? 'bg-sky-200 text-sky-800' : 'bg-sky-100 text-sky-700'
+                  !isAllTime ? 'bg-sky-200 text-sky-800' : 'bg-sky-100 text-sky-700'
                 ]">
                   {{ getFilteredSintaCounts(lecturer).total }}
                 </span>
@@ -401,6 +393,9 @@ import {
 } from 'chart.js';
 
 import { prodiRegistry, prodiList } from '../data/prodi/index.js';
+import { useFilters } from '../composables/useFilters.js';
+import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js';
+import ExportButton from './ui/ExportButton.vue';
 import KpiCard from './ui/KpiCard.vue';
 import FadeContent from './vue-bits/FadeContent.vue';
 
@@ -425,18 +420,15 @@ const SortIcon = {
 
 export default {
   name: 'SintaStatistics',
-  components: { Bar, Doughnut, SortIcon, KpiCard, FadeContent },
-  props: {
-    selectedProdi: {
-      type: String,
-      default: null
-    }
+  components: { Bar, Doughnut, SortIcon, KpiCard, FadeContent, ExportButton },
+  setup() {
+    const { scopeProdi, scopeLabel, periode, isAllTime, inPeriod } = useFilters();
+    return { scopeProdi, scopeLabel, periode, isAllTime, inPeriod };
   },
   data() {
     return {
       sortColumn: 'scopus',
       sortDirection: 'desc',
-      yearFilter: 'all', // 'all', '3', '5'
     };
   },
   computed: {
@@ -448,19 +440,12 @@ export default {
       return null;
     },
     sintaLecturers() {
-      if (!this.selectedProdi) {
-        const allLecturers = [];
-        prodiList.filter(p => p.hasData).forEach(p => {
-          const data = prodiRegistry[p.slug];
-          if (data?.sintaData?.lecturers) allLecturers.push(...data.sintaData.lecturers);
-        });
-        return allLecturers;
-      }
-      const prodi = prodiList.find(p => p.slug === this.selectedProdi);
-      if (prodi && prodiRegistry[prodi.slug]?.sintaData?.lecturers) {
-        return prodiRegistry[prodi.slug].sintaData.lecturers;
-      }
-      return [];
+      const all = [];
+      this.scopeProdi.forEach(p => {
+        const data = prodiRegistry[p.slug];
+        if (data?.sintaData?.lecturers) all.push(...data.sintaData.lecturers);
+      });
+      return all;
     },
     sortedLecturers() {
       const lecturers = [...this.sintaLecturers];
@@ -669,13 +654,37 @@ export default {
       });
       return t;
     },
-    minYear() {
-      if (this.yearFilter === 'all') return 0;
-      const currentYear = new Date().getFullYear();
-      return currentYear - parseInt(this.yearFilter);
-    },
   },
   methods: {
+    async exportDetail() {
+      const rows = this.sortedLecturers.map((l, i) => {
+        const sc = this.getFilteredScopusCounts(l);
+        const si = this.getFilteredSintaCounts(l);
+        return {
+          no: i + 1, name: l.name, prodi: l.prodi,
+          research: this.getFilteredResearchCount(l), service: this.getFilteredServicesCount(l),
+          q1: sc.q1, q2: sc.q2, q3: sc.q3, q4: sc.q4, noq: sc.noq, scopus: sc.total,
+          s1: si.s1, s2: si.s2, s3: si.s3, s4: si.s4, s5: si.s5, s6: si.s6, sinta: si.total,
+          gs: l.stats?.googleArticles || 0, cit: l.stats?.googleCitations || 0, h: l.stats?.googleHIndex || 0,
+          hki: l.ipr?.total || 0, books: l.booksTotal || l.books?.length || 0,
+        };
+      });
+      const n = (header, key, width = 8) => ({ header, key, width, type: 'number' });
+      await downloadWorkbook(safeFilename(`Performa_Dosen_${this.scopeLabel}_${this.periode.short}`), [{
+        name: 'Performa Dosen',
+        title: 'Detail Performa Dosen (SINTA)',
+        info: standardInfo({ scope: this.scopeLabel, periode: this.periode.label }),
+        columns: [
+          { header: 'No', key: 'no', width: 5 }, { header: 'Nama Dosen', key: 'name', width: 34 }, { header: 'Prodi', key: 'prodi', width: 20 },
+          n('Penelitian', 'research', 11), n('Pengabdian', 'service', 11),
+          n('Scopus Q1', 'q1'), n('Q2', 'q2'), n('Q3', 'q3'), n('Q4', 'q4'), n('Tanpa Q', 'noq'), n('Total Scopus', 'scopus', 11),
+          n('SINTA S1', 's1'), n('S2', 's2'), n('S3', 's3'), n('S4', 's4'), n('S5', 's5'), n('S6', 's6'), n('Total SINTA', 'sinta', 11),
+          n('Artikel G.Scholar*', 'gs', 12), n('Sitasi G.Scholar*', 'cit', 12), n('h-index G.Scholar*', 'h', 12), n('HKI*', 'hki'), n('Buku*', 'books'),
+        ],
+        rows,
+        notes: ['Kolom bertanda * bersifat kumulatif (tidak mengikuti periode) karena SINTA tidak mencatat tahunnya per item.'],
+      }]);
+    },
     sortBy(column) {
       if (this.sortColumn === column) this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
       else { this.sortColumn = column; this.sortDirection = 'desc'; }
@@ -683,23 +692,23 @@ export default {
     getShortName(name) { const p = name.split(' '); return p.length <= 2 ? name : p.slice(0,2).join(' '); },
     formatDate(ds) { if (!ds) return ''; return new Date(ds).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); },
     getFilteredResearchCount(lecturer) {
-      if (this.yearFilter === 'all') return lecturer.researchTotal || lecturer.research?.length || 0;
+      if (this.isAllTime) return lecturer.researchTotal || lecturer.research?.length || 0;
       return (lecturer.research || []).filter(r => {
         const year = parseInt(r.year);
-        return year && year > this.minYear;
+        return this.inPeriod(year);
       }).length;
     },
     getFilteredServicesCount(lecturer) {
-      if (this.yearFilter === 'all') return lecturer.servicesTotal || lecturer.services?.length || 0;
+      if (this.isAllTime) return lecturer.servicesTotal || lecturer.services?.length || 0;
       return (lecturer.services || []).filter(s => {
         const year = parseInt(s.year);
-        return year && year > this.minYear;
+        return this.inPeriod(year);
       }).length;
     },
     // Scopus year filtering - returns object with q1,q2,q3,q4,noq,total
     getFilteredScopusCounts(lecturer) {
       const scopus = lecturer.documents?.scopus;
-      if (this.yearFilter === 'all' || !scopus?.scopusList) {
+      if (this.isAllTime || !scopus?.scopusList) {
         return {
           q1: scopus?.q1 || 0,
           q2: scopus?.q2 || 0,
@@ -712,7 +721,7 @@ export default {
       const counts = { q1: 0, q2: 0, q3: 0, q4: 0, noq: 0, total: 0 };
       (scopus.scopusList || []).forEach(item => {
         const year = parseInt(item.year);
-        if (year && year > this.minYear) {
+        if (this.inPeriod(year)) {
           const q = item.q?.toUpperCase() || '';
           if (q === 'Q1') counts.q1++;
           else if (q === 'Q2') counts.q2++;
@@ -727,7 +736,7 @@ export default {
     // SINTA year filtering - returns object with s1-s6, unknown, others, total
     getFilteredSintaCounts(lecturer) {
       const sinta = lecturer.documents?.sinta;
-      if (this.yearFilter === 'all' || !sinta?.sintaList) {
+      if (this.isAllTime || !sinta?.sintaList) {
         // Calculate known sum to find 'others' (hidden due to pagination limit)
         const total = sinta?.total || 0;
         const s1 = sinta?.s1 || 0;
@@ -750,7 +759,7 @@ export default {
       
       (sinta.sintaList || []).forEach(item => {
         const year = parseInt(item.year);
-        if (year && year > this.minYear) {
+        if (this.inPeriod(year)) {
           const rank = (item.rank || '').toUpperCase();
           if (rank === 'S1') counts.s1++;
           else if (rank === 'S2') counts.s2++;

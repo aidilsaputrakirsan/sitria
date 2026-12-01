@@ -1,41 +1,12 @@
 <template>
   <div class="space-y-6">
-    <!-- 2. FILTER PRODI & TAHUN -->
-    <div class="card">
-      <div class="flex flex-wrap items-center gap-6">
-        <!-- Filter Prodi -->
-        <div>
-          <span class="text-sm font-bold text-slate-700 block mb-2">Program Studi:</span>
-          <div class="flex flex-wrap gap-2">
-            <button
-              v-for="prodi in prodiList"
-              :key="prodi"
-              @click="selectedProdi = prodi"
-              :class="[
-                'px-4 py-2 rounded-lg text-sm font-bold transition-all',
-                selectedProdi === prodi
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              ]"
-            >
-              {{ prodi }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Filter Tahun -->
-        <div>
-          <span class="text-sm font-bold text-slate-700 block mb-2">Periode:</span>
-          <div class="flex items-center gap-2">
-            <select v-model="startYear" class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-              <option v-for="year in availableYears" :key="'start-' + year" :value="year">{{ year }}</option>
-            </select>
-            <span class="text-slate-500">s/d</span>
-            <select v-model="endYear" class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-              <option v-for="year in availableYears" :key="'end-' + year" :value="year">{{ year }}</option>
-            </select>
-          </div>
-        </div>
+    <!-- Prodi & periode mengikuti filter global di atas halaman -->
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-sm">
+      <span class="text-slate-600">DTPS dihitung per prodi: <strong class="text-slate-900">{{ selectedProdi || '—' }}</strong> · periode <strong class="text-slate-900">{{ periode.label }}</strong></span>
+      <span v-if="!prodiObj" class="text-xs text-indigo-700">Cakupan masih {{ scopeLabel }}; pilih satu prodi di filter Cakupan untuk prodi lain.</span>
+      <div class="ml-auto flex items-center gap-2">
+        <span class="hidden md:inline text-xs text-slate-500">TS = {{ lkpsTs }}</span>
+        <ExportButton primary label="Unduh rekap LKPS (Excel)" :action="exportLkps" />
       </div>
     </div>
 
@@ -179,7 +150,7 @@
         <div class="rounded-lg bg-slate-50 p-3"><dt class="font-bold text-slate-700">Dana per DTPS</dt><dd class="mt-1 tabular-nums text-slate-700">Total dana penelitian + PkM ÷ jumlah DTPS</dd></div>
         <div class="rounded-lg bg-slate-50 p-3"><dt class="font-bold text-slate-700">Total Aktivitas / DTPS</dt><dd class="mt-1 tabular-nums text-slate-700">(Penelitian + PkM) ÷ DTPS = <strong class="text-slate-800">{{ ratioTotalPerDtps }}</strong></dd></div>
       </dl>
-      <p class="mt-3 text-xs text-slate-500">Data SINTA, periode {{ startYear }}–{{ endYear }}.</p>
+      <p class="mt-3 text-xs text-slate-500">Data SINTA, periode {{ periode.short }}.</p>
     </details>
   </div>
 </template>
@@ -187,26 +158,33 @@
 <script>
 import { prodiRegistry, prodiList as prodiListData } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
+import { useFilters, TS } from '../composables/useFilters.js'
+import { buildLkpsSheets } from '../utils/lkps.js'
+import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
+import ExportButton from './ui/ExportButton.vue'
 import FadeContent from './vue-bits/FadeContent.vue'
 
 export default {
   name: 'DTPSAkreditasi',
-  components: { KpiCard, FadeContent },
+  components: { KpiCard, FadeContent, ExportButton },
   data() {
     return {
-      selectedProdi: 'Sistem Informasi',
-      startYear: '',
-      endYear: '',
       additionalDtps: [] // nama dosen lintas prodi yang ditambahkan
     }
   },
-  created() {
-    // Set default 3 tahun terakhir
-    const currentYear = new Date().getFullYear()
-    this.endYear = String(currentYear)
-    this.startYear = String(currentYear - 2)
+  setup() {
+    const { selectedProdi: prodiObj, scopeLabel, singleProdi, periode, inPeriod } = useFilters()
+    const target = singleProdi(p => !!prodiRegistry[p.slug]?.config)
+    return { prodiObj, scopeLabel, target, periode, inPeriod }
   },
   computed: {
+    selectedProdi() {
+      return this.target?.name || null
+    },
+    // LKPS selalu 3 kolom: TS-2, TS-1, TS. TS = akhir periode terpilih.
+    lkpsTs() {
+      return this.periode.to || TS
+    },
     lecturers() {
       const allLecturers = []
       prodiListData.filter(p => p.hasData).forEach(p => {
@@ -303,6 +281,7 @@ export default {
 
         result.push({
           name: lecturer.name,
+          sintaLecturer: sintaLecturer || null,
           homebase: lecturer.homebase,
           isHomebase: lecturer.isHomebase,
           researchCount,
@@ -370,6 +349,15 @@ export default {
     }
   },
   methods: {
+    async exportLkps() {
+      const sheets = buildLkpsSheets({
+        dtps: this.selectedDtps,
+        prodiName: this.selectedProdi,
+        ts: this.lkpsTs,
+        info: standardInfo({ scope: `${this.selectedProdi} (${this.selectedDtps.length} DTPS)`, periode: `TS-2 s.d. TS (${this.lkpsTs - 2}–${this.lkpsTs})` }),
+      })
+      await downloadWorkbook(safeFilename(`LKPS_${this.selectedProdi}_TS${this.lkpsTs}`), sheets)
+    },
     normalizeName(name) {
       if (!name) return ''
       return name
@@ -381,10 +369,7 @@ export default {
 
     isInYearRange(year) {
       if (!year || year === 'Unknown') return false
-      const y = parseInt(year)
-      const start = parseInt(this.startYear)
-      const end = parseInt(this.endYear)
-      return y >= start && y <= end
+      return this.inPeriod(year)
     },
 
     isSelected(lecturer) {

@@ -4,14 +4,9 @@
       title="Pengajaran"
       description="Mata kuliah diampu, riwayat pendidikan, HKI, dan bimbingan tugas akhir per dosen."
       :meta="meta"
-    >
-      <!-- Pemilih prodi hanya muncul bila ada lebih dari satu prodi yang punya data PDDikti -->
-      <template v-if="prodiWithData.length > 1" #actions>
-        <select v-model="selectedProdi" class="text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
-          <option v-for="p in prodiWithData" :key="p.slug" :value="p.slug">{{ p.name }}</option>
-        </select>
-      </template>
-    </PageHeader>
+     />
+
+    <SingleProdiNote v-if="targetProdi" :prodi="targetProdi" />
 
     <!-- Empty state -->
     <div v-if="!data" class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center">
@@ -294,15 +289,20 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { prodiList, prodiRegistry } from '../data/prodi/index.js'
+import { useFilters } from '../composables/useFilters.js'
+import SingleProdiNote from '../components/ui/SingleProdiNote.vue'
 import { relativeTime, latestGeneratedAt } from '../utils/format.js'
+import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
 import FadeContent from '../components/vue-bits/FadeContent.vue'
 
-const meta = `PDDikti diperbarui ${relativeTime(latestGeneratedAt('pddiktiData'))} · Repository ITK diperbarui ${relativeTime(latestGeneratedAt('supervisionData'))}`
+const meta = `${syncLabel('PDDikti', 'pddiktiData')} · ${syncLabel('Repository ITK', 'supervisionData').replace(/^Data /, '')}`
 
-const prodiWithData = computed(() => prodiList.filter(p => prodiRegistry[p.slug]?.pddiktiData))
-const selectedProdi = ref(prodiWithData.value[0]?.slug || null)
+// Prodi dari filter global; bila cakupan masih jurusan/FSTI pakai prodi pertama yang punya data PDDikti
+const { singleProdi } = useFilters()
+const targetProdi = singleProdi(p => !!prodiRegistry[p.slug]?.pddiktiData)
+const selectedProdi = computed(() => targetProdi.value?.slug || null)
 const data = computed(() => selectedProdi.value ? prodiRegistry[selectedProdi.value]?.pddiktiData : null)
 
 const search = ref('')

@@ -22,31 +22,6 @@
         </span>
         dosen, langsung dari data resmi.
       </template>
-      <template #actions>
-        <div class="flex flex-col items-start gap-2 md:items-end">
-          <!-- Tingkat 1: jurusan -->
-          <div class="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white/90 p-1 shadow-sm backdrop-blur">
-            <button
-              v-for="opt in jurusanOptions"
-              :key="opt.slug"
-              @click="selectJurusan(opt.slug)"
-              :title="opt.title"
-              class="rounded-xl px-3.5 py-2 text-sm font-semibold transition-all"
-              :class="selectedJurusan === opt.slug ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-            >{{ opt.label }}</button>
-          </div>
-          <!-- Tingkat 2: prodi di jurusan terpilih (hanya yang datanya sudah lengkap) -->
-          <div v-if="prodiOptions.length > 1" class="inline-flex flex-wrap gap-1">
-            <button
-              v-for="opt in prodiOptions"
-              :key="opt.slug"
-              @click="selectedProdi = opt.slug"
-              class="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors"
-              :class="selectedProdi === opt.slug ? 'bg-slate-900 text-white' : 'bg-white/80 text-slate-500 hover:text-slate-900'"
-            >{{ opt.label }}</button>
-          </div>
-        </div>
-      </template>
     </PageHeader>
 
     <div v-if="!slugs.length" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
@@ -118,7 +93,7 @@
           v-for="j in coverage"
           :key="j.slug"
           class="rounded-2xl border bg-white p-5 transition-colors"
-          :class="selectedJurusan === j.slug ? 'border-blue-300' : 'border-slate-200'"
+          :class="selectedJurusan?.slug === j.slug ? 'border-blue-300' : 'border-slate-200'"
         >
           <div class="mb-3 flex items-start justify-between gap-3">
             <div>
@@ -153,45 +128,23 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
+import { useFilters } from '../composables/useFilters.js'
 import { prodiRegistry, prodiList, jurusanList } from '../data/prodi/index.js'
-import { formatNumber, formatCurrencyShort, relativeTime, latestGeneratedAt } from '../utils/format.js'
+import { formatNumber, formatCurrencyShort, syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
 import SpotlightCard from '../components/vue-bits/SpotlightCard.vue'
 import FadeContent from '../components/vue-bits/FadeContent.vue'
 import RotatingText from '../components/vue-bits/RotatingText.vue'
 
-// === Cakupan: jurusan -> prodi ===
-const selectedJurusan = ref('all')
-const selectedProdi = ref('all')
+// === Cakupan & periode: dari filter global (URL) ===
+const { scope, selectedJurusan, selectedProdi, scopeProdi, scopeLabel, periode, isAllTime, inPeriod } = useFilters()
+const slugs = computed(() => scopeProdi.value.map(p => p.slug))
+const scopeName = computed(() => (scope.value === '' ? 'FSTI' : scopeLabel.value))
 
-const jurusanOptions = [
-  { slug: 'all', label: 'Semua FSTI', title: 'Fakultas Sains dan Teknologi Informasi' },
-  ...jurusanList.map(j => ({ slug: j.slug, label: j.short, title: `Jurusan ${j.name}` })),
-]
-const readyInJurusan = computed(() =>
-  prodiList.filter(p => p.hasData && (selectedJurusan.value === 'all' || p.jurusanSlug === selectedJurusan.value)))
-const prodiOptions = computed(() => [
-  { slug: 'all', label: selectedJurusan.value === 'all' ? 'Semua prodi' : 'Semua prodi jurusan' },
-  ...readyInJurusan.value.map(p => ({ slug: p.slug, label: p.code })),
-])
-const slugs = computed(() => (selectedProdi.value === 'all' ? readyInJurusan.value.map(p => p.slug) : [selectedProdi.value]))
-
-function selectJurusan(slug) {
-  selectedJurusan.value = slug
-  selectedProdi.value = 'all'
-}
-function selectProdi(p) {
-  selectedJurusan.value = p.jurusanSlug
-  selectedProdi.value = p.slug
-}
-
-const scopeName = computed(() => {
-  if (selectedProdi.value !== 'all') return prodiList.find(p => p.slug === selectedProdi.value)?.name
-  if (selectedJurusan.value === 'all') return 'FSTI'
-  return `Jurusan ${jurusanList.find(j => j.slug === selectedJurusan.value)?.name}`
-})
+function selectJurusan(slug) { scope.value = slug }
+function selectProdi(p) { scope.value = p.slug }
 
 const STATUS = {
   ready: { label: 'Tersinkron', cls: 'bg-emerald-50 text-emerald-700' },
@@ -221,18 +174,32 @@ const agg = computed(() => {
     ;(d.sintaData.lecturers || []).forEach(l => {
       // Judul unik lintas prodi (judul|tahun), sama dengan cara hitung menu Pendanaan,
       // agar judul kolaborasi antarprodi tidak terhitung dua kali.
-      ;(l.research || []).forEach(r => { if (r.title) seen.research.set(`${r.title}|${r.year || ''}`, r.fundingAmount || 0) })
-      ;(l.services || []).forEach(r => { if (r.title) seen.service.set(`${r.title}|${r.year || ''}`, r.fundingAmount || 0) })
+      const res = (l.research || []).filter(r => inPeriod(r.year))
+      const svc = (l.services || []).filter(r => inPeriod(r.year))
+      res.forEach(r => { if (r.title) seen.research.set(`${r.title}|${r.year || ''}`, r.fundingAmount || 0) })
+      svc.forEach(r => { if (r.title) seen.service.set(`${r.title}|${r.year || ''}`, r.fundingAmount || 0) })
       a.articles += l.stats?.googleArticles || l.stats?.articles || 0
       a.citations += l.stats?.googleCitations || 0
       const sc = l.documents?.scopus || {}
       const si = l.documents?.sinta || {}
-      a.scopus += sc.total || 0
-      a.scopusTop += (sc.q1 || 0) + (sc.q2 || 0)
-      a.sinta += si.total || 0
-      a.sintaTop += (si.s1 || 0) + (si.s2 || 0)
+      if (isAllTime.value || !sc.scopusList) {
+        a.scopus += sc.total || 0
+        a.scopusTop += (sc.q1 || 0) + (sc.q2 || 0)
+      } else {
+        const list = sc.scopusList.filter(x => inPeriod(x.year))
+        a.scopus += list.length
+        a.scopusTop += list.filter(x => ['Q1', 'Q2'].includes((x.q || '').toUpperCase())).length
+      }
+      if (isAllTime.value || !si.sintaList) {
+        a.sinta += si.total || 0
+        a.sintaTop += (si.s1 || 0) + (si.s2 || 0)
+      } else {
+        const list = si.sintaList.filter(x => inPeriod(x.year))
+        a.sinta += list.length
+        a.sintaTop += list.filter(x => ['S1', 'S2'].includes((x.rank || '').toUpperCase())).length
+      }
       a.ipr += l.ipr?.total || 0
-      if ((l.servicesTotal || l.services?.length || 0) > 0) a.activeServiceLecturers++
+      if (isAllTime.value ? (l.servicesTotal || l.services?.length || 0) > 0 : svc.length > 0) a.activeServiceLecturers++
     })
     if (d.pddiktiData) {
       a.hasTeaching = true
@@ -254,8 +221,8 @@ const agg = computed(() => {
 
 const headerMeta = computed(() => {
   if (!slugs.value.length) return `${scopeName.value} · belum ada prodi tersinkron`
-  const scope = selectedProdi.value === 'all' ? `${scopeName.value} (${slugs.value.length} prodi tersinkron)` : scopeName.value
-  return `${formatNumber(agg.value.dosen)} dosen · ${scope} · SINTA diperbarui ${relativeTime(latestGeneratedAt('sintaData'))}`
+  const scopeText = !selectedProdi.value ? `${scopeName.value} (${slugs.value.length} prodi tersinkron)` : scopeName.value
+  return `${formatNumber(agg.value.dosen)} dosen · ${scopeText} · ${periode.value.short} · ${syncLabel('SINTA')}`
 })
 
 // === Ikon ===
@@ -268,10 +235,10 @@ const TeachIcon = icon('M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 
 
 // === KPI ===
 const kpis = computed(() => [
-  { key: 'pub', label: 'Publikasi', value: agg.value.articles, icon: PubIcon, accent: '#4f46e5', hint: `${formatNumber(agg.value.citations)} sitasi (Google Scholar)` },
-  { key: 'res', label: 'Penelitian', value: agg.value.research, icon: ResearchIcon, accent: '#2563eb', hint: 'Judul unik tercatat di SINTA' },
-  { key: 'pkm', label: 'Pengabdian', value: agg.value.service, icon: ServiceIcon, accent: '#059669', hint: 'Kegiatan PkM tercatat di SINTA' },
-  { key: 'fund', label: 'Total Pendanaan', value: agg.value.researchFunding + agg.value.serviceFunding, kind: 'currency', icon: FundIcon, accent: '#d97706', hint: 'Hibah penelitian + pengabdian' },
+  { key: 'pub', label: 'Publikasi', value: agg.value.articles, icon: PubIcon, accent: '#4f46e5', hint: `Kumulatif · ${formatNumber(agg.value.citations)} sitasi (Google Scholar)` },
+  { key: 'res', label: 'Penelitian', value: agg.value.research, icon: ResearchIcon, accent: '#2563eb', hint: `Judul unik di SINTA · ${periode.value.short}` },
+  { key: 'pkm', label: 'Pengabdian', value: agg.value.service, icon: ServiceIcon, accent: '#059669', hint: `Kegiatan PkM di SINTA · ${periode.value.short}` },
+  { key: 'fund', label: 'Total Pendanaan', value: agg.value.researchFunding + agg.value.serviceFunding, kind: 'currency', icon: FundIcon, accent: '#d97706', hint: `Hibah penelitian + pengabdian · ${periode.value.short}` },
 ])
 
 // === Kartu per darma ===
@@ -292,7 +259,7 @@ const tridarmaCards = computed(() => {
       metrics: [
         { label: 'Artikel Scopus (Q1–Q2)', value: `${formatNumber(a.scopus)} (${formatNumber(a.scopusTop)})` },
         { label: 'Artikel SINTA (S1–S2)', value: `${formatNumber(a.sinta)} (${formatNumber(a.sintaTop)})` },
-        { label: 'HKI terdaftar', value: formatNumber(a.ipr) },
+        { label: 'HKI terdaftar (kumulatif)', value: formatNumber(a.ipr) },
         { label: 'Dana penelitian', value: formatCurrencyShort(a.researchFunding) },
       ],
     },

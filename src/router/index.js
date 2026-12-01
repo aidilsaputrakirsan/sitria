@@ -1,5 +1,6 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
+import { FILTER_KEYS } from '../composables/useFilters.js'
 
 const DashboardView = () => import('../views/DashboardView.vue')
 const PengajaranView = () => import('../views/PengajaranView.vue')
@@ -17,37 +18,37 @@ const routes = [
     path: '/dashboard',
     name: 'Dashboard',
     component: DashboardView,
-    meta: { title: 'Ringkasan' }
+    meta: { title: 'Ringkasan', filters: ['scope', 'periode'] }
   },
   {
     path: '/pengajaran',
     name: 'Pengajaran',
     component: PengajaranView,
-    meta: { title: 'Pengajaran' }
+    meta: { title: 'Pengajaran', filters: ['scope'] }
   },
   {
     path: '/penelitian',
     name: 'Penelitian',
     component: RisetKaryaView,
-    meta: { title: 'Penelitian' }
+    meta: { title: 'Penelitian', filters: ['scope', 'periode'] }
   },
   {
     path: '/pengabdian',
     name: 'Pengabdian',
     component: PengabdianView,
-    meta: { title: 'Pengabdian' }
+    meta: { title: 'Pengabdian', filters: ['scope', 'periode'] }
   },
   {
     path: '/sdm-pakar',
     name: 'SdmPakar',
     component: SdmPakarView,
-    meta: { title: 'SDM & Pakar' }
+    meta: { title: 'SDM & Pakar', filters: ['scope', 'periode'] }
   },
   {
     path: '/funding',
     name: 'Funding',
     component: FundingView,
-    meta: { title: 'Pendanaan' }
+    meta: { title: 'Pendanaan', filters: ['scope', 'periode'] }
   }
 ]
 
@@ -57,9 +58,16 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+// Filter global (prodi & periode) ikut terbawa saat pindah menu.
+router.beforeEach((to, from) => {
+  if (to.path !== from.path) {
+    const carry = {}
+    for (const k of FILTER_KEYS) {
+      if (from.query[k] !== undefined && to.query[k] === undefined) carry[k] = from.query[k]
+    }
+    if (Object.keys(carry).length) return { ...to, query: { ...to.query, ...carry } }
+  }
   document.title = `${to.meta.title} - SITRIA`
-  next()
 })
 
 export default router

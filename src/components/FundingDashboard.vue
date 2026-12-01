@@ -2,15 +2,7 @@
   <div class="space-y-6">
     <!-- 1. FILTER PRODI + KPI DANA -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
-        <button
-          v-for="opt in ['all', ...prodiList]"
-          :key="opt"
-          @click="selectedProdi = opt"
-          class="rounded-xl px-3.5 py-2 text-sm font-semibold transition-all"
-          :class="selectedProdi === opt ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-        >{{ opt === 'all' ? 'Semua Prodi' : opt }}</button>
-      </div>
+      <p class="text-sm font-semibold text-slate-700">{{ scopeLabel }} · {{ periode.short }}</p>
       <p class="text-xs text-slate-400">Jumlah dihitung per <strong class="text-slate-500">judul unik</strong> di SINTA</p>
     </div>
 
@@ -133,13 +125,9 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">Detail hibah per dosen di prodi terpilih</p>
           </div>
-          <!-- Filter Tahun -->
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500">Tahun:</span>
-            <select v-model="selectedYear" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
-              <option value="all">Semua Tahun</option>
-              <option v-for="year in availableYears" :key="year" :value="year">{{ year }}</option>
-            </select>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500">Periode: <strong class="text-slate-700">{{ periode.short }}</strong></span>
+            <ExportButton label="Unduh Excel" :action="exportFunding" />
           </div>
         </div>
       </div>
@@ -443,26 +431,35 @@ import {
 } from 'chart.js'
 import { prodiRegistry, prodiList as prodiListData } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
+import { useFilters } from '../composables/useFilters.js'
+import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
+import ExportButton from './ui/ExportButton.vue'
 import FadeContent from './vue-bits/FadeContent.vue'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend)
 
 export default {
   name: 'FundingDashboard',
-  components: { Bar, Doughnut, KpiCard, FadeContent },
+  components: { Bar, Doughnut, KpiCard, FadeContent, ExportButton },
+  setup() {
+    const { scope, scopeLabel, selectedProdi: prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod } = useFilters()
+    return { scope, scopeLabel, prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod }
+  },
   data() {
     return {
-      selectedProdi: 'all',
-      selectedYear: 'all',
       itemType: 'all',
       currentPage: 1,
       itemsPerPage: 20
     }
   },
   computed: {
+    // 'all' = semua prodi dalam cakupan (FSTI / jurusan); selain itu nama satu prodi
+    selectedProdi() {
+      return this.prodiObj ? this.prodiObj.name : 'all'
+    },
     lecturers() {
       const allLecturers = []
-      prodiListData.filter(p => p.hasData).forEach(p => {
+      prodiListData.filter(p => p.hasData && this.prodiNames.has(p.name)).forEach(p => {
         const data = prodiRegistry[p.slug]
         if (data?.sintaData?.lecturers) allLecturers.push(...data.sintaData.lecturers)
       })
@@ -476,7 +473,7 @@ export default {
     // Daftar nama DTPS per prodi (dari lecturers per prodi sebagai master data)
     dtpsNamesByProdi() {
       const result = {}
-      prodiListData.filter(p => p.hasData).forEach(p => {
+      prodiListData.filter(p => p.hasData && this.prodiNames.has(p.name)).forEach(p => {
         const data = prodiRegistry[p.slug]
         if (data?.config?.lecturers) {
           result[p.name] = new Set()
@@ -518,7 +515,7 @@ export default {
       this.filteredLecturers.forEach(lecturer => {
         if (lecturer.research && Array.isArray(lecturer.research)) {
           lecturer.research.forEach(r => {
-            if (r.title) {
+            if (r.title && this.inPeriod(r.year)) {
               // Create unique key: title + year + type
               const key = `research|${r.title}|${r.year || ''}`
               if (!itemsMap.has(key)) {
@@ -534,7 +531,7 @@ export default {
         }
         if (lecturer.services && Array.isArray(lecturer.services)) {
           lecturer.services.forEach(s => {
-            if (s.title) {
+            if (s.title && this.inPeriod(s.year)) {
               // Create unique key: title + year + type
               const key = `service|${s.title}|${s.year || ''}`
               if (!itemsMap.has(key)) {
@@ -621,9 +618,7 @@ export default {
       const dtpsNames = this.currentDtpsNames
 
       // Filter items by selected year
-      const items = this.selectedYear === 'all'
-        ? this.allItems
-        : this.allItems.filter(i => i.year === this.selectedYear)
+      const items = this.allItems
 
       // Initialize all lecturers from current prodi
       this.filteredLecturers.forEach(lecturer => {
@@ -686,7 +681,7 @@ export default {
           ...l,
           totalTitles: l.researchAsLeader + l.researchAsMember + l.serviceAsLeader + l.serviceAsMember
         }))
-        .filter(l => l.totalTitles > 0 || this.selectedYear === 'all')
+        .filter(l => l.totalTitles > 0 || this.isAllTime)
         .sort((a, b) => b.totalFunding - a.totalFunding || b.totalTitles - a.totalTitles)
     },
 
@@ -902,14 +897,14 @@ export default {
         const seen = summaryMap[prodi]._seen || (summaryMap[prodi]._seen = new Set())
         ;(lecturer.research || []).forEach(r => {
           const key = `r|${r.title}|${r.year || ''}`
-          if (!r.title || seen.has(key)) return
+          if (!r.title || seen.has(key) || !this.inPeriod(r.year)) return
           seen.add(key)
           summaryMap[prodi].totalResearchCount++
           summaryMap[prodi].totalResearchFunding += r.fundingAmount || 0
         })
         ;(lecturer.services || []).forEach(sv => {
           const key = `s|${sv.title}|${sv.year || ''}`
-          if (!sv.title || seen.has(key)) return
+          if (!sv.title || seen.has(key) || !this.inPeriod(sv.year)) return
           seen.add(key)
           summaryMap[prodi].totalServiceCount++
           summaryMap[prodi].totalServiceFunding += sv.fundingAmount || 0
@@ -1078,6 +1073,41 @@ export default {
     }
   },
   methods: {
+    async exportFunding() {
+      const info = standardInfo({ scope: this.scopeLabel, periode: this.periode.label })
+      const perf = this.lecturerPerformance.map((l, i) => ({ no: i + 1, ...l }))
+      const t = this.lecturerPerformanceTotal
+      const items = this.allItems.map((it, i) => ({
+        no: i + 1, type: it.type === 'research' ? 'Penelitian' : 'Pengabdian', title: it.title, year: it.year,
+        leader: it.leader || '', members: (it.members || []).join('; '), prodi: it.prodi,
+        scheme: it.grantType || it.grantCategory || '', source: it.source || '', dana: it.fundingAmount || 0,
+      }))
+      const n = (header, key, width = 11) => ({ header, key, width, type: 'number' })
+      await downloadWorkbook(safeFilename(`Pendanaan_${this.scopeLabel}_${this.periode.short}`), [
+        {
+          name: 'Kinerja Dosen', title: 'Kinerja Pendanaan per Dosen', info,
+          columns: [
+            { header: 'No', key: 'no', width: 5 }, { header: 'Nama Dosen', key: 'name', width: 34 },
+            n('Penelitian (Ketua)', 'researchAsLeader'), n('Penelitian (Anggota)', 'researchAsMember'),
+            n('PkM (Ketua)', 'serviceAsLeader'), n('PkM (Anggota)', 'serviceAsMember'), n('Total Judul', 'totalTitles'),
+            { header: 'Dana sebagai Ketua', key: 'totalFunding', width: 18, type: 'currency' },
+          ],
+          rows: perf,
+          totalRow: { name: 'Total', ...t },
+          notes: ['Anggota hanya dihitung bila ketuanya dari luar prodi, agar judul tidak terhitung ganda. Dana dihitung pada ketua.'],
+        },
+        {
+          name: 'Daftar Hibah', title: 'Daftar Hibah Penelitian & PkM (judul unik)', info,
+          columns: [
+            { header: 'No', key: 'no', width: 5 }, { header: 'Jenis', key: 'type', width: 12 }, { header: 'Judul', key: 'title', width: 60 },
+            { header: 'Tahun', key: 'year', width: 8 }, { header: 'Ketua', key: 'leader', width: 26 }, { header: 'Anggota', key: 'members', width: 34 },
+            { header: 'Prodi', key: 'prodi', width: 18 }, { header: 'Skema', key: 'scheme', width: 26 }, { header: 'Sumber', key: 'source', width: 18 },
+            { header: 'Dana', key: 'dana', width: 16, type: 'currency' },
+          ],
+          rows: items,
+        },
+      ])
+    },
     // Normalize nama dosen - hapus gelar untuk matching
     normalizeName(name) {
       if (!name) return ''
@@ -1131,7 +1161,10 @@ export default {
     }
   },
   watch: {
-    selectedProdi() {
+    scope() {
+      this.currentPage = 1
+    },
+    periodeKey() {
       this.currentPage = 1
     },
     itemType() {

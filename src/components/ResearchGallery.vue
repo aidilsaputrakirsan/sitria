@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Toolbar filter (judul halaman sudah ada di PageHeader + tab) -->
-    <div class="sticky top-0 z-20 -mx-1 px-1 py-1">
+    <div class="sticky top-[60px] z-10 -mx-1 px-1 py-1">
       <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur">
         <div class="relative flex-1 min-w-[220px]">
           <input
@@ -14,14 +14,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
         </div>
-        <select v-if="availableProdi.length > 1" v-model="selectedProdi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:border-blue-400 focus:outline-none">
-          <option value="all">Semua Prodi</option>
-          <option v-for="p in availableProdi" :key="p.slug" :value="p.name">{{ p.name }}</option>
-        </select>
-        <select v-model="selectedYear" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:border-blue-400 focus:outline-none">
-          <option value="all">Semua Tahun</option>
-          <option v-for="year in availableYears" :key="year" :value="year">{{ year }}</option>
-        </select>
+        <span class="text-xs text-slate-500">{{ scopeLabel }} · {{ periode.short }}</span>
+        <ExportButton :label="`Unduh ${filteredItems.length} karya`" :action="exportItems" />
       </div>
     </div>
 
@@ -44,7 +38,7 @@
           </div>
         </div>
         <p class="text-xs text-slate-400 mt-1">
-          Data {{ selectedProdi === 'all' ? 'semua prodi' : selectedProdi }} dari tahun {{ chartYears[0] || '-' }} hingga {{ chartYears[chartYears.length - 1] || '-' }}
+          {{ scopeLabel }}, semua tahun ({{ chartYears[0] || '-' }}–{{ chartYears[chartYears.length - 1] || '-' }}). Daftar karya di bawah mengikuti periode {{ periode.short }}.
         </p>
       </div>
       <div class="h-64">
@@ -323,6 +317,9 @@ import {
   Filler
 } from 'chart.js';
 import { prodiRegistry, prodiList } from '../data/prodi/index.js';
+import { useFilters } from '../composables/useFilters.js';
+import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js';
+import ExportButton from './ui/ExportButton.vue';
 import GlareHover from './vue-bits/GlareHover.vue';
 
 const PAGE_SIZE = 24;
@@ -342,7 +339,12 @@ export default {
   name: 'ResearchGallery',
   components: {
     Line,
-    GlareHover
+    GlareHover,
+    ExportButton
+  },
+  setup() {
+    const { scope, scopeLabel, prodiNames, periode, periodeKey, inPeriod } = useFilters();
+    return { scope, scopeLabel, prodiNames, periode, periodeKey, inPeriod };
   },
   props: {
     initialTab: {
@@ -359,8 +361,6 @@ export default {
   data() {
     return {
       activeTab: this.initialTab,
-      selectedProdi: 'all',
-      selectedYear: 'all',
       searchQuery: '',
       selectedItem: null,
       PAGE_SIZE,
@@ -455,10 +455,7 @@ export default {
 
     // Filtered lecturers based on prodi selection
     filteredLecturers() {
-      if (this.selectedProdi === 'all') {
-        return this.lecturers;
-      }
-      return this.lecturers.filter(lec => lec.prodi === this.selectedProdi);
+      return this.lecturers.filter(lec => this.prodiNames.has(lec.prodi));
     },
 
     // Get all years for the chart (sorted ascending)
@@ -658,10 +655,10 @@ export default {
         if (item.type !== this.activeTab) return false;
 
         // Filter by prodi
-        if (this.selectedProdi !== 'all' && item.prodi !== this.selectedProdi) return false;
+        if (!this.prodiNames.has(item.prodi)) return false;
 
         // Filter by year
-        if (this.selectedYear !== 'all' && item.year !== this.selectedYear) return false;
+        if (!this.inPeriod(item.year)) return false;
 
         // Filter by search
         if (this.searchQuery) {
@@ -683,20 +680,37 @@ export default {
   watch: {
     // Filter berubah -> mulai lagi dari halaman pertama
     activeTab() { this.visibleCount = PAGE_SIZE; },
-    selectedProdi() { this.visibleCount = PAGE_SIZE; },
-    selectedYear() { this.visibleCount = PAGE_SIZE; },
+    scope() { this.visibleCount = PAGE_SIZE; },
+    periodeKey() { this.visibleCount = PAGE_SIZE; },
     searchQuery() { this.visibleCount = PAGE_SIZE; }
   },
 
   methods: {
+    async exportItems() {
+      const tab = this.tabs.find(t => t.key === this.activeTab)?.label || this.activeTab;
+      const rows = this.filteredItems.map((it, i) => ({
+        no: i + 1, title: it.title, year: it.year || '', author: it.author, prodi: it.prodi,
+        cat: it.q || it.raw?.rank || it.raw?.category || '',
+        leader: it.raw?.leader || '', scheme: it.raw?.grantType || '', dana: it.raw?.fundingAmount || '',
+      }));
+      const withGrant = ['research', 'services'].includes(this.activeTab);
+      await downloadWorkbook(safeFilename(`Karya_${tab}_${this.scopeLabel}_${this.periode.short}`), [{
+        name: tab,
+        title: `Koleksi Karya: ${tab}`,
+        info: standardInfo({ scope: this.scopeLabel, periode: this.periode.label }).concat(this.searchQuery ? [`Kata kunci: "${this.searchQuery}"`] : []),
+        columns: [
+          { header: 'No', key: 'no', width: 5 }, { header: 'Judul', key: 'title', width: 70 }, { header: 'Tahun', key: 'year', width: 8 },
+          { header: 'Dosen', key: 'author', width: 30 }, { header: 'Prodi', key: 'prodi', width: 18 },
+          ...(withGrant
+            ? [{ header: 'Ketua', key: 'leader', width: 26 }, { header: 'Skema', key: 'scheme', width: 26 }, { header: 'Dana', key: 'dana', width: 16, type: 'currency' }]
+            : [{ header: 'Kategori / Peringkat', key: 'cat', width: 20 }]),
+        ],
+        rows,
+        notes: ['Satu baris per dosen: judul yang dikerjakan beberapa dosen muncul lebih dari sekali.'],
+      }]);
+    },
     getTabCount(tabKey) {
-      let items = this.allItems.filter(i => i.type === tabKey);
-      
-      if (this.selectedProdi !== 'all') {
-        items = items.filter(i => i.prodi === this.selectedProdi);
-      }
-      
-      return items.length;
+      return this.allItems.filter(i => i.type === tabKey && this.prodiNames.has(i.prodi) && this.inPeriod(i.year)).length;
     },
 
     getBadgeClass(item) {

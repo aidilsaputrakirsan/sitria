@@ -4,23 +4,20 @@
       title="Penelitian"
       description="Statistik publikasi, koleksi karya, evolusi topik, dan pemetaan judul terhadap roadmap."
       :meta="meta"
-    >
-      <template v-if="activeTab === 'statistik'" #actions>
-        <ProdiSelect v-model="statProdi" allow-all />
-      </template>
-      <template v-else-if="activeTab === 'pemetaan'" #actions>
-        <ProdiSelect v-model="mapProdi" />
-      </template>
-    </PageHeader>
+    />
     <TabNav v-model="activeTab" :tabs="tabs" />
 
     <!-- Tab Content -->
     <transition name="tab" mode="out-in">
       <div :key="activeTab">
-        <SintaStatistics v-if="activeTab === 'statistik'" :selectedProdi="statProdi || null" :key="statProdi || 'all'" />
+        <SintaStatistics v-if="activeTab === 'statistik'" />
         <ResearchGallery v-else-if="activeTab === 'gallery'" />
         <ResearchRoadmap v-else-if="activeTab === 'roadmap'" />
-        <RoadmapMapping v-else-if="activeTab === 'pemetaan'" :prodiSlug="mapProdi" :key="mapProdi" />
+        <template v-else-if="activeTab === 'pemetaan'">
+          <SingleProdiNote v-if="mapProdi" :prodi="mapProdi" />
+          <RoadmapMapping v-if="mapProdi" :prodiSlug="mapProdi.slug" :key="mapProdi.slug" />
+          <p v-else class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada pemetaan roadmap untuk cakupan ini.</p>
+        </template>
       </div>
     </transition>
   </div>
@@ -28,11 +25,12 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { prodiList } from '../data/prodi/index.js'
+import { prodiRegistry } from '../data/prodi/index.js'
+import { useFilters } from '../composables/useFilters.js'
+import SingleProdiNote from '../components/ui/SingleProdiNote.vue'
 import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import TabNav from '../components/ui/TabNav.vue'
-import ProdiSelect from '../components/ui/ProdiSelect.vue'
 import SintaStatistics from '../components/SintaStatistics.vue'
 import ResearchGallery from '../components/ResearchGallery.vue'
 import ResearchRoadmap from '../components/ResearchRoadmap.vue'
@@ -52,9 +50,9 @@ const tabs = [
 
 const activeTab = ref('statistik')
 const meta = syncLabel('SINTA')
-// Statistik: default semua prodi ('' = semua). Pemetaan: per prodi (baru SI yang punya data).
-const statProdi = ref('')
-const mapProdi = ref(prodiList.find(p => p.hasData)?.slug || null)
+// Pemetaan Roadmap butuh satu prodi: ambil dari filter global (atau prodi pertama yang punya pemetaan)
+const { singleProdi } = useFilters()
+const mapProdi = singleProdi(p => !!prodiRegistry[p.slug]?.roadmapMapping)
 </script>
 
 <style scoped>

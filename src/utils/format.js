@@ -30,7 +30,14 @@ export function latestGeneratedAt(key = 'sintaData') {
   return latest
 }
 
-/** Teks meta standar untuk PageHeader, contoh: "SINTA · diperbarui 3 bulan lalu". */
+export function formatDateID(iso) {
+  if (!iso) return '-'
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** Teks meta standar untuk PageHeader, contoh: "Data SINTA per 12 November 2026 (3 bulan lalu)". */
 export function syncLabel(source = 'SINTA', key = 'sintaData') {
-  return `${source} · diperbarui ${relativeTime(latestGeneratedAt(key))}`
+  const iso = latestGeneratedAt(key)
+  if (!iso) return `Data ${source}: tanggal sinkron tidak diketahui`
+  return `Data ${source} per ${formatDateID(iso)} (${relativeTime(iso)})`
 }

@@ -1,6 +1,6 @@
 # Expertise Finder (Sistem Matchmaking)
 
-Fitur **Cari Pakar** memungkinkan mahasiswa atau peneliti lain untuk menemukan dosen pembimbing/mitra yang paling relevan dengan topik penelitian mereka menggunakan teknologi **TF-IDF Keyword Matching**.
+Fitur **Cari Pakar** memungkinkan dosen, kaprodi, dan pimpinan menemukan dosen mitra riset, tim hibah, atau pembimbing/penguji yang paling relevan dengan topik penelitian mereka menggunakan teknologi **TF-IDF Keyword Matching**.
 
 ---
 

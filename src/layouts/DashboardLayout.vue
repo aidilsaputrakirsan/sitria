@@ -103,6 +103,9 @@
       <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-8 md:pt-10 scroll-smooth">
         <ClickSpark spark-color="#3b82f6" :spark-size="9" :spark-radius="22" :spark-count="7" :duration="420" class-name="!h-auto">
         <div class="max-w-7xl mx-auto w-full">
+           <div class="sticky top-0 z-20 -mt-2 mb-4 pt-2">
+             <GlobalFilters />
+           </div>
            <router-view v-slot="{ Component }">
             <transition 
               name="page" 
@@ -130,6 +133,7 @@ import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
 import ClickSpark from '../components/vue-bits/ClickSpark.vue'
 import { supabase } from '../lib/supabase.js'
+import GlobalFilters from '../components/ui/GlobalFilters.vue'
 
 const mobileMenuOpen = ref(false)
 const baseUrl = import.meta.env.BASE_URL

@@ -76,6 +76,18 @@ function buildProdiList() {
   }
 }
 
+// Scraper SINTA kadang menempelkan nama skema ke nama ketua, mis.
+// "Dwi Nur Amalia PENILAIAN INTERNAL ( RKS )". Dibersihkan agar pencocokan DTPS benar.
+const LEADER_NOISE = /\s+(PENILAIAN\s+)?(INTERNAL|EKSTERNAL|EXTERNAL|BIMA|SIMLITABMAS)\b.*$/
+function cleanSintaData(sinta) {
+  for (const l of sinta?.lecturers || []) {
+    for (const item of [...(l.research || []), ...(l.services || [])]) {
+      if (item.leader) item.leader = item.leader.replace(LEADER_NOISE, '').trim()
+    }
+  }
+  return sinta
+}
+
 export async function loadData() {
   const { data, error } = await supabase.from('datasets').select('prodi, key, data')
   if (error) throw error
@@ -88,7 +100,7 @@ export async function loadData() {
     const key = FILE_KEYS[row.key]
     if (!key) continue
     prodiRegistry[row.prodi] ??= {}
-    prodiRegistry[row.prodi][key] = row.data
+    prodiRegistry[row.prodi][key] = key === 'sintaData' ? cleanSintaData(row.data) : row.data
   }
   buildProdiList()
 }
