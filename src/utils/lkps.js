@@ -60,8 +60,7 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
   const services = new Map()
   const pubs = new Map()
   const books = new Map()
-  let hakCipta = 0, paten = 0, hkiOther = 0
-  const hkiList = []
+  const hki = new Map()   // judul ternormalisasi → item (HKI bersama dihitung sekali)
 
   const addTo = (map, key, base, dosen) => {
     const cur = map.get(key)
@@ -90,10 +89,10 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
     ;(l.books || []).forEach(b => {
       if (b.title && inTs(b.year)) addTo(books, `${b.title}|${b.year}`, { title: b.title, year: b.year }, d.name)
     })
-    hakCipta += l.ipr?.hakCipta || 0
-    paten += l.ipr?.paten || 0
-    hkiOther += l.ipr?.other || 0
-    ;(l.ipr?.list || []).forEach(h => hkiList.push({ title: h.title, category: h.category, dosen: d.name }))
+    ;(l.ipr?.list || []).forEach(h => {
+      const key = (h.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+      if (key) addTo(hki, key, { title: h.title, category: h.category, jenis: h.jenis || '', year: h.year || '', sources: (h.sources || []).join(' + ') }, d.name)
+    })
   }
 
   // --- Tabel rekap per sumber dana ---
@@ -138,11 +137,21 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
   // --- Luaran lainnya ---
   const bookRow = { no: 1, label: 'Buku (tercatat di SINTA)', y0: 0, y1: 0, y2: 0, sum: 0 }
   for (const b of books.values()) { bookRow[`y${yIdx(b.year)}`]++; bookRow.sum++ }
+  const hkiRow = (no, label, cat) => {
+    const row = { no, label, y0: 0, y1: 0, y2: 0, sum: 0 }
+    for (const h of hki.values()) {
+      if (h.category !== cat || !inTs(h.year)) continue
+      row[`y${yIdx(h.year)}`]++
+      row.sum++
+    }
+    return row
+  }
+  const hkiNoYear = [...hki.values()].filter(h => !parseInt(h.year)).length
   const luaranRows = [
     bookRow,
-    { no: 2, label: 'HKI: Hak Cipta (seluruh tahun)', y0: '', y1: '', y2: '', sum: hakCipta },
-    { no: 3, label: 'HKI: Paten (seluruh tahun)', y0: '', y1: '', y2: '', sum: paten },
-    { no: 4, label: 'HKI lainnya (seluruh tahun)', y0: '', y1: '', y2: '', sum: hkiOther },
+    hkiRow(2, 'HKI: Hak Cipta', 'hakCipta'),
+    hkiRow(3, 'HKI: Paten', 'paten'),
+    hkiRow(4, 'HKI lainnya', 'other'),
   ]
 
   // --- DTPS & rasio ---
@@ -248,7 +257,11 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
       info,
       columns: [{ header: 'No', key: 'no', width: 5 }, { header: 'Jenis Luaran', key: 'label', width: 40 }, ...yearCols],
       rows: luaranRows,
-      notes: [tsNote, 'SINTA tidak mencatat tahun HKI, jadi HKI hanya diisi total seluruh tahun. Daftar judul HKI ada di lembar Bukti HKI.'],
+      notes: [
+        tsNote,
+        'HKI = gabungan SINTA dan PDDikti (judul sama dihitung sekali); tahun diambil dari PDDikti.',
+        `${hkiNoYear} HKI tanpa tahun tidak masuk kolom TS; periksa di lembar Bukti HKI.`,
+      ],
     },
     { name: 'Bukti Penelitian', title: 'Bukti: daftar judul penelitian DTPS', info, columns: actCols, rows: evidence(research, 'act') },
     { name: 'Bukti PkM', title: 'Bukti: daftar judul PkM DTPS', info, columns: actCols, rows: evidence(services, 'act') },
@@ -268,15 +281,20 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
     },
     {
       name: 'Bukti HKI',
-      title: 'Bukti: daftar HKI DTPS (seluruh tahun)',
+      title: 'Bukti: daftar HKI DTPS (semua tahun)',
       info,
       columns: [
         { header: 'No', key: 'no', width: 5 },
         { header: 'Judul', key: 'title', width: 70 },
-        { header: 'Jenis', key: 'category', width: 14 },
-        { header: 'Dosen', key: 'dosen', width: 34 },
+        { header: 'Tahun', key: 'year', width: 8 },
+        { header: 'TS', key: 'ts', width: 7 },
+        { header: 'Jenis', key: 'jenis', width: 22 },
+        { header: 'Sumber', key: 'sources', width: 16 },
+        { header: 'DTPS', key: 'dosen', width: 34 },
       ],
-      rows: hkiList.map((h, i) => ({ no: i + 1, ...h })),
+      rows: [...hki.values()]
+        .sort((a, b) => (b.year || '0').localeCompare(a.year || '0'))
+        .map((h, i) => ({ no: i + 1, title: h.title, year: h.year, ts: inTs(h.year) ? ['TS-2', 'TS-1', 'TS'][yIdx(h.year)] : '', jenis: h.jenis || (h.category === 'hakCipta' ? 'Hak cipta' : h.category === 'paten' ? 'Paten' : 'Lainnya'), sources: h.sources, dosen: [...h.dosen].join('; ') })),
     },
   ]
 }

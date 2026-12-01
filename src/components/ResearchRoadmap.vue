@@ -50,9 +50,7 @@
     <!-- Sankey Chart -->
     <div class="card p-4 min-h-[600px] relative">
       <div v-if="!hasData" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 bg-white/80 z-10">
-        <svg class="w-16 h-16 mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-        </svg>
+        <IconTile name="roadmap" color="#2563eb" size="xl" class="mb-4" />
         <p class="font-bold">Belum ada data Roadmap</p>
         <p class="text-sm">Jalankan <code>scripts/build_roadmap.py</code></p>
       </div>
@@ -119,9 +117,7 @@
             <p class="text-slate-500 text-sm mt-1">{{ selectedNode.titles.length }} karya pada periode ini</p>
           </div>
           <button @click="selectedNode = null" aria-label="Tutup detail topik" class="text-slate-500 hover:text-slate-700 transition-colors">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+            <Icon name="close" class="w-6 h-6" />
           </button>
         </div>
 
@@ -139,6 +135,8 @@
 </template>
 
 <script>
+import Icon from './ui/Icon.vue'
+import IconTile from './ui/IconTile.vue'
 import { use } from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from 'echarts/components';
@@ -152,7 +150,7 @@ import AiNote from './ui/AiNote.vue';
 
 export default {
   name: 'ResearchRoadmap',
-  components: { VChart, AiNote },
+  components: { VChart, AiNote, Icon, IconTile },
   provide: {
     [THEME_KEY]: 'light'
   },

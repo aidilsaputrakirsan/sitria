@@ -81,13 +81,26 @@ session.headers.update(HEADERS)
 
 
 # --------------------------------------------------------------------------- utils
+MUHAMMAD_VARIANTS = {'m', 'muh', 'moh', 'mhd', 'muhamad', 'muhammad', 'mohammad', 'mohamad', 'mochammad',
+                     'mochamad', 'muchammad', 'muchamad', 'mohammed', 'muhammed'}
+
+
 def norm_name(name):
     """Nama tanpa gelar, huruf kecil, tanpa aksen/tanda baca."""
     n = name.split(',')[0]
-    n = re.sub(r'\b(prof|dr|ir|drs|dra|h|hj)\b\.?', ' ', n, flags=re.I)
+    # gelar yang ditulis tanpa koma, mis. "Ramadhan Paninggalih S.Si." -> buang token bertitik di belakang
+    n = re.sub(r'(\s+[A-Za-z]{1,5}\.([A-Za-z]{1,5}\.?)*)+\s*$', '', n)
+    n = re.sub(r'\b(prof|dr|ir|drs|dra|h|hj|eng)\b\.?', ' ', n, flags=re.I)
     n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode()
     n = re.sub(r'[^a-zA-Z ]', ' ', n).lower()
-    return ' '.join(n.split())
+    words = n.split()
+    # variasi penulisan "Muhammad" (Muh., Moh., M., Mochammad, ...) disamakan
+    if words and words[0] in MUHAMMAD_VARIANTS:
+        words[0] = 'muhammad'
+    # huruf tunggal di belakang (singkatan nama, mis. "Alif S.") diabaikan
+    while len(words) > 1 and len(words[-1]) == 1:
+        words.pop()
+    return ' '.join(words)
 
 
 def scholar_id(url):

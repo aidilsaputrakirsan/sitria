@@ -10,6 +10,13 @@
       </div>
     </div>
 
+    <div v-if="homebaseDiff" class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+      <p class="font-semibold">Daftar DTPS di SITRIA berbeda dengan homebase PDDikti {{ selectedProdi }} (semester {{ homebaseDiff.semester }}).</p>
+      <p v-if="homebaseDiff.notInPddikti.length" class="mt-1">Tidak ada di homebase PDDikti: {{ homebaseDiff.notInPddikti.join(', ') }}.</p>
+      <p v-if="homebaseDiff.notInSitria.length" class="mt-1">Homebase PDDikti tetapi belum di SITRIA: {{ homebaseDiff.notInSitria.join(', ') }}.</p>
+      <p class="mt-1 text-xs text-amber-800">DTPS di LKPS mengikuti homebase PDDikti. Perbarui lewat <code>pddikti_import.py --sync-roster</code> (docs/PANDUAN_DATA.md bagian D).</p>
+    </div>
+
     <!-- KPI rasio: digit bergulir setiap kali dosen dicentang / periode diganti -->
     <FadeContent :stagger="0.07" :duration="0.6" class-name="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard label="Jumlah DTPS" :value="currentDtpsCount" accent="#4f46e5" :hint="`Homebase + lintas prodi terpilih`" />
@@ -37,6 +44,7 @@
       <p class="mb-4 text-xs leading-relaxed text-slate-500">
         <span class="font-bold text-indigo-700">Homebase</span> otomatis terhitung.
         Centang <span class="font-bold text-purple-700">dosen lintas prodi</span> yang ikut mengajar untuk mensimulasikan rasio.
+        Dosen homebase berstatus <span class="font-bold text-amber-700">tugas belajar</span> bisa dilepas bila instrumen akreditasi tidak menghitungnya.
         Pilihan tidak disimpan dan kembali semula saat halaman dimuat ulang.
       </p>
 
@@ -66,7 +74,8 @@
                 <input 
                   type="checkbox" 
                   :checked="isSelected(lecturer)"
-                  :disabled="lecturer.isHomebase"
+                  :disabled="lecturer.isHomebase && !lecturer.tugasBelajar"
+                  :aria-label="`Hitung ${lecturer.name} sebagai DTPS`"
                   @change="toggleLecturer(lecturer)"
                   :class="[
                     'w-5 h-5 rounded border-2 transition-all cursor-pointer',
@@ -79,6 +88,7 @@
               <td class="py-3 px-4">
                 <router-link v-if="lecturer.sintaLecturer?.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaLecturer.sintaId) } }" class="font-medium text-slate-800 hover:text-blue-700 hover:underline">{{ lecturer.name }}</router-link>
                 <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
+                <span v-if="lecturer.tugasBelajar" class="mt-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800" :title="lecturer.statusNote || 'Status dari PDDikti'">Tugas belajar{{ lecturer.statusManual ? ' (manual)' : '' }}</span>
               </td>
               <td class="py-3 px-4 text-center">
                 <span :class="[
@@ -160,6 +170,7 @@
 import { prodiRegistry, prodiList as prodiListData } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
 import { useFilters, TS } from '../composables/useFilters.js'
+import { normName } from '../data/lecturers.js'
 import { buildLkpsSheets } from '../utils/lkps.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import ExportButton from './ui/ExportButton.vue'
@@ -170,7 +181,8 @@ export default {
   components: { KpiCard, FadeContent, ExportButton },
   data() {
     return {
-      additionalDtps: [] // nama dosen lintas prodi yang ditambahkan
+      additionalDtps: [], // nama dosen lintas prodi yang ditambahkan
+      excludedDtps: []    // dosen homebase tugas belajar yang dilepas dari hitungan
     }
   },
   setup() {
@@ -181,6 +193,21 @@ export default {
   computed: {
     selectedProdi() {
       return this.target?.name || null
+    },
+    // Selisih daftar DTPS SITRIA vs daftar homebase PDDikti (bila sudah direkam)
+    homebaseDiff() {
+      const slug = this.target?.slug
+      const hb = slug && prodiRegistry[slug]?.pddiktiHomebase
+      if (!hb) return null
+      const norm = normName
+      const pd = new Set(hb.lecturers.map(l => norm(l.name)))
+      const pdName = new Set(hb.lecturers.map(l => norm(l.pddiktiName)))
+      const sitria = (prodiRegistry[slug]?.config?.lecturers || [])
+      const notInPddikti = sitria.filter(l => !l.keepWithoutHomebase && !pd.has(norm(l.name)) && !pdName.has(norm(l.name))).map(l => l.name)
+      const sitriaSet = new Set(sitria.map(l => norm(l.name)))
+      const notInSitria = hb.lecturers.filter(l => !sitriaSet.has(norm(l.name)) && !/tidak tetap/i.test(l.ikatanKerja || '')).map(l => l.name)
+      if (!notInPddikti.length && !notInSitria.length) return null
+      return { semester: hb.metadata?.semester, notInPddikti, notInSitria }
     },
     // LKPS selalu 3 kolom: TS-2, TS-1, TS. TS = akhir periode terpilih.
     lkpsTs() {
@@ -240,6 +267,7 @@ export default {
         lecturers.forEach(l => {
           allProdiLecturers.push({
             ...l,
+            ...this.statusOf(l, prodiName),
             homebase: prodiName,
             isHomebase: prodiName === this.selectedProdi
           })
@@ -282,6 +310,9 @@ export default {
 
         result.push({
           name: lecturer.name,
+          tugasBelajar: lecturer.tugasBelajar,
+          statusManual: lecturer.statusManual,
+          statusNote: lecturer.statusNote,
           sintaLecturer: sintaLecturer || null,
           homebase: lecturer.homebase,
           isHomebase: lecturer.isHomebase,
@@ -302,7 +333,7 @@ export default {
     // Dosen yang terpilih sebagai DTPS (homebase + additional)
     selectedDtps() {
       return this.allLecturersWithData.filter(l => 
-        l.isHomebase || this.additionalDtps.includes(l.name)
+        (l.isHomebase && !this.excludedDtps.includes(l.name)) || this.additionalDtps.includes(l.name)
       )
     },
 
@@ -374,11 +405,26 @@ export default {
     },
 
     isSelected(lecturer) {
-      return lecturer.isHomebase || this.additionalDtps.includes(lecturer.name)
+      if (lecturer.isHomebase) return !this.excludedDtps.includes(lecturer.name)
+      return this.additionalDtps.includes(lecturer.name)
+    },
+    // Status aktif: catatan manual di lecturers.json diutamakan, lalu daftar homebase PDDikti
+    statusOf(l, prodiName) {
+      const slug = prodiListData.find(p => p.name === prodiName)?.slug
+      const hb = (slug && prodiRegistry[slug]?.pddiktiHomebase?.lecturers) || []
+      const row = hb.find(x => normName(x.name) === normName(l.name))
+      const status = l.statusOverride || row?.statusAktif || ''
+      return { tugasBelajar: /tugas belajar/i.test(status), statusManual: !!l.statusOverride, statusNote: l.statusNote || '' }
     },
 
     toggleLecturer(lecturer) {
-      if (lecturer.isHomebase) return // Can't toggle homebase
+      if (lecturer.isHomebase) {
+        // homebase hanya bisa dilepas bila tugas belajar (simulasi aturan instrumen)
+        if (!lecturer.tugasBelajar) return
+        const i = this.excludedDtps.indexOf(lecturer.name)
+        i >= 0 ? this.excludedDtps.splice(i, 1) : this.excludedDtps.push(lecturer.name)
+        return
+      }
 
       const idx = this.additionalDtps.indexOf(lecturer.name)
       if (idx >= 0) {
@@ -412,8 +458,9 @@ export default {
   },
   watch: {
     selectedProdi() {
-      // Reset additional DTPS when prodi changes
+      // Reset pilihan saat prodi berganti
       this.additionalDtps = []
+      this.excludedDtps = []
     }
   }
 }

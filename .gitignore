@@ -45,3 +45,6 @@ src/data/shared/*.json
 *.docx
 *.xlsx
 *.pdf
+
+# Laporan homebase PDDikti (berisi status kepegawaian dosen; dibuat ulang oleh pddikti_import.py)
+docs/HOMEBASE_PDDIKTI.md

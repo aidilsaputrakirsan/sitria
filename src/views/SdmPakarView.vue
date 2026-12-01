@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+import { icon } from '../components/ui/icons.js'
 import { ref } from 'vue'
 import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -25,8 +26,8 @@ import TabNav from '../components/ui/TabNav.vue'
 import DTPSAkreditasi from '../components/DTPSAkreditasi.vue'
 import ExpertiseFinder from '../components/ExpertiseFinder.vue'
 
-const DTPSIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>' }
-const ExpertiseIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>' }
+const DTPSIcon = icon('document')
+const ExpertiseIcon = icon('expert')
 
 const tabs = [
   { key: 'akreditasi', label: 'DTPS Akreditasi', icon: DTPSIcon },

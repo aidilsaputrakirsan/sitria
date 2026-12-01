@@ -35,16 +35,14 @@
       class="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
       :aria-label="copied ? 'Tautan tersalin' : 'Salin tautan tampilan ini'"
     >
-      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-        <path v-if="!copied" stroke-linecap="round" stroke-linejoin="round" d="M13.83 10.17a4 4 0 010 5.66l-3 3a4 4 0 01-5.66-5.66l1.5-1.5m5.5-1.5a4 4 0 010-5.66l3-3a4 4 0 015.66 5.66l-1.5 1.5" />
-        <path v-else stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
+      <Icon :name="copied ? 'check' : 'link'" :key="copied" class="h-4 w-4" />
       {{ copied ? 'Tersalin' : 'Salin tautan' }}
     </button>
   </div>
 </template>
 
 <script setup>
+import Icon from './Icon.vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { prodiList, jurusanList } from '../../data/prodi/index.js'

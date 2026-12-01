@@ -29,9 +29,7 @@
               :disabled="!query.trim()"
               class="flex h-full w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 font-bold text-white shadow-lg shadow-emerald-500/30 transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
+              <Icon name="search" class="h-5 w-5" />
               Cari
             </button>
           </Magnet>
@@ -123,6 +121,7 @@
 </template>
 
 <script>
+import Icon from './ui/Icon.vue'
 import { markRaw } from 'vue';
 import { prodiRegistry, prodiList } from '../data/prodi/index.js';
 import { useFilters } from '../composables/useFilters.js';
@@ -141,7 +140,7 @@ const STOPWORDS = new Set([
 
 export default {
   name: 'ExpertiseFinder',
-  components: { Aurora, Magnet, DecryptedText },
+  components: { Aurora, Magnet, DecryptedText, Icon },
   setup() {
     const { prodiNames } = useFilters();
     return { prodiNames };

@@ -69,11 +69,7 @@
 
     <div v-if="!hasData" class="card py-12 px-6">
       <div v-if="dataset === 'services' && activeRef === 'ITK'" class="max-w-3xl mx-auto text-center">
-        <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mx-auto mb-4">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.48 0l-7.1 12.25A2 2 0 004.99 19z"/>
-          </svg>
-        </div>
+        <IconTile name="alert" color="#d97706" size="xl" class="mx-auto mb-4" />
         <p class="font-bold text-slate-700 mb-2">Pemetaan Abdimas terhadap Roadmap Institut belum disusun</p>
         <p class="text-sm text-slate-600 leading-relaxed">
           Panduan Penelitian dan PkM ITK memiliki <strong class="text-slate-800">roadmap Abdimas tersendiri</strong>
@@ -125,9 +121,7 @@
       <div v-if="periodWarning"
            class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
         <div class="w-8 h-8 rounded-lg bg-white border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.48 0l-7.1 12.25A2 2 0 004.99 19z"/>
-          </svg>
+          <Icon name="alert" class="w-4 h-4" />
         </div>
         <div class="min-w-0">
           <p class="text-sm font-bold text-amber-900 mb-1">{{ periodWarning.title }}</p>
@@ -281,6 +275,8 @@
 </template>
 
 <script>
+import Icon from './ui/Icon.vue'
+import IconTile from './ui/IconTile.vue'
 import { prodiRegistry } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
 
@@ -300,7 +296,7 @@ const PILLAR_COLOR = {
 
 export default {
   name: 'RoadmapMapping',
-  components: { KpiCard },
+  components: { KpiCard, Icon, IconTile },
   props: {
     prodiSlug: { type: String, default: 'sistem-informasi' },
     // 'research' = judul penelitian, 'services' = judul pengabdian (Abdimas)

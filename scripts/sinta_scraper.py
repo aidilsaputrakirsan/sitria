@@ -867,84 +867,96 @@ def scrape_services_detailed(sinta_id):
     print("   [Services] Scraping with pagination...")
     return scrape_with_pagination(sinta_id, 'services', parse_service_page)
 
+IPR_SKIP = ['article', 'citation', 'h-index', 'i10-index', 'g-index',
+            'document', 'scopus', 'garuda', 'google scholar', 'wos',
+            'research', 'service', 'book', 'menu', 'home', 'author',
+            'affiliation', 'department', 'overall', 'score', 'metric',
+            'index', 'total', 'sinta score', 'profile']
+IPR_YEAR = re.compile(r'(?:tahun|year|permohonan|filing|application|tgl|tanggal)[^0-9]{0,40}((?:19|20)\d{2})', re.I)
+
+
+def parse_ipr_page(soup):
+    """Parse satu halaman daftar HKI (view=iprs). Dipakai oleh scrape_with_pagination."""
+    items = soup.find_all(['div', 'li', 'tr', 'article'], class_=re.compile(r'ar-list-item|list-group-item|document-item|ipr-item|mb-'))
+    if not items:
+        items = soup.find_all('div', class_=re.compile(r'mb-3|mb-4|card'))
+    items = list(items) + list(soup.find_all('tr'))
+
+    out, seen = [], set()
+    for item in items:
+        if item.find('th'):
+            continue
+        raw = item.get_text(' ', strip=True)
+        text = raw.lower()
+        if any(x in text for x in IPR_SKIP):
+            continue
+
+        title_elem = item.find(['a', 'h5', 'h6', 'div', 'td'], class_=re.compile(r'title|item-name'))
+        if not title_elem:
+            cols = item.find_all('td')
+            if cols:
+                title_elem = cols[0]
+        if not title_elem:
+            title_elem = item.find('a')
+        if not title_elem:
+            continue
+        title = title_elem.get_text(strip=True)
+        if not title or len(title) < 5 or title.lower() in seen:
+            continue
+        seen.add(title.lower())
+
+        if any(x in text for x in ['hak cipta', 'copyright', 'ciptaan']):
+            cat = 'hakCipta'
+        elif any(x in text for x in ['paten', 'patent']):
+            cat = 'paten'
+        else:
+            cat = 'other'
+        m = IPR_YEAR.search(raw)
+        out.append({'title': title[:200], 'category': cat, 'year': m.group(1) if m else None})
+    return out
+
+
 def scrape_ipr(sinta_id):
     # -------------------------------------------------------------------------
     # TAHAP 2 - Fungsi 10: SCRAPING DATA HKI (HAK KEKAYAAN INTELEKTUAL)
     # -------------------------------------------------------------------------
-    # Mengambil data Hak Kekayaan Intelektual (IPR) milik dosen dari SINTA:
-    #   - Hak Cipta (copyright/ciptaan)
-    #   - Paten
-    #   - Lainnya (other)
-    # Mencoba dua endpoint berbeda: view=iprs dan view=ipr, karena SINTA tidak
-    # konsisten dalam penamaan endpoint antar versi.
-    # Output: dict berisi jumlah per kategori + list judul HKI.
+    # Mengambil HKI (hak cipta, paten, lainnya) dari SINTA, SEMUA halaman.
+    # Dulu hanya halaman pertama (maks. 10 item) yang terbaca sehingga HKI
+    # banyak dosen terpotong. Endpoint dicoba 'iprs' lalu 'ipr'.
+    # Output: dict jumlah per kategori + list {title, category, year}.
     # -------------------------------------------------------------------------
-    """Scrape IPR (Hak Cipta/Paten) menggunakan view=iprs atau view=ipr"""
-    ipr = {'hakCipta': 0, 'paten': 0, 'other': 0, 'total': 0, 'list': []}
-
+    items = []
     for view in ['iprs', 'ipr']:
-        if ipr['total'] > 0:
+        items, _ = scrape_with_pagination(sinta_id, view, parse_ipr_page)
+        if items:
             break
-        url = f"{SINTA_BASE_URL}/{sinta_id}/?view={view}"
-        try:
-            response = session.get(url, headers=HEADERS, timeout=30)
-            soup = BeautifulSoup(response.text, 'html.parser')
-
-            # Try multiple selectors for IPR items
-            items = soup.find_all(['div', 'li', 'tr', 'article'], class_=re.compile(r'ar-list-item|list-group-item|document-item|ipr-item|mb-'))
-            if not items:
-                items = soup.find_all('div', class_=re.compile(r'mb-3|mb-4|card'))
-
-            # Also try table rows
-            table_rows = soup.find_all('tr')
-            items = list(items) + list(table_rows)
-
-            for item in items:
-                if item.find('th'):
-                    continue
-                text = item.get_text(strip=True).lower()
-
-                # Skip navigation/header/metric elements
-                skip_keywords = ['article', 'citation', 'h-index', 'i10-index', 'g-index',
-                               'document', 'scopus', 'garuda', 'google scholar', 'wos',
-                               'research', 'service', 'book', 'menu', 'home', 'author',
-                               'affiliation', 'department', 'overall', 'score', 'metric',
-                               'index', 'total', 'sinta score', 'profile']
-                if any(x in text for x in skip_keywords):
-                    continue
-
-                # Find title element
-                title_elem = item.find(['a', 'h5', 'h6', 'div', 'td'], class_=re.compile(r'title|item-name'))
-                if not title_elem:
-                    cols = item.find_all('td')
-                    if cols and len(cols) >= 1:
-                        title_elem = cols[0]
-                if not title_elem:
-                    title_elem = item.find('a')
-
-                if title_elem:
-                    title = title_elem.get_text(strip=True)
-                    if not title or len(title) < 5:
-                        continue
-
-                    # Determine IPR category
-                    cat = 'other'
-                    if any(x in text for x in ['hak cipta', 'copyright', 'ciptaan']):
-                        ipr['hakCipta'] += 1
-                        cat = 'hakCipta'
-                    elif any(x in text for x in ['paten', 'patent']):
-                        ipr['paten'] += 1
-                        cat = 'paten'
-                    else:
-                        ipr['other'] += 1
-
-                    ipr['total'] += 1
-                    ipr['list'].append({'title': title[:200], 'category': cat})
-        except Exception as e:
-            print(f"  Error scraping IPR for {sinta_id}: {e}")
-            continue
-
+    ipr = {'hakCipta': 0, 'paten': 0, 'other': 0, 'total': len(items), 'list': items}
+    for it in items:
+        ipr[it['category']] += 1
     return ipr
+
+_EXISTING = None
+
+
+def existing_sinta_index():
+    """SINTA ID -> entri dosen dari semua sinta_data.json yang sudah ada (untuk --reuse).
+    Dibuat SEKALI sebelum file mana pun ditimpa, supaya data dosen pindahan tidak hilang."""
+    global _EXISTING
+    if _EXISTING is not None:
+        return _EXISTING
+    index = {}
+    for slug in os.listdir(PRODI_DIR):
+        path = os.path.join(PRODI_DIR, slug, 'sinta_data.json')
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            for l in json.load(f).get('lecturers', []):
+                prev = index.get(str(l.get('sintaId')))
+                if not prev or (l.get('scrapedAt') or '') > (prev.get('scrapedAt') or ''):
+                    index[str(l.get('sintaId'))] = l
+    _EXISTING = index
+    return index
+
 
 def scrape_prodi(prodi_slug):
     # -------------------------------------------------------------------------
@@ -964,6 +976,8 @@ def scrape_prodi(prodi_slug):
     # Jeda 2 detik antar dosen untuk menghindari rate-limiting SINTA.
     # -------------------------------------------------------------------------
     """Scrape all lecturers for a single prodi and save to per-prodi sinta_data.json"""
+    reuse = '--reuse' in sys.argv
+    existing = existing_sinta_index() if reuse else {}
     lecturers, prodi_name = load_lecturers(prodi_slug)
     if not lecturers:
         print(f"  No lecturers with sintaId found in {prodi_slug}")
@@ -982,6 +996,12 @@ def scrape_prodi(prodi_slug):
     }
 
     for lec in lecturers:
+        old = existing.get(str(lec['sintaId']))
+        if old:
+            # --reuse: pakai data yang sudah ada (mis. dosen pindah prodi); hanya label prodi diperbarui
+            print(f"  Reuse  {lec['name']} ({lec['sintaId']}) dari data {old.get('prodi')}")
+            all_data['lecturers'].append({**old, 'name': lec['name'], 'prodi': lec['prodi']})
+            continue
         print(f"  Scraping {lec['name']} ({lec['sintaId']})...")
         stats, photo = scrape_main_page(lec['sintaId'])
         docs = scrape_documents(lec['sintaId'])
@@ -1060,6 +1080,8 @@ def main():
     # Mendukung dua mode:
     #   python scripts/sinta_scraper.py                   → scrape semua prodi
     #   python scripts/sinta_scraper.py sistem-informasi  → scrape 1 prodi saja
+    #   ... --reuse  → dosen yang sudah punya data (di prodi mana pun) tidak di-scrape ulang;
+    #                  dipakai setelah daftar dosen berubah (pindah homebase / dosen baru)
     # Urutan eksekusi:
     #   1. Deteksi prodi yang tersedia
     #   2. Login ke SINTA
@@ -1072,15 +1094,23 @@ def main():
         return
 
     # Allow filtering by prodi slug via CLI argument
-    target = sys.argv[1] if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    target = args[0] if args else None
     if target:
         if target not in prodi_folders:
             print(f"Error: '{target}' not found. Available: {', '.join(prodi_folders)}")
             return
         prodi_folders = [target]
 
-    # Login ke SINTA (wajib untuk pagination)
-    login_sinta()
+    # Login ke SINTA (wajib untuk pagination); dilewati bila --reuse dan semua dosen sudah punya data
+    if '--reuse' in sys.argv:
+        idx = existing_sinta_index()
+        need = [l for slug in prodi_folders for l in load_lecturers(slug)[0] if str(l['sintaId']) not in idx]
+        print(f"--reuse: {len(need)} dosen perlu di-scrape: {', '.join(l['name'] for l in need) or '-'}")
+        if need:
+            login_sinta()
+    else:
+        login_sinta()
 
     print("=" * 60)
     print("SINTA Scraper - Per Prodi")

@@ -184,11 +184,7 @@
           <!-- Bimbingan TA -->
           <div v-if="activeSubTab === 'bimbingan'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
             <div v-if="!supervisionFor(selected)?.totalSupervised" class="text-center py-10">
-              <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14l9-5-9-5-9 5 9 5zm0 0v6m-9-3l9 5 9-5" />
-                </svg>
-              </div>
+              <IconTile name="graduation" color="#0891b2" size="xl" class="mx-auto mb-3" />
               <p class="text-sm font-semibold text-slate-700">Belum ada data bimbingan TA</p>
               <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                 Data sedang disinkronkan dari repository.itk.ac.id.
@@ -221,7 +217,7 @@
                     @click="showRoleInfo = !showRoleInfo"
                     class="text-[10px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
                   >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <Icon name="info" class="w-3.5 h-3.5" />
                     {{ showRoleInfo ? 'Tutup' : 'Apa arti label ini?' }}
                   </button>
                 </div>
@@ -287,6 +283,8 @@
 </template>
 
 <script setup>
+import Icon from '../components/ui/Icon.vue'
+import IconTile from '../components/ui/IconTile.vue'
 import { ref, computed, watch } from 'vue'
 import { prodiList, prodiRegistry } from '../data/prodi/index.js'
 import { useFilters } from '../composables/useFilters.js'

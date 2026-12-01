@@ -5,13 +5,8 @@
 
 import { prodiRegistry, prodiList } from './prodi/index.js'
 
-export const normName = s => (s || '')
-  .toLowerCase()
-  .replace(/,.*$/, '')               // buang gelar di belakang koma
-  .replace(/\b(dr|prof|ir|drs)\.?\s+/g, '')
-  .replace(/[^a-z\s]/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim()
+export { normName } from '../utils/names.js'
+import { normName } from '../utils/names.js'
 
 const byIdOrName = (list, id, idKey, name) =>
   (id && list.find(x => String(x[idKey]) === String(id))) ||
@@ -45,11 +40,18 @@ export function getLecturer(sintaId) {
   const all = key => prodiList.flatMap(p => prodiRegistry[p.slug]?.[key]?.lecturers || [])
   const pddikti = byIdOrName(all('pddiktiData'), config.pddiktiId, 'pddiktiId', base.name)
   const supervision = byIdOrName(all('supervisionData'), config.pddiktiId || pddikti?.pddiktiId, 'pddiktiId', base.name)
+  // Daftar homebase per prodi (halaman prodi PDDikti): pendidikan, status, ikatan kerja
+  let homebase = null
+  for (const p of prodiList) {
+    const hb = prodiRegistry[p.slug]?.pddiktiHomebase
+    const row = (hb?.lecturers || []).find(x => normName(x.name) === normName(base.name) || normName(x.pddiktiName) === normName(base.name))
+    if (row) { homebase = { ...row, prodi: p, semester: hb.metadata?.semester }; break }
+  }
   const expertise = prodiList
     .flatMap(p => prodiRegistry[p.slug]?.expertiseData?.profiles || [])
     .find(x => String(x.id) === String(sintaId)) || null
 
-  return { ...base, config, pddikti, supervision, expertise }
+  return { ...base, config, pddikti, supervision, expertise, homebase }
 }
 
 /** Nama dosen FSTI (ternormalisasi) → SINTA ID, untuk menautkan rekan kolaborasi. */

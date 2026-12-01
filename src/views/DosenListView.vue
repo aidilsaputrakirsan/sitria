@@ -15,7 +15,7 @@
           aria-label="Cari dosen"
           class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 pl-10 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
         />
-        <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+        <Icon name="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
       </div>
       <label class="flex items-center gap-2 text-sm text-slate-500">
         Urutkan
@@ -57,6 +57,7 @@
 </template>
 
 <script setup>
+import Icon from '../components/ui/Icon.vue'
 import { ref, computed } from 'vue'
 import { allLecturers } from '../data/lecturers.js'
 import { prodiRegistry } from '../data/prodi/index.js'

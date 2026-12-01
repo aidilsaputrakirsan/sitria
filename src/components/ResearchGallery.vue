@@ -625,6 +625,7 @@ export default {
           items.push({
             type: 'ipr',
             title: i.title,
+            year: i.year || null,
             category: i.category,
             author: lec.name,
             authorPhoto,

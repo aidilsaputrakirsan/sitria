@@ -36,6 +36,12 @@ PDDikti (homebase, mengajar) semi-manual, lihat bagian F.
 
 Contoh: prodi `statistika` (sudah ada di daftar `PRODI`, tinggal diisi data).
 
+**Cara tercepat:** rekam halaman prodinya di PDDikti (bagian F), lalu
+`python scripts/pddikti_import.py --sync-roster` membuat `lecturers.json` dari daftar homebase resmi
+(SINTA ID dicocokkan otomatis). Periksa entri `needsReview`, lalu lanjut ke langkah 2.
+
+**Cara manual:**
+
 1. Buat `src/data/prodi/statistika/lecturers.json`:
    ```json
    {
@@ -91,12 +97,39 @@ Contoh: dosen pindah dari `informatika` ke `sistem-informasi`.
    npm run upload-data
    ```
 
-**Cara otomatis dari PDDikti** (bila homebase resmi di PDDikti sudah benar)
-```bash
-python scripts/pddikti_import.py                    # lihat laporan docs/HOMEBASE_PDDIKTI.md dulu
-python scripts/pddikti_import.py --apply-homebase   # pindahkan dosen sesuai homebase PDDikti
-# lalu jalankan langkah 2 cara manual di atas untuk prodi yang berubah
-```
+**Cara otomatis dari daftar homebase PDDikti** (disarankan; homebase PDDikti = dasar DTPS di LKPS)
+1. Rekam **halaman prodi** di PDDikti (bagian F, cukup buka halaman ITK lalu tiap prodi; tidak perlu tiap dosen).
+2. ```bash
+   python scripts/pddikti_import.py                  # baca laporan docs/HOMEBASE_PDDIKTI.md → "Cek daftar homebase"
+   python scripts/pddikti_import.py --sync-roster    # samakan lecturers.json prodi yang terekam (backup otomatis
+                                                     #   ke cache/pddikti/backup-<waktu>/)
+   ```
+   Dosen yang masuk/pindah dibawa beserta `sintaId` lamanya; dosen baru dicari SINTA ID-nya dari
+   `cache/sinta_itk_authors.json` (bila tidak ketemu diberi `needsReview: true`, isi manual).
+3. Data SINTA tanpa scrape ulang semua dosen:
+   ```bash
+   python scripts/sinta_scraper.py --reuse        # dosen pindahan memakai data lama; hanya dosen baru di-scrape
+   python scripts/build_expertise_data.py
+   python scripts/build_roadmap_mapping.py
+   python scripts/build_roadmap.py
+   npm run upload-data                            # tambah -- --prune bila ada file/prodi yang dihapus
+   ```
+   Data PDDikti & bimbingan dosen pindahan otomatis ikut ke prodi barunya saat situs memuat data.
+
+**Pengecualian & status manual** (ditulis di entri dosen pada `lecturers.json`, tidak hilang saat `--sync-roster`):
+
+| Field | Kapan dipakai | Contoh |
+|---|---|---|
+| `keepWithoutHomebase: true` + `keepReason` | dosen tetap di prodi walau tidak ada di daftar homebase PDDikti | tugas belajar lepas jabatan |
+| `statusOverride` + `statusNote` | status terbaru belum tercatat di PDDikti | `"Tugas belajar"`, "sejak November 2026" |
+
+Dosen **tidak tetap** di daftar homebase PDDikti otomatis tidak dimasukkan (DTPS hanya dosen tetap).
+Dosen berstatus tugas belajar ditandai di DTPS Akreditasi dan bisa dilepas dari hitungan simulasi.
+
+Alternatif lama: `--apply-homebase` memindahkan dosen berdasarkan **profil per dosen** yang direkam.
+
+Situs juga memberi tanda bila tidak sinkron: peringatan kuning di **SDM & Pakar → DTPS Akreditasi** dan
+catatan "Homebase PDDikti di …" di **Kelengkapan data** profil dosen.
 
 > Jangan biarkan satu dosen tercantum di dua `lecturers.json`. Bila terjadi, profil dosen memakai
 > prodi pertama yang ditemukan dan angka prodi lain ikut menghitungnya.
@@ -129,6 +162,22 @@ npm run upload-data
 ```
 Rekaman tersimpan di `cache/pddikti/` (tidak di-commit).
 
+Dua jenis rekaman, boleh dalam satu sesi:
+- **Halaman prodi** (ITK → Program Studi → buka prodi): daftar semua dosen homebase + pendidikan, status,
+  ikatan kerja → `pddikti_homebase.json` + cek dosen masuk/keluar/pindah. Cepat, satu halaman per prodi.
+- **Halaman detail dosen** (scroll sampai riwayat mengajar): jabatan fungsional, riwayat mengajar, HKI
+  → `pddikti_data.json`. Harus satu per satu.
+
+**Bila pencarian di Chrome yang dibuka script error** (reCAPTCHA mendeteksi browser otomatis),
+pakai Chrome biasa dan file HAR:
+1. Chrome biasa → `Cmd+Option+I` → tab **Network** → centang **Preserve log**.
+2. Browsing PDDikti seperti biasa: cari ITK → buka prodi → buka detail tiap dosen (scroll sampai riwayat mengajar tampil).
+3. Di tab Network klik ikon **Export HAR** → simpan, mis. `~/Downloads/pddikti.har`.
+   Bila DevTools berhenti di `debugger`, klik **Deactivate breakpoints** di tab Sources lalu kembali ke Network.
+4. `python scripts/pddikti_capture.py --har ~/Downloads/pddikti.har`, lalu `pddikti_import.py` seperti biasa.
+
+File HAR berisi seluruh lalu lintas jaringan sesi itu (termasuk cookie); hapus setelah diimpor.
+
 ---
 
 ## G. Menambah jurusan baru
@@ -148,7 +197,7 @@ lalu isi data seperti bagian B. Filter Cakupan dan Ringkasan otomatis memuatnya.
 | `build_roadmap_mapping.py` | `roadmap_mapping.json`, `roadmap_mapping_itk.json`, `abdimas_mapping.json` | Penelitian/Pengabdian → Pemetaan Roadmap |
 | `build_roadmap.py` | `shared/roadmap_data.json` | Penelitian → Roadmap & Topik |
 | `repository_itk_scraper.py` | `supervision_data.json` | Pengajaran → Bimbingan, profil dosen |
-| `pddikti_import.py` | `pddikti_data.json` | Pengajaran, identitas di profil dosen |
+| `pddikti_import.py` | `pddikti_data.json`, `pddikti_homebase.json` | Pengajaran, identitas di profil dosen, cek homebase di DTPS |
 | `build_lecturers_from_fsti.py` | `lecturers.json` (+ `docs/DATA_DOSEN_JTEIB.md`) | daftar dosen awal |
 | `build_ami_excel.py` | Excel pemetaan roadmap (root) | dokumen AMI, di luar dashboard |
 | `build_clusters.py` | `clusters_data.json` | **tidak ditampilkan** (tab Kolaborasi sudah dihapus); opsional |

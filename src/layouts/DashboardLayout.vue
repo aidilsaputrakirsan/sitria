@@ -30,16 +30,16 @@
             v-else
             :to="item.path"
             :aria-current="isActive(item.path) ? 'page' : undefined"
-            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+            class="flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors"
             :class="isActive(item.path)
               ? 'bg-slate-100 font-semibold text-slate-900'
               : 'font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900'"
           >
-            <component
-              :is="item.icon"
-              class="h-5 w-5"
-              aria-hidden="true"
-              :class="isActive(item.path) ? 'text-blue-600' : 'text-slate-400'"
+            <IconTile
+              :icon="item.icon"
+              :color="item.color"
+              size="sm"
+              :solid="isActive(item.path)"
             />
             <span>{{ item.label }}</span>
           </router-link>
@@ -95,9 +95,7 @@
             </div>
          </div>
          <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
-           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-           </svg>
+           <Icon name="menu" class="w-6 h-6" />
          </button>
       </div>
 
@@ -129,6 +127,9 @@
 </template>
 
 <script setup>
+import Icon from '../components/ui/Icon.vue'
+import IconTile from '../components/ui/IconTile.vue'
+import { icon } from '../components/ui/icons.js'
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
@@ -151,27 +152,27 @@ const dataSources = [
   { label: 'Repository ITK', href: 'https://repository.itk.ac.id', dot: 'bg-purple-400' },
 ]
 
-// Modern Minimalist Icons
-const DashboardIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>' }
-const TeachingIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>' }
-const ResearchIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>' }
-const ServiceIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>' }
-const ExpertiseIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>' }
-const DosenIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" /></svg>' }
-const FundingIcon = { template: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>' }
+// Ikon menu (set SITRIA, src/components/ui/Icon.vue)
+const DashboardIcon = icon('dashboard')
+const TeachingIcon = icon('teaching')
+const ResearchIcon = icon('research')
+const ServiceIcon = icon('community')
+const ExpertiseIcon = icon('expert')
+const DosenIcon = icon('idcard')
+const FundingIcon = icon('funding')
 
 const menuItems = [
-  { path: '/dashboard', label: 'Ringkasan', icon: DashboardIcon },
+  { path: '/dashboard', label: 'Ringkasan', icon: DashboardIcon, color: '#475569' },
 
   { isHeader: true, label: 'Tridarma' },
-  { path: '/pengajaran', label: 'Pengajaran', icon: TeachingIcon },
-  { path: '/penelitian', label: 'Penelitian', icon: ResearchIcon },
-  { path: '/pengabdian', label: 'Pengabdian', icon: ServiceIcon },
+  { path: '/pengajaran', label: 'Pengajaran', icon: TeachingIcon, color: '#0891b2' },
+  { path: '/penelitian', label: 'Penelitian', icon: ResearchIcon, color: '#2563eb' },
+  { path: '/pengabdian', label: 'Pengabdian', icon: ServiceIcon, color: '#059669' },
 
   { isHeader: true, label: 'Pendukung' },
-  { path: '/dosen', label: 'Direktori Dosen', icon: DosenIcon },
-  { path: '/sdm-pakar', label: 'SDM & Pakar', icon: ExpertiseIcon },
-  { path: '/funding', label: 'Pendanaan', icon: FundingIcon },
+  { path: '/dosen', label: 'Direktori Dosen', icon: DosenIcon, color: '#7c3aed' },
+  { path: '/sdm-pakar', label: 'SDM & Pakar', icon: ExpertiseIcon, color: '#4f46e5' },
+  { path: '/funding', label: 'Pendanaan', icon: FundingIcon, color: '#d97706' },
 ]
 </script>
 

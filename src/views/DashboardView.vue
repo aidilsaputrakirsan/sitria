@@ -40,12 +40,7 @@
         <router-link v-for="card in tridarmaCards" :key="card.key" :to="card.to" class="group block h-full">
           <SpotlightCard theme="light" :spotlight-color="card.accent" :intensity="0.1" class-name="h-full !p-6 !rounded-2xl">
             <div class="mb-5 flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
-                :style="{ backgroundColor: card.accent + '14', color: card.accent }"
-              >
-                <component :is="card.icon" class="h-5 w-5" />
-              </div>
+              <IconTile :icon="card.icon" :color="card.accent" size="lg" />
               <div>
                 <h3 class="text-base font-bold text-slate-800">{{ card.title }}</h3>
                 <p class="text-[11px] text-slate-400">{{ card.source }}</p>
@@ -60,9 +55,7 @@
             <p v-else class="text-xs text-slate-500">Belum ada data untuk prodi ini.</p>
             <div class="mt-5 flex items-center border-t border-slate-100 pt-4 text-xs font-bold text-slate-500 transition-colors group-hover:text-blue-600">
               Lihat detail
-              <svg class="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
+              <Icon name="arrow-right" class="ml-1 h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </router-link>
@@ -115,6 +108,9 @@
 </template>
 
 <script setup>
+import Icon from '../components/ui/Icon.vue'
+import IconTile from '../components/ui/IconTile.vue'
+import { icon } from '../components/ui/icons.js'
 import { computed } from 'vue'
 import { useFilters } from '../composables/useFilters.js'
 import { prodiRegistry, prodiList, jurusanList } from '../data/prodi/index.js'
@@ -212,12 +208,11 @@ const headerMeta = computed(() => {
 })
 
 // === Ikon ===
-const icon = (d) => ({ template: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="${d}" /></svg>` })
-const PubIcon = icon('M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253')
-const ResearchIcon = icon('M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z')
-const ServiceIcon = icon('M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z')
-const FundIcon = icon('M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z')
-const TeachIcon = icon('M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z')
+const PubIcon = icon('book')
+const ResearchIcon = icon('research')
+const ServiceIcon = icon('community')
+const FundIcon = icon('funding')
+const TeachIcon = icon('teaching')
 
 // === KPI ===
 const kpis = computed(() => [

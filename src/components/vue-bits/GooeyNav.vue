@@ -1068,8 +1068,8 @@ onBeforeUnmount(() => {
 }
 
 .gooey-nav__icon svg {
-  width: 1.15em;
-  height: 1.15em;
+  width: 1.4em;
+  height: 1.4em;
 }
 
 .gooey-nav__rim {

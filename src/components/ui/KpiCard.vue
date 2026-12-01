@@ -9,13 +9,7 @@
   >
     <div class="flex items-start justify-between gap-3">
       <p class="text-sm font-medium text-slate-500">{{ label }}</p>
-      <div
-        v-if="icon"
-        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-        :style="{ backgroundColor: accent + '14', color: accent }"
-      >
-        <component :is="icon" class="h-[18px] w-[18px]" />
-      </div>
+      <IconTile v-if="icon" :icon="icon" :color="accent" size="md" />
     </div>
 
     <div class="mt-3 flex items-baseline gap-1 text-slate-900">
@@ -43,6 +37,7 @@
 import { computed } from 'vue'
 import SpotlightCard from '../vue-bits/SpotlightCard.vue'
 import Counter from '../vue-bits/Counter.vue'
+import IconTile from './IconTile.vue'
 
 const props = defineProps({
   label: { type: String, required: true },

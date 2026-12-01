@@ -72,9 +72,7 @@
             <Doughnut :data="iprChartData" :options="doughnutOptions" />
           </div>
           <div v-else class="flex flex-col items-center justify-center text-slate-400 space-y-2">
-            <svg class="w-12 h-12 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
+            <IconTile name="document" color="#94a3b8" size="lg" />
             <p class="text-sm font-medium">Belum ada data IPR terverifikasi</p>
           </div>
         </div>
@@ -141,9 +139,7 @@
                     Jumlah dokumen Google Scholar yang tersinkron di SINTA; bisa berbeda dengan profil Scholar terbaru.
                     <div class="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-800"></div>
                   </div>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3 text-orange-400 cursor-help">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
-                  </svg>
+                  <Icon name="info" class="w-3.5 h-3.5 text-orange-400 cursor-help" />
                 </div>
               </th>
               <th class="text-center py-2 px-2 font-bold text-indigo-600 uppercase tracking-wider text-xs border-l border-slate-200 bg-indigo-50/50" colspan="6">
@@ -338,9 +334,7 @@
                   target="_blank"
                   class="text-slate-300 hover:text-green-600 transition-colors"
                 >
-                  <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                  </svg>
+                  <Icon name="external" class="w-5 h-5 mx-auto" />
                 </a>
               </td>
             </tr>
@@ -381,6 +375,8 @@
 </template>
 
 <script>
+import Icon from './ui/Icon.vue'
+import IconTile from './ui/IconTile.vue'
 import { Bar, Doughnut } from 'vue-chartjs';
 import {
   Chart as ChartJS,
@@ -411,17 +407,16 @@ ChartJS.register(
 );
 
 const SortIcon = {
+  components: { Icon },
   props: ['active', 'direction'],
   template: `
-    <svg class="w-3 h-3 transition-opacity" :class="{ 'opacity-10': !active, 'rotate-180': active && direction === 'asc' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path>
-    </svg>
+    <Icon name="chevron-down" :stroke="2.5" class="w-3 h-3 transition-[opacity,transform]" :class="{ 'opacity-10': !active, 'rotate-180': active && direction === 'asc' }" />
   `
 };
 
 export default {
   name: 'SintaStatistics',
-  components: { Bar, Doughnut, SortIcon, KpiCard, FadeContent, ExportButton },
+  components: { Bar, Doughnut, SortIcon, KpiCard, FadeContent, ExportButton, Icon, IconTile },
   setup() {
     const { scopeProdi, scopeLabel, periode, isAllTime, inPeriod } = useFilters();
     return { scopeProdi, scopeLabel, periode, isAllTime, inPeriod };

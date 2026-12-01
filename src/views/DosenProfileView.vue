@@ -163,7 +163,7 @@
           <div>
             <p class="mb-2 text-xs font-semibold text-slate-500">HKI (semua tahun)</p>
             <ul v-if="hki.length" class="space-y-1.5 text-sm text-slate-700">
-              <li v-for="h in hki" :key="h.title">• {{ h.title }} <span class="text-xs text-slate-500">({{ h.category }})</span></li>
+              <li v-for="h in hki" :key="h.title">• {{ h.title }} <span class="text-xs text-slate-500">({{ h.year || 'tahun ?' }} · {{ h.jenis || h.category }} · {{ (h.sources || []).join(' + ') }})</span></li>
             </ul>
             <p v-else class="text-sm text-slate-500">Tidak ada.</p>
           </div>
@@ -186,6 +186,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getLecturer, nameIndex, normName } from '../data/lecturers.js'
+import { prodiRegistry } from '../data/prodi/index.js'
 import { useFilters, TS } from '../composables/useFilters.js'
 import { syncLabel, formatCurrencyShort } from '../utils/format.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
@@ -205,7 +206,10 @@ const initials = computed(() => (lec.value?.name || '').split(/\s+/).slice(0, 2)
 const sintaUrl = computed(() => lec.value?.config.sintaUrl || `https://sinta.kemdiktisaintek.go.id/authors/profile/${sintaId.value}`)
 const badges = computed(() => {
   const p = lec.value?.pddikti?.profile || {}
-  return [p.jabatan_akademik, p.pendidikan_tertinggi && `Pendidikan ${p.pendidikan_tertinggi}`, p.status_ikatan_kerja, p.status_aktivitas].filter(Boolean)
+  const h = lec.value?.homebase || {}
+  const pend = p.pendidikan_tertinggi || h.pendidikan
+  const status = lec.value?.config?.statusOverride || h.statusAktif || p.status_aktivitas
+  return [p.jabatan_akademik, pend && `Pendidikan ${pend}`, p.status_ikatan_kerja || h.ikatanKerja, status].filter(Boolean)
 })
 
 const s = computed(() => lec.value?.sinta || {})
@@ -233,6 +237,7 @@ const yearly = computed(() => [
   { label: 'Publikasi Scopus', byYear: countBy(s.value.documents?.scopus?.scopusList || []) },
   { label: 'Publikasi SINTA', byYear: countBy(s.value.documents?.sinta?.sintaList || []) },
   { label: 'Buku', byYear: countBy(s.value.books || []) },
+  { label: 'HKI', byYear: countBy(s.value.ipr?.list || []) },
   { label: 'Bimbingan / uji TA', byYear: Object.fromEntries(Object.entries(lec.value?.supervision?.byYear || {}).map(([y, n]) => [parseInt(y), n])) },
 ])
 
@@ -256,7 +261,12 @@ const checks = computed(() => {
   if (!l) return []
   const out = []
   const sv = s.value
-  if (!l.pddikti) out.push({ level: 'info', text: 'Belum ada data PDDikti (jabatan, pendidikan, riwayat mengajar).' })
+  if (!l.pddikti) out.push({ level: 'info', text: 'Profil PDDikti per dosen belum direkam (jabatan fungsional, riwayat mengajar).' })
+  if (l.config?.statusOverride) out.push({ level: 'info', text: `Status dicatat manual di SITRIA: ${l.config.statusOverride}${l.config.statusNote ? ` (${l.config.statusNote})` : ''}.` })
+  if (l.config?.keepWithoutHomebase) out.push({ level: 'info', text: `Dipertahankan di ${l.prodi.name} walau tidak ada di daftar homebase PDDikti: ${l.config.keepReason || '-'}.` })
+  if (l.homebase && l.homebase.prodi.slug !== l.prodi.slug) out.push({ level: 'warn', text: `Homebase PDDikti di ${l.homebase.prodi.name}, tetapi di SITRIA tercatat di ${l.prodi.name}.` })
+  const hbKnown = !!prodiRegistry[l.prodi.slug]?.pddiktiHomebase
+  if (!l.homebase && hbKnown && !l.config?.keepWithoutHomebase) out.push({ level: 'warn', text: `Tidak tercantum di daftar homebase PDDikti ${l.prodi.name} (cek NIDN/homebase).` })
   if (!l.photo) out.push({ level: 'info', text: 'Foto profil SINTA/Google Scholar belum tersedia.' })
   const noYear = [...(sv.research || []), ...(sv.services || [])].filter(r => !parseInt(r.year)).length
   if (noYear) out.push({ level: 'warn', text: `${noYear} penelitian/PkM tanpa tahun, tidak ikut terhitung per periode.` })
@@ -288,7 +298,7 @@ const tabNote = computed(() => ({
   pubs: `${pubs.value.length} publikasi · ${periode.value.short}`,
   teach: 'Sumber PDDikti, kumulatif',
   supervision: `${theses.value.length} TA · ${periode.value.short} · Repository ITK`,
-  other: 'HKI semua tahun; buku sesuai periode',
+  other: 'HKI semua tahun (gabungan SINTA + PDDikti); buku sesuai periode',
 }[tab.value]))
 const currentEmpty = computed(() => ({
   research: !research.value.length, services: !services.value.length, pubs: !pubs.value.length,

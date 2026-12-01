@@ -94,7 +94,7 @@
             <label class="block">
               <span class="text-xs font-semibold text-slate-500">Email</span>
               <div class="relative mt-1">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <Icon name="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input v-model="email" type="email" required autocomplete="username" placeholder="nama@itk.ac.id" class="input-field !pl-10" />
               </div>
             </label>
@@ -102,24 +102,24 @@
             <label class="block">
               <span class="text-xs font-semibold text-slate-500">Password</span>
               <div class="relative mt-1">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <Icon name="lock" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input v-model="password" :type="showPassword ? 'text' : 'password'" required autocomplete="current-password" placeholder="••••••••" class="input-field !pl-10 !pr-11" />
                 <button type="button" @click="showPassword = !showPassword" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors" :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
-                  <svg v-if="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7S3.73 16.06 2.46 12z"/></svg>
-                  <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 002.83 2.83M9.88 5.09A9.77 9.77 0 0112 5c4.48 0 8.27 2.94 9.54 7a10.05 10.05 0 01-4.13 5.41M6.23 6.23A10.04 10.04 0 002.46 12c1.27 4.06 5.06 7 9.54 7a9.8 9.8 0 005.06-1.39"/></svg>
+                  <Icon v-if="!showPassword" name="eye" class="w-4 h-4" />
+                  <Icon v-else name="eye-off" class="w-4 h-4" />
                 </button>
               </div>
             </label>
 
             <Transition name="shake">
               <p v-if="error" :key="errorKey" role="alert" class="flex items-center gap-2 text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <Icon name="alert" class="w-4 h-4 shrink-0" />
                 {{ error }}
               </p>
             </Transition>
 
             <button type="submit" :disabled="loading" class="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60 disabled:hover:translate-y-0">
-              <svg v-if="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"/><path fill="currentColor" class="opacity-75" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+              <Icon v-if="loading" name="spinner" class="w-4 h-4" />
               {{ loading ? 'Memeriksa akun…' : 'Masuk ke dashboard' }}
             </button>
 
@@ -134,6 +134,7 @@
 </template>
 
 <script setup>
+import Icon from './components/ui/Icon.vue'
 import { ref } from 'vue'
 import { supabase } from './lib/supabase.js'
 import { prodiCount, jurusanList } from './data/prodi/index.js'
