@@ -43,6 +43,8 @@ const PRODI = [
   { slug: 'ilmu-aktuaria', name: 'Ilmu Aktuaria', code: 'AKT', jurusan: 'jsad' },
 ]
 
+export const prodiCount = PRODI.length
+
 // Diisi oleh loadData(). Objek/array-nya tetap sama (diisi in-place),
 // jadi import di komponen tetap valid.
 export const prodiRegistry = Object.fromEntries(

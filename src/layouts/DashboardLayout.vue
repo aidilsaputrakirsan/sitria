@@ -8,8 +8,8 @@
       <!-- Sidebar Header -->
       <div class="h-20 flex items-center px-5 border-b border-slate-100">
         <div class="flex items-center gap-3 w-full">
-          <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center border border-slate-200 p-1.5 shrink-0">
-            <img :src="`${baseUrl}images/logoSITRIA.png`" alt="SITRIA" class="w-full h-full object-contain" />
+          <div class="w-12 h-12 flex items-center justify-center shrink-0">
+            <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="w-full h-full object-contain" />
           </div>
           <div class="flex-1 min-w-0">
             <h1 class="font-black text-lg tracking-tight leading-tight">
@@ -80,8 +80,8 @@
       <!-- Top Bar Mobile -->
       <div class="md:hidden h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-30">
          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center border border-slate-100 p-1">
-              <img :src="`${baseUrl}images/logoSITRIA.png`" alt="SITRIA" class="w-full h-full object-contain" />
+            <div class="w-9 h-9 flex items-center justify-center">
+              <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="w-full h-full object-contain" />
             </div>
             <div class="flex flex-col leading-tight">
               <span class="font-bold text-slate-800 text-sm">SITRIA <span class="text-slate-400">·</span> FSTI</span>
