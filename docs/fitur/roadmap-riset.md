@@ -1,5 +1,10 @@
 # Research Roadmap: Metodologi & Flow
 
+> **Status (Desember 2026):** `scripts/build_roadmap.py` versi sekarang **tidak lagi memakai TF-IDF**.
+> Topik, fase, dan narasi ditulis manual di dalam script sebagai hasil kurasi AI (lihat docstring script).
+> Bagian metodologi TF-IDF di bawah adalah rancangan awal dan disimpan sebagai latar belakang.
+> Tampil di menu **Penelitian → Roadmap & Topik**; tidak mengikuti filter cakupan/periode.
+
 Dokumentasi lengkap tentang fitur **Roadmap Riset** yang menggunakan **TF-IDF + Sankey Diagram** untuk memvisualisasikan evolusi topik penelitian dari tahun ke tahun.
 
 ---

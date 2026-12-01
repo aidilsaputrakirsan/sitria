@@ -17,8 +17,14 @@ Output:
   - src/data/prodi/{slug}/supervision_data.json : aggregated per dosen
 
 Usage:
-  python scripts/repository_itk_scraper.py
-  python scripts/repository_itk_scraper.py --aggregate-only
+  python scripts/repository_itk_scraper.py                         # scrape + agregasi semua prodi
+  python scripts/repository_itk_scraper.py sistem-informasi        # scrape + agregasi 1 prodi
+  python scripts/repository_itk_scraper.py --aggregate-only        # tanpa scrape ulang (pakai cache)
+  python scripts/repository_itk_scraper.py informatika --aggregate-only
+
+Catatan: scraping repository mencakup SEMUA TA di ITK (sekali jalan, ±lama,
+resumable via cache). Agregasi per prodi memakai daftar dosen di lecturers.json
+prodi tersebut, jadi prodi baru cukup dijalankan dengan --aggregate-only.
 """
 
 import json
@@ -303,11 +309,25 @@ def aggregate_for_prodi(slug='sistem-informasi'):
         print(f"  {l['name']:42} {l['totalSupervised']:3d} TA  roles=[{roles}]  emails={em}")
 
 
+def prodi_slugs(args):
+    """Slug dari argumen; tanpa argumen = semua prodi yang punya lecturers.json."""
+    slugs = [a for a in args if not a.startswith('--')]
+    if slugs:
+        return slugs
+    return sorted(
+        d for d in os.listdir(PRODI_DIR)
+        if os.path.isfile(os.path.join(PRODI_DIR, d, 'lecturers.json'))
+    )
+
+
 def main():
-    if '--aggregate-only' not in sys.argv[1:]:
+    args = sys.argv[1:]
+    if '--aggregate-only' not in args:
         ids = list_thesis_ids()
         scrape_items(ids)
-    aggregate_for_prodi('sistem-informasi')
+    for slug in prodi_slugs(args):
+        print(f"\n=== {slug} ===")
+        aggregate_for_prodi(slug)
 
 
 if __name__ == "__main__":

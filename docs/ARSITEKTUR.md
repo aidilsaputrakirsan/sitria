@@ -1,0 +1,134 @@
+# Arsitektur SITRIA
+
+Dokumen ini menjelaskan cara kerja kode. Untuk langkah operasional (update data, tambah prodi,
+pindah dosen) lihat [PANDUAN_DATA.md](PANDUAN_DATA.md).
+
+## Gambaran besar
+
+```
+SINTA / PDDikti / Repo ITK
+        │  scripts/*.py  (di laptop)
+        ▼
+src/data/prodi/<slug>/*.json, src/data/shared/*.json   ← tidak di-commit
+        │  npm run upload-data  (scripts/upload_to_supabase.mjs, secret key)
+        ▼
+Supabase: tabel `datasets` (prodi, key, data jsonb)    ← RLS: hanya user login yang bisa baca
+        │  loadData() setelah login (publishable key)
+        ▼
+Vue 3 SPA di GitHub Pages (myst-tech.com/sitria/)
+```
+
+- Tidak ada server sendiri. Keamanan data sepenuhnya dari **Row Level Security** (`supabase/schema.sql`).
+- `heartbeat` boleh dibaca anon, dipakai GitHub Action `supabase-keepalive.yml` agar project free tidak dijeda.
+
+## Urutan saat aplikasi dibuka (`src/main.js`)
+
+1. Cek sesi Supabase. Tanpa sesi → mount `LoginPage.vue` saja.
+2. Dengan sesi → `loadData()` mengambil **semua** baris `datasets` sekali (±3 MB).
+3. Baru `App` + router di-mount. Karena itu semua komponen boleh membaca data secara sinkron.
+4. Login/logout memicu `location.reload()`.
+
+## Lapisan data
+
+### `src/data/prodi/index.js`
+
+| Ekspor | Isi |
+|---|---|
+| `jurusanList`, `PRODI` (internal) | daftar jurusan & prodi FSTI. **Prodi baru harus ditambahkan di sini.** |
+| `prodiRegistry[slug]` | `{ config, sintaData, expertiseData, pddiktiData, supervisionData, roadmapMapping, ... }` |
+| `prodiList` | `PRODI` + `status` (`ready`/`roster`/`empty`), `hasData`, `lecturerCount` |
+| `sharedData` | data lintas prodi (`roadmap_data`) |
+| `loadData()` | mengisi semua di atas **in-place** dari Supabase |
+
+Pemetaan nama file/kunci di Supabase → kunci registry ada di `FILE_KEYS`. Jenis data baru:
+tambahkan di `FILE_KEYS`, buat script yang menulis `<key>.json`, lalu `upload-data`.
+
+`cleanSintaData()` membersihkan nama ketua yang tercampur nama skema (pola sama dengan
+`clean_leader()` di `sinta_scraper.py`).
+
+### `src/data/lecturers.js`
+
+Penggabung data per dosen (dipakai Direktori & Profil Dosen):
+
+```
+lecturers.json ──sintaId──▶ sinta_data, expertise_data
+               ──pddiktiId─▶ pddikti_data, supervision_data   (cadangan: nama ternormalisasi)
+```
+
+- `allLecturers()`: semua dosen tersinkron, unik per SINTA ID.
+- `getLecturer(sintaId)`: profil gabungan.
+- `nameIndex()` / `normName()`: mencocokkan nama ketua/anggota ke dosen FSTI.
+
+### Aturan hitung yang dipakai di semua menu
+
+- **Prodi dicocokkan lewat nama** (`lecturer.prodi === prodi.name`), jadi `name` di
+  `lecturers.json` harus sama persis dengan `PRODI`.
+- **Judul unik = `judul|tahun`**: judul yang dikerjakan beberapa dosen dihitung sekali.
+- Item **tanpa tahun** hanya ikut saat periode "Semua tahun".
+- Data tanpa tahun per item (sitasi, artikel Google Scholar, HKI) diberi label **kumulatif**.
+
+## Filter global (`src/composables/useFilters.js`)
+
+Satu sumber kebenaran untuk **Cakupan** dan **Periode**, disimpan di query URL:
+
+```
+?prodi=<slug prodi | slug jurusan>   (kosong = Semua FSTI)
+&periode=ts3 | ts5 | all | 2024      (default ts3 = TS-2 s.d. TS, TS = tahun berjalan)
+```
+
+| Dari `useFilters()` | Gunanya |
+|---|---|
+| `scope`, `periodeKey` | nilai mentah (bisa di-set, otomatis menulis URL) |
+| `scopeProdi`, `prodiNames` | prodi tersinkron dalam cakupan / set namanya |
+| `selectedProdi`, `selectedJurusan`, `scopeLabel` | untuk judul & label |
+| `singleProdi(pred)` | untuk tampilan per-prodi (DTPS, Pemetaan, Pengajaran): prodi terpilih atau prodi pertama dalam cakupan yang memenuhi `pred` |
+| `periode` (`from`, `to`, `label`, `short`), `isAllTime`, `inPeriod(year)` | filter tahun |
+
+- Bar filter: `components/ui/GlobalFilters.vue`, dipasang sekali di `layouts/DashboardLayout.vue`.
+- Kontrol yang tampil per halaman diatur lewat `meta.filters` di `src/router/index.js`
+  (`['scope', 'periode']`, `['scope']`, `['periode']`).
+- Router guard membawa `prodi` & `periode` saat pindah menu.
+- Komponen Options API memakainya lewat `setup() { const f = useFilters(); return { ... } }`.
+- **Jangan menambah pemilih prodi/tahun lokal** di halaman; pakai filter global.
+
+## Ekspor Excel
+
+- `src/utils/exportExcel.js`: `downloadWorkbook(filename, sheets)` + `standardInfo()` (cakupan, periode,
+  tanggal data, tanggal unduh). `exceljs` dimuat dinamis saat tombol diklik.
+- `src/utils/lkps.js`: workbook rekap LKPS (Tabel 3.b IAPS 4.0) + lembar bukti, dari daftar DTPS.
+- `src/components/ui/ExportButton.vue`: tombol dengan status "Menyiapkan…".
+- Setiap ekspor wajib memuat `standardInfo()` agar jelas data per kapan.
+
+## Peta halaman
+
+| Route | View | Komponen utama | Filter |
+|---|---|---|---|
+| `/dashboard` | `DashboardView` | KPI, kartu per darma, cakupan data | cakupan, periode |
+| `/pengajaran` | `PengajaranView` | PDDikti + bimbingan | cakupan |
+| `/penelitian` | `RisetKaryaView` | `SintaStatistics`, `ResearchGallery`, `ResearchRoadmap`, `RoadmapMapping` | cakupan, periode |
+| `/pengabdian` | `PengabdianView` | `ResearchGallery` (PkM), `RoadmapMapping` (Abdimas) | cakupan, periode |
+| `/dosen` | `DosenListView` | direktori | cakupan, periode |
+| `/dosen/:sintaId` | `DosenProfileView` | profil, kelengkapan data, ekspor | periode |
+| `/sdm-pakar` | `SdmPakarView` | `DTPSAkreditasi` (+ ekspor LKPS), `ExpertiseFinder` | cakupan, periode |
+| `/funding` | `FundingView` | `FundingDashboard` | cakupan, periode |
+
+Tab aktif disimpan di `?tab=` oleh `components/ui/TabNav.vue`.
+
+## Konvensi UI
+
+- Komponen Vue Bits (`src/components/vue-bits/`) untuk animasi; **halaman data dibuat tenang**
+  (tanpa efek klik/teks berganti). Animasi meriah hanya di halaman login.
+- `prefers-reduced-motion` dihormati (aturan global di `src/style.css` + fallback di `LoginPage.vue`).
+- Teks kecil di latar terang minimal `text-slate-500` (kontras WCAG AA); `slate-400` hanya untuk ikon.
+- Judul halaman lewat `PageHeader` (`<h1>`), meta berisi tanggal data (`syncLabel()` di `utils/format.js`).
+- Tombol ikon tanpa teks wajib `aria-label`.
+- Font: Inter (isi), Plus Jakarta Sans (`font-display`, judul).
+
+## Menambah sesuatu
+
+| Ingin… | Lakukan |
+|---|---|
+| Halaman baru | buat view, daftarkan route + `meta.filters`, tambahkan ke `menuItems` di `DashboardLayout.vue` |
+| Jenis data baru | script Python → `<key>.json`, tambah `FILE_KEYS`, `upload-data` |
+| Tabel yang bisa diunduh | `ExportButton` + `downloadWorkbook()` dengan `standardInfo()` |
+| Prodi/jurusan baru | lihat `PANDUAN_DATA.md` bagian B & G |

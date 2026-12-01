@@ -33,6 +33,16 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
+
+# SINTA kadang menempelkan nama skema setelah nama ketua, mis.
+# "Dwi Nur Amalia PENILAIAN INTERNAL ( RKS )". Frontend juga membersihkan ini
+# (src/data/prodi/index.js) untuk data lama; di sini dibersihkan sejak awal.
+LEADER_NOISE = re.compile(r'\s+(PENILAIAN\s+)?(INTERNAL|EKSTERNAL|EXTERNAL|BIMA|SIMLITABMAS)\b.*$')
+
+
+def clean_leader(name):
+    return LEADER_NOISE.sub('', name or '').strip()
+
 # Fix encoding for Windows console
 if sys.platform == 'win32':
     sys.stdout.reconfigure(encoding='utf-8')
@@ -657,7 +667,7 @@ def parse_research_item(item):
         if 'Leader :' in text or 'Leader:' in text:
             leader_match = re.search(r'Leader\s*:\s*(.+?)\s*(?:Penelitian|HIBAH|PKM|Personils|$)', text)
             if leader_match:
-                research['leader'] = leader_match.group(1).strip()
+                research['leader'] = clean_leader(leader_match.group(1))
             else:
                 # Try getting from first link after "Leader :"
                 links = meta.find_all('a')
@@ -671,7 +681,7 @@ def parse_research_item(item):
                         if cat_match:
                             research['grantCategory'] = cat_match.group(1).strip()
                     elif link_text and not research['leader']:
-                        research['leader'] = link_text
+                        research['leader'] = clean_leader(link_text)
 
         # Grant type - contains "Penelitian" or "HIBAH"
         pub_elem = meta.find('a', class_='ar-pub')
@@ -774,7 +784,7 @@ def parse_service_item(item):
         if 'Leader :' in text or 'Leader:' in text:
             leader_match = re.search(r'Leader\s*:\s*(.+?)\s*(?:Pengabdian|HIBAH|PKM|Personils|$)', text)
             if leader_match:
-                service['leader'] = leader_match.group(1).strip()
+                service['leader'] = clean_leader(leader_match.group(1))
             else:
                 links = meta.find_all('a')
                 for link in links:
@@ -787,7 +797,7 @@ def parse_service_item(item):
                         if cat_match:
                             service['grantCategory'] = cat_match.group(1).strip()
                     elif link_text and not service['leader']:
-                        service['leader'] = link_text
+                        service['leader'] = clean_leader(link_text)
 
         # Grant type
         pub_elem = meta.find('a', class_='ar-pub')

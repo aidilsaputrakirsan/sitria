@@ -1,6 +1,8 @@
 // Upload semua JSON lokal ke tabel `datasets` di Supabase.
 //
-//   npm run upload-data
+//   npm run upload-data              # tambah / perbarui (upsert)
+//   npm run upload-data -- --prune   # + hapus baris di Supabase yang file lokalnya sudah tidak ada
+//                                    #   (mis. setelah folder prodi dihapus / file JSON dihapus)
 //
 // Sumber:
 //   src/data/prodi/<slug>/<key>.json  → prodi=<slug>,   key=<key>
@@ -55,5 +57,22 @@ for (const r of rows) {
     console.log(`✅ ${r.prodi}/${r.key}`)
   }
 }
-console.log(`\nSelesai: ${rows.length - failed} berhasil, ${failed} gagal.`)
+if (process.argv.includes('--prune') && !failed) {
+  const local = new Set(rows.map(r => `${r.prodi}|${r.key}`))
+  const { data: remote, error } = await supabase.from('datasets').select('prodi, key')
+  if (error) {
+    failed++
+    console.error(`❌ prune: ${error.message}`)
+  } else {
+    const stale = remote.filter(r => !local.has(`${r.prodi}|${r.key}`))
+    for (const r of stale) {
+      const { error: delErr } = await supabase.from('datasets').delete().match({ prodi: r.prodi, key: r.key })
+      if (delErr) { failed++; console.error(`❌ hapus ${r.prodi}/${r.key}: ${delErr.message}`) }
+      else console.log(`🗑️  dihapus dari Supabase: ${r.prodi}/${r.key}`)
+    }
+    if (!stale.length) console.log('Prune: tidak ada data usang di Supabase.')
+  }
+}
+
+console.log(`\nSelesai: ${rows.length} file diunggah, ${failed} gagal.`)
 process.exit(failed ? 1 : 0)

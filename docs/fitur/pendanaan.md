@@ -1,5 +1,9 @@
 # Fitur Dana & Hibah
 
+> **Status (Desember 2026):** tombol filter prodi dan dropdown tahun di halaman ini sudah diganti
+> **filter global Cakupan + Periode** di atas halaman (lihat `docs/ARSITEKTUR.md`). Tabel Kinerja Dosen
+> dan daftar hibah bisa diunduh lewat tombol **Unduh Excel**. Logika perhitungan di bawah masih berlaku.
+
 ## Deskripsi
 Fitur **Dana & Hibah** menampilkan data pendanaan penelitian dan pengabdian masyarakat yang diambil dari SINTA (Science and Technology Index). Data ini dapat digunakan untuk berbagai keperluan internal: evaluasi kinerja, pelaporan akreditasi, AMI (Audit Mutu Internal), dan perencanaan.
 

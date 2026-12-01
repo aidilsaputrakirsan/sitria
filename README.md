@@ -7,6 +7,27 @@ Repository ITK.
 - Situs: https://myst-tech.com/sitria/ (wajib login)
 - Frontend: Vue 3 + Vite + Tailwind, di-hosting di GitHub Pages
 - Data: Supabase (Postgres, free plan), hanya bisa dibaca user yang sudah login
+- Pengguna: dosen, pimpinan, kaprodi/tim akreditasi, gugus mutu (bukan untuk mahasiswa)
+
+---
+
+## Fitur utama
+
+| Menu | Isi |
+|---|---|
+| Ringkasan | KPI tridarma per cakupan & periode, cakupan data per jurusan |
+| Pengajaran | Mata kuliah diampu (PDDikti), riwayat pendidikan, bimbingan TA (Repository ITK) |
+| Penelitian | Statistik publikasi, koleksi karya, roadmap topik, pemetaan judul ke roadmap (AMI) |
+| Pengabdian | Kegiatan PkM, pemetaan Abdimas ke roadmap |
+| Direktori Dosen | Cari dosen (nama/keahlian) → **profil per dosen**: rekap per tahun, kelengkapan data, mitra kolaborasi, ekspor |
+| SDM & Pakar | **DTPS Akreditasi** (rasio + **unduh rekap LKPS Excel** dengan lembar bukti), Cari Pakar |
+| Pendanaan | Dana hibah per prodi, per dosen, per skema |
+
+Di semua menu:
+- **Filter global Cakupan** (FSTI / jurusan / prodi) dan **Periode** (TS-2 s.d. TS, 5 tahun,
+  per tahun, semua tahun). Tersimpan di URL, jadi tampilan bisa dibagikan lewat **Salin tautan**.
+- **Unduh Excel** di tabel utama; setiap file mencantumkan cakupan, periode, dan tanggal data.
+- Tanggal data ("Data SINTA per …") tampil di header setiap halaman.
 
 ---
 
@@ -25,10 +46,6 @@ Repository ITK.
 - Situs **tidak** membaca JSON lokal. Situs hanya membaca Supabase.
 - Jadi setelah memperbarui data, cukup jalankan `npm run upload-data`.
   **Tidak perlu commit, push, atau build ulang.** Data baru langsung terlihat setelah halaman di-refresh.
-
-> **Apa yang berubah dibanding sebelumnya?** Dulu setelah scraping kamu harus `npm run build`
-> lalu commit dan push, karena JSON ikut di-bundle ke situs (dan bisa dibaca publik). Sekarang
-> langkah terakhir diganti dengan `npm run upload-data`. Cara scraping-nya sendiri tidak berubah.
 
 ---
 
@@ -61,88 +78,31 @@ Isi `.env`:
 
 ---
 
-## Memperbarui data (rutin)
+## Mengelola data
 
-Aktifkan dulu virtualenv: `source .venv/bin/activate`. `<slug>` adalah nama folder prodi,
-misalnya `sistem-informasi`. Tanpa `<slug>`, script memproses semua prodi.
+Semua resep ada di **[docs/PANDUAN_DATA.md](docs/PANDUAN_DATA.md)**:
 
-### 1. SINTA: publikasi, penelitian, pengabdian, HKI, dana hibah
+| Kebutuhan | Bagian |
+|---|---|
+| Update data rutin (SINTA, olah data, bimbingan TA) | A |
+| Menambah prodi baru | B |
+| Menambah dosen | C |
+| **Memindahkan dosen ke prodi lain (homebase/DTPS)** | D |
+| Menghapus dosen/prodi (`npm run upload-data -- --prune`) | E |
+| PDDikti (semi-manual, reCAPTCHA) | F |
+| Menambah jurusan | G |
 
-Ini sumber utama hampir semua menu.
-
-```bash
-python scripts/sinta_scraper.py <slug>           # → sinta_data.json  (±3–5 menit per dosen)
-python scripts/patch_photos.py                   # (opsional) foto profil dosen
-```
-
-### 2. Olah hasil SINTA menjadi data analisis
-
-```bash
-python scripts/build_expertise_data.py <slug>    # → expertise_data.json   (menu SDM & Pakar)
-python scripts/build_roadmap_mapping.py <slug>   # → roadmap_mapping*.json, abdimas_mapping.json (Pemetaan Roadmap / AMI)
-python scripts/build_clusters.py                 # → clusters_data.json    (Kolaborasi Riset, semua prodi)
-python scripts/build_roadmap.py                  # → shared/roadmap_data.json (Roadmap Riset, lintas prodi)
-```
-
-> `build_clusters.py` dan `build_roadmap.py` berisi definisi klaster/topik yang **ditulis
-> manual** (hasil kurasi AI). Kalau ada judul riset baru yang belum masuk klaster mana pun,
-> definisinya di dalam script perlu diperbarui. Minta bantuan Claude Code untuk itu.
-
-### 3. Repository ITK: bimbingan tugas akhir
+Ringkasnya, update rutin:
 
 ```bash
-python scripts/repository_itk_scraper.py         # → supervision_data.json (menu Pengajaran)
-```
-
-> Saat ini script ini baru memproses prodi **Sistem Informasi** (di-hardcode di `main()`).
-> Tambah `--aggregate-only` untuk menghitung ulang dari cache tanpa scraping ulang.
-
-### 4. PDDIKTI: homebase & riwayat mengajar (semi-manual)
-
-API PDDIKTI memakai reCAPTCHA, jadi datanya direkam saat kamu sendiri browsing:
-
-```bash
-python scripts/pddikti_capture.py   # Chrome terbuka → buka profil dosen di PDDIKTI satu per satu → tutup jika selesai
-python scripts/pddikti_import.py    # → pddikti_data.json + laporan docs/HOMEBASE_PDDIKTI.md
-```
-
-### 5. Kirim ke Supabase ✅
-
-```bash
+source .venv/bin/activate
+python scripts/sinta_scraper.py             # atau: <slug> untuk satu prodi
+python scripts/build_expertise_data.py
+python scripts/build_roadmap_mapping.py
+python scripts/build_roadmap.py
+python scripts/repository_itk_scraper.py    # --aggregate-only bila cache TA sudah ada
 npm run upload-data
 ```
-
-Script ini mengirim **semua** JSON di `src/data/prodi/*/` dan `src/data/shared/` (upsert,
-jadi aman dijalankan berulang). Pastikan hasilnya `Selesai: N berhasil, 0 gagal`, lalu
-refresh situs.
-
-### Ringkasan: script → file → menu
-
-| Script | File hasil | Menu di dashboard |
-|---|---|---|
-| `sinta_scraper.py` | `sinta_data.json` | Ringkasan, Penelitian, Pengabdian, Pendanaan, DTPS |
-| `build_expertise_data.py` | `expertise_data.json` | SDM & Pakar |
-| `build_clusters.py` | `clusters_data.json` | Penelitian → Kolaborasi Riset |
-| `build_roadmap.py` | `shared/roadmap_data.json` | Penelitian → Roadmap Riset |
-| `build_roadmap_mapping.py` | `roadmap_mapping.json`, `roadmap_mapping_itk.json`, `abdimas_mapping.json` | Penelitian / Pengabdian → Pemetaan Roadmap |
-| `repository_itk_scraper.py` | `supervision_data.json` | Pengajaran → Bimbingan |
-| `pddikti_import.py` | `pddikti_data.json` | Pengajaran |
-
----
-
-## Menambah prodi atau dosen
-
-1. Buat atau ubah `src/data/prodi/<slug>/lecturers.json` (minimal `name` dan `sintaId` per dosen).
-   Cara cepat: `python scripts/build_lecturers_from_fsti.py --write` mengambil daftar dosen
-   dari web FSTI dan mencocokkan SINTA ID secara otomatis.
-2. Jalankan langkah 1, 2, dan 5 di atas.
-3. Status prodi di dashboard dihitung otomatis:
-   - hanya `lecturers.json` → "Menunggu sinkron SINTA"
-   - sudah ada `sinta_data.json` → tampil di semua menu
-4. Slug baru yang belum ada di daftar `PRODI` di `src/data/prodi/index.js` perlu ditambahkan
-   di sana (lalu commit + push, karena ini perubahan kode).
-
-Panduan detail: [docs/PANDUAN_TAMBAH_DATA_PRODI.md](docs/PANDUAN_TAMBAH_DATA_PRODI.md)
 
 ---
 
@@ -180,6 +140,8 @@ npm run build    # cek build lokal
 | Situs: "Gagal memuat data" | Project Supabase terjeda, atau secret GitHub belum diisi. |
 | Login berhasil tapi menu kosong | Data belum di-upload. Jalankan `npm run upload-data`. |
 | Scraper SINTA berhenti di awal | `SINTA_USERNAME`/`SINTA_PASSWORD` kosong atau salah di `.env`. |
+| Dosen yang dipindah/dihapus masih muncul | Jalankan `npm run upload-data -- --prune` (PANDUAN_DATA bagian E). |
+| Prodi baru tidak muncul di pilihan Cakupan | Slug belum ada di `PRODI` (`src/data/prodi/index.js`) atau `sinta_data.json` belum di-upload. |
 
 ---
 
@@ -190,16 +152,25 @@ src/
   main.js                 cek login → muat data dari Supabase → mount app
   LoginPage.vue           halaman login
   lib/supabase.js         client Supabase
-  data/prodi/index.js     daftar prodi + loadData() (mengisi prodiRegistry dari Supabase)
+  data/prodi/index.js     daftar prodi & jurusan + loadData() (mengisi prodiRegistry dari Supabase)
   data/prodi/<slug>/      JSON lokal hasil script (tidak di-commit)
+  data/lecturers.js       penggabung data per dosen (profil dosen)
+  composables/useFilters.js  filter global cakupan & periode (URL)
+  utils/exportExcel.js, utils/lkps.js  ekspor Excel & rekap LKPS
 scripts/                  scraper & pengolah data (Python) + upload_to_supabase.mjs
+scripts/arsip/            script sekali pakai (laporan, RAB), tidak dipakai dashboard
 supabase/schema.sql       tabel & aturan keamanan database
-docs/                     panduan tambahan
 ```
 
-Dokumen penjelasan fitur: [EXPERTISE_FINDER.md](EXPERTISE_FINDER.md),
-[RESEARCH_CLUSTERING.md](RESEARCH_CLUSTERING.md), [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md),
-[SINTA_DATA_FLOW.md](SINTA_DATA_FLOW.md), [docs/FUNDING_DASHBOARD.md](docs/FUNDING_DASHBOARD.md).
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [docs/PANDUAN_DATA.md](docs/PANDUAN_DATA.md) | Resep operasional data |
+| [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md) | Cara kerja kode, aturan hitung, konvensi UI, cara menambah fitur |
+| [docs/SCRAPER_SINTA.md](docs/SCRAPER_SINTA.md) | Detail scraper SINTA & struktur `sinta_data.json` |
+| [docs/fitur/](docs/fitur/) | Penjelasan fitur: Cari Pakar, Roadmap Riset, Pendanaan |
+| [CLAUDE.md](CLAUDE.md) | Ringkasan aturan untuk pengembang / asisten AI |
 
 ## Lisensi
 MIT
