@@ -15,3 +15,24 @@ export const normName = s => (s || '')
   .map((w, i) => (i === 0 && MUHAMMAD.has(w) ? 'muhammad' : w))
   .filter((w, i, a) => !(w.length === 1 && i === a.length - 1 && a.length > 1))
   .join(' ')
+
+// ---------------------------------------------------------------------------
+// Nama untuk TAMPILAN: tanpa gelar, kapitalisasi rapi. Sumber data menulis nama berbeda-beda
+// ("Darmansyah, S.Si., M.Ti." / "DARMANSYAH" / "Ir. Riovan Styx Roring, S.T."), jadi semua nama
+// diseragamkan saat data dimuat (lihat applyDisplayNames di src/data/prodi/index.js).
+// Inisial nama satu huruf ("Alif S.") dipertahankan; yang dibuang hanya token gelar.
+const PREFIX_TITLES = /^(prof|dr|ir|drs|dra|eng|hj?)\.?$/i
+const isDegree = t => /\./.test(t) && (/\.[A-Za-z]/.test(t) || t.replace(/\./g, '').length >= 2) && t.replace(/\./g, '').length <= 7
+
+export function displayName(raw) {
+  if (!raw) return raw
+  let n = String(raw).split(',')[0].trim()           // gelar di belakang koma
+  let words = n.split(/\s+/)
+  while (words.length > 1 && isDegree(words[words.length - 1])) words.pop()   // "Nama S.Si. M.Si."
+  while (words.length > 1 && PREFIX_TITLES.test(words[0])) words.shift()      // "Dr. Eng. Nama"
+  n = words.join(' ')
+  if (n === n.toUpperCase()) {                         // "DARMANSYAH" -> "Darmansyah"
+    n = n.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase())
+  }
+  return n
+}

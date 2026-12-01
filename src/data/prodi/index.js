@@ -8,7 +8,7 @@
 // lalu jalankan `npm run upload-data`.
 
 import { supabase } from '../../lib/supabase.js'
-import { normName } from '../../utils/names.js'
+import { normName, displayName } from '../../utils/names.js'
 
 // nama file / key di database -> kunci di registry (dipakai komponen)
 const FILE_KEYS = {
@@ -172,6 +172,34 @@ function reconcileByRoster() {
   }
 }
 
+// Semua nama dosen ditampilkan TANPA gelar dan dengan kapitalisasi seragam di seluruh menu.
+// Nama lengkap bergelar dari lecturers.json tetap tersedia di `fullName` (dipakai ekspor LKPS).
+function applyDisplayNames() {
+  const fix = obj => { if (obj?.name) { obj.fullName ??= obj.name; obj.name = displayName(obj.name) } }
+  const fixList = arr => (Array.isArray(arr) ? arr.map(displayName) : arr)
+  for (const reg of Object.values(prodiRegistry)) {
+    if (!reg) continue
+    ;(reg.config?.lecturers || []).forEach(fix)
+    for (const l of reg.sintaData?.lecturers || []) {
+      fix(l)
+      for (const it of [...(l.research || []), ...(l.services || [])]) {
+        if (it.leader) it.leader = displayName(it.leader)
+        it.members = fixList(it.members)
+      }
+    }
+    ;(reg.pddiktiData?.lecturers || []).forEach(fix)
+    ;(reg.supervisionData?.lecturers || []).forEach(fix)
+    ;(reg.pddiktiHomebase?.lecturers || []).forEach(fix)
+    ;(reg.expertiseData?.profiles || []).forEach(fix)
+    for (const key of ['roadmapMapping', 'roadmapMappingItk', 'abdimasMapping', 'abdimasMappingItk']) {
+      for (const it of reg[key]?.items || []) {
+        if (it.leader) it.leader = displayName(it.leader)
+        it.lecturers = fixList(it.lecturers)
+      }
+    }
+  }
+}
+
 export async function loadData() {
   const { data, error } = await supabase.from('datasets').select('prodi, key, data')
   if (error) throw error
@@ -188,5 +216,6 @@ export async function loadData() {
   }
   reconcileByRoster()
   mergeHki()
+  applyDisplayNames()
   buildProdiList()
 }

@@ -46,6 +46,14 @@ tambahkan di `FILE_KEYS`, buat script yang menulis `<key>.json`, lalu `upload-da
 `cleanSintaData()` membersihkan nama ketua yang tercampur nama skema (pola sama dengan
 `clean_leader()` di `sinta_scraper.py`).
 
+Urutan pengolahan setelah data diambil: `reconcileByRoster()` (data PDDikti/bimbingan dosen pindahan
+ikut ke prodi barunya) → `mergeHki()` (HKI SINTA + PDDikti) → `applyDisplayNames()` → `buildProdiList()`.
+
+**Nama dosen**: semua nama ditampilkan **tanpa gelar** lewat `displayName()` (`src/utils/names.js`),
+diterapkan sekali di `applyDisplayNames()`. Nama bergelar dari `lecturers.json` disimpan di `fullName`
+(dipakai kolom "Nama dengan Gelar" di ekspor LKPS). Pencocokan antar-sumber memakai `normName()`
+(file yang sama, setara dengan `norm_name()` di Python). Jangan menampilkan nama mentah dari JSON.
+
 ### `src/data/lecturers.js`
 
 Penggabung data per dosen (dipakai Direktori & Profil Dosen):

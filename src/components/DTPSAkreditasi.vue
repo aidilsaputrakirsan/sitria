@@ -310,6 +310,7 @@ export default {
 
         result.push({
           name: lecturer.name,
+          fullName: lecturer.fullName || lecturer.name,
           tugasBelajar: lecturer.tugasBelajar,
           statusManual: lecturer.statusManual,
           statusNote: lecturer.statusNote,

@@ -159,6 +159,7 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
   const dtpsRows = dtps.map((d, i) => ({
     no: i + 1,
     name: d.name,
+    fullName: d.fullName || d.name,
     homebase: d.homebase,
     status: d.isHomebase ? 'Homebase' : 'Lintas prodi',
     sinta: d.sintaLecturer ? 'Ada' : 'Tidak ditemukan',
@@ -213,7 +214,8 @@ export function buildLkpsSheets({ dtps, prodiName, ts, info }) {
       info,
       columns: [
         { header: 'No', key: 'no', width: 5 },
-        { header: 'Nama Dosen', key: 'name', width: 40 },
+        { header: 'Nama Dosen', key: 'name', width: 32 },
+        { header: 'Nama dengan Gelar', key: 'fullName', width: 46 },
         { header: 'Homebase', key: 'homebase', width: 24 },
         { header: 'Status', key: 'status', width: 14 },
         { header: 'Profil SINTA', key: 'sinta', width: 16 },
