@@ -199,7 +199,8 @@
               class="group hover:bg-slate-50/80 transition-all duration-200"
             >
               <td class="py-3 px-4">
-                <div class="font-bold text-slate-800 group-hover:text-green-700 transition-colors text-sm">{{ lecturer.name }}</div>
+                <router-link v-if="lecturer.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }" class="font-bold text-slate-800 hover:text-blue-700 hover:underline transition-colors text-sm">{{ lecturer.name }}</router-link>
+                <div v-else class="font-bold text-slate-800 text-sm">{{ lecturer.name }}</div>
                 <div class="text-xs text-slate-400 font-medium">{{ lecturer.prodi }} · SINTA {{ lecturer.sintaId }}</div>
               </td>
               <td class="text-center py-3 px-2">

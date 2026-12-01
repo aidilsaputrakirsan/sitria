@@ -8,6 +8,8 @@ const RisetKaryaView = () => import('../views/RisetKaryaView.vue')
 const PengabdianView = () => import('../views/PengabdianView.vue')
 const SdmPakarView = () => import('../views/SdmPakarView.vue')
 const FundingView = () => import('../views/FundingView.vue')
+const DosenListView = () => import('../views/DosenListView.vue')
+const DosenProfileView = () => import('../views/DosenProfileView.vue')
 
 const routes = [
   {
@@ -43,6 +45,18 @@ const routes = [
     name: 'SdmPakar',
     component: SdmPakarView,
     meta: { title: 'SDM & Pakar', filters: ['scope', 'periode'] }
+  },
+  {
+    path: '/dosen',
+    name: 'Dosen',
+    component: DosenListView,
+    meta: { title: 'Direktori Dosen', filters: ['scope', 'periode'] }
+  },
+  {
+    path: '/dosen/:sintaId',
+    name: 'DosenProfil',
+    component: DosenProfileView,
+    meta: { title: 'Profil Dosen', filters: ['periode'] }
   },
   {
     path: '/funding',

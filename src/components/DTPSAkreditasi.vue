@@ -77,7 +77,8 @@
                 />
               </td>
               <td class="py-3 px-4">
-                <div class="font-medium text-slate-800">{{ lecturer.name }}</div>
+                <router-link v-if="lecturer.sintaLecturer?.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaLecturer.sintaId) } }" class="font-medium text-slate-800 hover:text-blue-700 hover:underline">{{ lecturer.name }}</router-link>
+                <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
               </td>
               <td class="py-3 px-4 text-center">
                 <span :class="[
