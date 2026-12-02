@@ -49,7 +49,7 @@
       <!-- Sumber data + kredit (ringkas) -->
       <div class="px-5 pt-4 pb-5 border-t border-slate-100 space-y-4">
         <div>
-          <p class="text-xs font-semibold text-slate-500 mb-2">Sumber data</p>
+          <router-link to="/sumber-data" class="mb-2 inline-block text-xs font-semibold text-slate-500 hover:text-blue-700">Sumber data →</router-link>
           <div class="flex flex-wrap gap-x-3 gap-y-1.5">
             <a
               v-for="src in dataSources"
@@ -160,6 +160,7 @@ const ServiceIcon = icon('community')
 const ExpertiseIcon = icon('expert')
 const DosenIcon = icon('idcard')
 const FundingIcon = icon('funding')
+const SourceIcon = icon('layers')
 
 const menuItems = [
   { path: '/dashboard', label: 'Ringkasan', icon: DashboardIcon, color: '#475569' },
@@ -173,6 +174,7 @@ const menuItems = [
   { path: '/dosen', label: 'Direktori Dosen', icon: DosenIcon, color: '#7c3aed' },
   { path: '/sdm-pakar', label: 'SDM & Pakar', icon: ExpertiseIcon, color: '#4f46e5' },
   { path: '/funding', label: 'Pendanaan', icon: FundingIcon, color: '#d97706' },
+  { path: '/sumber-data', label: 'Sumber Data', icon: SourceIcon, color: '#64748b' },
 ]
 </script>
 

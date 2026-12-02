@@ -10,6 +10,7 @@ const SdmPakarView = () => import('../views/SdmPakarView.vue')
 const FundingView = () => import('../views/FundingView.vue')
 const DosenListView = () => import('../views/DosenListView.vue')
 const DosenProfileView = () => import('../views/DosenProfileView.vue')
+const SumberDataView = () => import('../views/SumberDataView.vue')
 
 const routes = [
   {
@@ -63,7 +64,13 @@ const routes = [
     name: 'Funding',
     component: FundingView,
     meta: { title: 'Pendanaan', filters: ['scope', 'periode'] }
-  }
+  },
+  {
+    path: '/sumber-data',
+    name: 'SumberData',
+    component: SumberDataView,
+    meta: { title: 'Sumber Data', filters: [] }
+  },
 ]
 
 const router = createRouter({

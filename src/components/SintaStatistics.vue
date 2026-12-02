@@ -361,7 +361,10 @@
               <td class="text-center py-4 px-1 text-slate-500 text-sm">{{ filteredSintaTotals.unknown }}</td>
               <td class="text-center py-4 px-1 text-sky-700 text-sm bg-sky-100 rounded">{{ filteredSintaTotals.total }}</td>
               <td class="text-center py-4 px-2 border-l border-slate-200 text-rose-700 text-sm">{{ stats.totalCitations }}</td>
-              <td class="text-center py-4 px-2 text-purple-700 text-sm">-</td>
+              <td class="text-center py-4 px-2 text-purple-700 text-sm" title="h-index tidak bisa dijumlahkan; yang ditampilkan median (angka besar) dan rata-rata dosen">
+                <span class="block">{{ hIndexSummary.median }}</span>
+                <span class="block text-[11px] font-medium text-purple-600">median · rata² {{ hIndexSummary.avg }}</span>
+              </td>
               <td class="text-center py-4 px-2 text-amber-700 text-sm">{{ stats.totalIpr }}</td>
               <td class="text-center py-4 px-2 text-teal-700 text-sm">{{ stats.totalBooks }}</td>
               <td class="py-4 px-4"></td>
@@ -428,6 +431,16 @@ export default {
     };
   },
   computed: {
+    // h-index tidak bisa dijumlahkan → ringkas dengan median & rata-rata
+    hIndexSummary() {
+      const v = this.sintaLecturers.map(l => l.stats?.hIndex || 0).sort((a, b) => a - b);
+      if (!v.length) return { median: '-', avg: '-' };
+      const mid = Math.floor(v.length / 2);
+      const median = v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+      const avg = v.reduce((a, b) => a + b, 0) / v.length;
+      const fmt = x => x.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      return { median: fmt(median), avg: fmt(avg) };
+    },
     metadata() {
       for (const p of prodiList.filter(p => p.hasData)) {
         const data = prodiRegistry[p.slug];
