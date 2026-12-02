@@ -182,6 +182,30 @@ export const ICONS = {
     <circle class="t" cx="12" cy="12" r="9"/>
     <circle cx="12" cy="12" r="9"/>
     <path d="M12 11v5.5"/><circle class="f m-dot" cx="12" cy="7.7" r="1" stroke="none"/>`,
+
+  // ——— Filter global ———
+  building: `
+    <path class="t" d="M4 9.5 12 4.5l8 5z"/>
+    <path d="M3.5 9.5 12 4.5l8.5 5"/>
+    <path d="M3.5 20.5h17"/>
+    <path class="m-col1" d="M6.5 11.5v6.5"/><path class="m-col2" d="M10.5 11.5v6.5"/>
+    <path class="m-col2" d="M13.5 11.5v6.5"/><path class="m-col1" d="M17.5 11.5v6.5"/>`,
+  layers: `
+    <path class="t m-top" d="M12 3.8 20.5 8 12 12.2 3.5 8z"/>
+    <path class="m-top" d="M12 3.8 20.5 8 12 12.2 3.5 8z"/>
+    <path d="m3.5 12 8.5 4.2 8.5-4.2"/>
+    <path class="m-bottom" d="m3.5 16 8.5 4.2 8.5-4.2"/>`,
+  calendar: `
+    <rect class="t" x="3.5" y="5" width="17" height="15.5" rx="2.6"/>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/>
+    <path d="M3.5 9.8h17"/>
+    <path class="m-ring" d="M8 3.2v3.6M16 3.2v3.6"/>
+    <rect class="f m-day" x="7" y="13" width="3.2" height="3.2" rx=".8" stroke="none"/>`,
+  reset: `
+    <g class="m-reset">
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/>
+      <path d="M4.2 3.8v3.6h3.6"/>
+    </g>`,
 }
 
 export default {
@@ -265,6 +289,13 @@ export default {
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-pupil { transform: scale(.8); }
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-bang { animation: si-shake .4s ease-in-out; }
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-dot { transform: translateY(-.8px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-col1 { transform: scaleY(1.12); transform-origin: bottom; }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-col2 { transform: scaleY(.9); transform-origin: bottom; }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-top { transform: translateY(-1.2px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-bottom { transform: translateY(.8px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-ring { transform: translateY(-.8px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-day { transform: translate(4px, 0); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-reset { transform: rotate(-200deg); }
 
 
   /* Muncul ulang tanda centang saat diganti (mis. "Tersalin") */

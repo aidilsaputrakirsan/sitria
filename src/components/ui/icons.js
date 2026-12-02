@@ -3,7 +3,7 @@ import Icon from './Icon.vue'
 
 /**
  * Bungkus ikon jadi komponen, untuk tempat yang menerima prop `icon`
- * (menu sidebar, TabNav/GooeyNav, KpiCard, kartu dashboard).
+ * (menu sidebar, TabNav, KpiCard, kartu dashboard).
  *   import { icon } from '@/components/ui/icons'
  *   { label: 'Statistik', icon: icon('chart') }
  */
