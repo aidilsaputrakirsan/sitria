@@ -106,6 +106,22 @@ const sources = [
     note: 'Tautan "Google Scholar" di profil dosen berasal dari daftar dosen web FSTI.',
   },
   {
+    key: 'openalex',
+    name: 'OpenAlex',
+    summary: 'Indeks karya ilmiah terbuka; dipakai untuk melengkapi dan memverifikasi publikasi SINTA.',
+    dot: 'bg-violet-400',
+    href: 'https://openalex.org/institutions/I4210113440',
+    hrefLabel: 'openalex.org · ITK',
+    synced: syncLabel('OpenAlex', 'publications'),
+    rows: [
+      { data: 'Karya berafiliasi ITK (DOI, jurnal, open access, topik, sitasi OpenAlex)', menu: 'Penelitian → Publikasi Terpadu, publikasi di profil dosen' },
+      { data: 'Penggabungan dengan daftar karya SINTA (tanpa duplikat)', menu: 'Penelitian → Publikasi Terpadu: badge sumber, "Terverifikasi ≥2 sumber"', derived: true },
+      { data: 'Karya yang belum tercatat di SINTA', menu: 'Penelitian → Publikasi Terpadu → "Belum di SINTA" (bahan pengingat sinkron profil SINTA)', derived: true },
+      { data: 'Negara institusi mitra', menu: 'Label "Kolaborasi internasional"', derived: true },
+    ],
+    note: 'Karya dianggap sama bila DOI-nya sama atau judulnya sama/sangat mirip. Sitasi OpenAlex tidak dijumlahkan dengan Scopus/Scholar. Akreditasi tetap memakai SINTA; bila karya hanya ada di OpenAlex, perbaiki profil SINTA dosen.',
+  },
+  {
     key: 'repo',
     name: 'Repository ITK',
     summary: 'Data bimbingan dan pengujian tugas akhir.',

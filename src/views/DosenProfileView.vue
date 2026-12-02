@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <router-link :to="{ name: 'Dosen' }" class="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-blue-700">
-      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+      <Icon name="chevron-left" class="h-4 w-4" />
       Direktori Dosen
     </router-link>
 
@@ -128,6 +128,44 @@
           </li>
         </ul>
 
+        <div v-else-if="tab === 'allworks'">
+          <p v-if="!workMatch" class="text-sm text-slate-500">Data publikasi gabungan belum tersedia untuk prodi dosen ini.</p>
+          <template v-else>
+            <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+              <span v-if="workMatch.confidence === 'nama'" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 font-semibold text-amber-800">
+                <Icon name="info" class="h-3.5 w-3.5" /> Akun OpenAlex dicocokkan dari nama lengkap (belum ada judul yang sama di SINTA)
+              </span>
+              <span v-else-if="!workMatch.openalexIds?.length" class="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">Akun OpenAlex belum ditemukan</span>
+              <a v-for="id in workMatch.openalexIds || []" :key="id" :href="`https://openalex.org/authors/${id}`" target="_blank" rel="noopener"
+                 class="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-violet-700 hover:bg-violet-50">
+                OpenAlex {{ id }} <Icon name="external" class="h-3.5 w-3.5" />
+              </a>
+              <span v-if="onlyOaCount" class="text-slate-500">· {{ onlyOaCount }} karya belum tercatat di SINTA</span>
+            </div>
+            <ul class="divide-y divide-slate-100">
+              <li v-for="w in allWorks" :key="w.doi || w.title + w.year" class="flex items-start gap-3 py-3">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium text-slate-800">{{ w.title }}</p>
+                  <p class="mt-0.5 text-xs text-slate-500">
+                    {{ w.year || 'Tanpa tahun' }}<template v-if="w.venue"> · <span class="italic">{{ w.venue }}</span></template>
+                  </p>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    <span v-for="src in w.sources" :key="src" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold" :class="SRC_STYLE[src].cls">{{ SRC_STYLE[src].label }}</span>
+                    <span v-if="w.openAccess && w.openAccess !== 'closed'" class="rounded-md bg-cyan-50 px-1.5 py-0.5 text-[11px] font-semibold text-cyan-800">Open access</span>
+                  </div>
+                </div>
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                  <span v-if="w.citedByOpenAlex" class="text-xs font-bold tabular-nums text-slate-700">{{ w.citedByOpenAlex }} <span class="font-medium text-slate-500">sitasi</span></span>
+                  <a v-if="w.doi" :href="`https://doi.org/${w.doi}`" target="_blank" rel="noopener" :aria-label="`Buka DOI ${w.doi}`"
+                     class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                    DOI <Icon name="external" class="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </li>
+            </ul>
+          </template>
+        </div>
+
         <div v-else-if="tab === 'teach'">
           <p v-if="!lec.pddikti" class="text-sm text-slate-500">Belum ada data PDDikti untuk dosen ini.</p>
           <div v-else class="space-y-4">
@@ -192,6 +230,7 @@ import { syncLabel, formatCurrencyShort } from '../utils/format.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import KpiCard from '../components/ui/KpiCard.vue'
 import TabNav from '../components/ui/TabNav.vue'
+import Icon from '../components/ui/Icon.vue'
 import ExportButton from '../components/ui/ExportButton.vue'
 
 const route = useRoute()
@@ -223,6 +262,21 @@ const allPubs = computed(() => [
   ...(s.value.documents?.sinta?.sintaList || []).map(p => ({ ...p, src: 'SINTA', rank: p.rank || '' })),
 ])
 const pubs = computed(() => allPubs.value.filter(p => inPeriod(p.year)).sort(byYearDesc))
+
+// --- Semua karya: gabungan SINTA + OpenAlex (scripts/openalex_sync.py) ---
+const SRC_STYLE = {
+  scopus: { label: 'Scopus', cls: 'bg-orange-50 text-orange-800' },
+  sinta: { label: 'SINTA', cls: 'bg-blue-50 text-blue-800' },
+  garuda: { label: 'Garuda', cls: 'bg-emerald-50 text-emerald-800' },
+  scholar: { label: 'Google Scholar', cls: 'bg-slate-100 text-slate-700' },
+  openalex: { label: 'OpenAlex', cls: 'bg-violet-50 text-violet-800' },
+}
+const pubData = computed(() => (lec.value ? prodiRegistry[lec.value.prodi.slug]?.publications : null))
+const workMatch = computed(() => pubData.value?.lecturers?.[sintaId.value] || null)
+const allWorks = computed(() => (pubData.value?.works || [])
+  .filter(w => w.authors.includes(sintaId.value) && inPeriod(w.year))
+  .sort(byYearDesc))
+const onlyOaCount = computed(() => allWorks.value.filter(w => w.onlyOpenAlex).length)
 const books = computed(() => (s.value.books || []).filter(b => inPeriod(b.year)).sort(byYearDesc))
 const hki = computed(() => s.value.ipr?.list || [])
 const theses = computed(() => (lec.value?.supervision?.theses || []).filter(t => inPeriod(t.year)).sort(byYearDesc))
@@ -288,6 +342,7 @@ const tabs = [
   { key: 'research', label: 'Penelitian' },
   { key: 'services', label: 'Pengabdian' },
   { key: 'pubs', label: 'Publikasi' },
+  { key: 'allworks', label: 'Semua Karya' },
   { key: 'teach', label: 'Pengajaran' },
   { key: 'supervision', label: 'Bimbingan TA' },
   { key: 'other', label: 'HKI & Buku' },
@@ -296,12 +351,14 @@ const tabNote = computed(() => ({
   research: `${research.value.length} judul · ${periode.value.short}`,
   services: `${services.value.length} kegiatan · ${periode.value.short}`,
   pubs: `${pubs.value.length} publikasi · ${periode.value.short}`,
+  allworks: `${allWorks.value.length} karya · ${periode.value.short} · SINTA + OpenAlex tanpa duplikat`,
   teach: 'Sumber PDDikti, kumulatif',
   supervision: `${theses.value.length} TA · ${periode.value.short} · Repository ITK`,
   other: 'HKI semua tahun (gabungan SINTA + PDDikti); buku sesuai periode',
 }[tab.value]))
 const currentEmpty = computed(() => ({
   research: !research.value.length, services: !services.value.length, pubs: !pubs.value.length,
+  allworks: !!workMatch.value && !allWorks.value.length,
 }[tab.value] || false))
 
 // --- Ekspor ---

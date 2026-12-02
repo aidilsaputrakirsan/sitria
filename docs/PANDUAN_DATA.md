@@ -201,5 +201,49 @@ lalu isi data seperti bagian B. Filter Cakupan dan Ringkasan otomatis memuatnya.
 | `build_lecturers_from_fsti.py` | `lecturers.json` (+ `docs/DATA_DOSEN_JTEIB.md`) | daftar dosen awal |
 | `build_ami_excel.py` | Excel pemetaan roadmap (root) | dokumen AMI, di luar dashboard |
 | `build_clusters.py` | `clusters_data.json` | **tidak ditampilkan** (tab Kolaborasi sudah dihapus); opsional |
+| `openalex_sync.py` | `publications.json` (+ cache `cache/openalex_itk_works.json`) | Penelitian → Publikasi Terpadu |
 
 Urutan wajib: `sinta_scraper.py` dulu, baru script olah data.
+
+## H. Publikasi terpadu (SINTA + OpenAlex)
+
+`openalex_sync.py` mengambil semua karya berafiliasi ITK dari [OpenAlex](https://openalex.org)
+(API terbuka, tanpa login) lalu menggabungkannya dengan daftar karya di `sinta_data.json`.
+Jalankan **setelah** `sinta_scraper.py`.
+
+```bash
+source .venv/bin/activate
+python scripts/openalex_sync.py            # pakai cache OpenAlex (cepat, ±10 detik)
+python scripts/openalex_sync.py --refresh  # unduh ulang karya ITK dari OpenAlex (±1 menit)
+npm run upload-data
+```
+
+**Aturan agar tidak dobel**
+
+- Karya sama bila DOI sama, atau judul ternormalisasi sama / awalan (judul Scholar terpotong "…") /
+  mirip ≥ 0,92 dengan tahun selisih ≤ 1. Judul identik digabung walau tahunnya beda
+  (OpenAlex kadang mencatat tahun terbit ulang); tahun yang dipakai tetap versi SINTA.
+- Mojibake dari SINTA (`âOJEK GTâ`, `StudentsÃ¢â¬â¢`) dibersihkan sebelum dibandingkan.
+- Halaman depan prosiding ("Peer-Review Statements", "Preface", dst.) dan volume prosiding dibuang.
+- Sitasi **tidak dijumlahkan** antar-sumber; OpenAlex punya kolom sitasi sendiri.
+- Di tingkat jurusan/FSTI, karya yang ditulis dosen lintas prodi dihitung sekali.
+
+**Mencocokkan dosen ↔ penulis OpenAlex**
+
+Karya diatribusikan ke dosen hanya bila (1) nama penulis *di karya itu* cocok ketat dengan nama dosen
+dan (2) akun OpenAlex-nya punya minimal satu judul yang sama dengan SINTA dosen tersebut.
+Nama saja tidak cukup: saat audit, beberapa nama yang sama ternyata orang lain.
+
+Dosen tanpa bukti judul (biasanya profil SINTA masih kosong) dicetak di akhir output sebagai
+"Belum dihubungkan" beserta kandidat akunnya. Cek di `https://openalex.org/authors/<id>`;
+bila benar, tambahkan ke `src/data/shared/openalex_overrides.json`:
+
+```json
+{
+  "6958655": { "include": ["A5058979382"] },
+  "6760340": { "exclude": ["A5000000000"] }
+}
+```
+
+`include` = paksa akun ini milik dosen, `exclude` = jangan pernah pakai akun ini untuk dosen tersebut.
+

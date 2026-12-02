@@ -23,6 +23,7 @@ const FILE_KEYS = {
   roadmap_mapping_itk: 'roadmapMappingItk',
   abdimas_mapping: 'abdimasMapping',
   abdimas_mapping_itk: 'abdimasMappingItk',
+  publications: 'publications', // SINTA + OpenAlex, dari scripts/openalex_sync.py
 }
 
 export const jurusanList = [

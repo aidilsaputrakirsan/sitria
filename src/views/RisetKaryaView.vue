@@ -11,6 +11,7 @@
     <transition name="tab" mode="out-in">
       <div :key="activeTab">
         <SintaStatistics v-if="activeTab === 'statistik'" />
+        <PublicationExplorer v-else-if="activeTab === 'publikasi'" />
         <ResearchGallery v-else-if="activeTab === 'gallery'" />
         <ResearchRoadmap v-else-if="activeTab === 'roadmap'" />
         <template v-else-if="activeTab === 'pemetaan'">
@@ -36,6 +37,7 @@ import SintaStatistics from '../components/SintaStatistics.vue'
 import ResearchGallery from '../components/ResearchGallery.vue'
 import ResearchRoadmap from '../components/ResearchRoadmap.vue'
 import RoadmapMapping from '../components/RoadmapMapping.vue'
+import PublicationExplorer from '../components/PublicationExplorer.vue'
 
 const StatIcon = icon('chart')
 const GalleryIcon = icon('gallery')
@@ -44,6 +46,7 @@ const MappingIcon = icon('target')
 
 const tabs = [
   { key: 'statistik', label: 'Statistik', icon: StatIcon },
+  { key: 'publikasi', label: 'Publikasi Terpadu', icon: icon('book') },
   { key: 'gallery', label: 'Koleksi Karya', icon: GalleryIcon },
   { key: 'roadmap', label: 'Roadmap & Topik', icon: RoadmapIcon },
   { key: 'pemetaan', label: 'Pemetaan Roadmap', icon: MappingIcon },
