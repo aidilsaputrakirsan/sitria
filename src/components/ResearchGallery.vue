@@ -368,9 +368,8 @@ export default {
       tabs: [
         { key: 'research', label: 'Penelitian' },
         { key: 'services', label: 'Pengabdian' },
-        { key: 'scopus', label: 'Scopus' },
-        { key: 'sinta', label: 'SINTA' },
-        { key: 'google', label: 'G.Scholar' },
+        // Publikasi Scopus / SINTA / Google Scholar dipindah ke Penelitian → Publikasi Terpadu
+        // (gabungan SINTA + OpenAlex tanpa duplikat), jadi tidak ditampilkan dobel di sini.
         { key: 'rama', label: 'RAMA' },
         { key: 'books', label: 'Buku' },
         { key: 'ipr', label: 'HKI' }

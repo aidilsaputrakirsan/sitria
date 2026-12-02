@@ -15,7 +15,6 @@ const FILE_KEYS = {
   lecturers: 'config',
   sinta_data: 'sintaData',
   expertise_data: 'expertiseData',
-  clusters_data: 'clustersData',
   pddikti_data: 'pddiktiData',
   pddikti_homebase: 'pddiktiHomebase',
   supervision_data: 'supervisionData',
@@ -54,7 +53,7 @@ export const prodiRegistry = Object.fromEntries(
   PRODI.map(p => [p.slug, Object.fromEntries(Object.values(FILE_KEYS).map(k => [k, null]))])
 )
 export const prodiList = []
-export const sharedData = {} // mis. sharedData.roadmap_data
+export const sharedData = {} // mis. sharedData.research_insight
 
 /**
  * status:

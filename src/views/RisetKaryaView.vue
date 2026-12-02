@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <PageHeader
       title="Penelitian"
-      description="Statistik publikasi, koleksi karya, evolusi topik, dan pemetaan judul terhadap roadmap."
+      description="Statistik, publikasi terpadu (SINTA + OpenAlex), penelitian & luaran, peta & arah riset (AI), dan pemetaan judul terhadap roadmap."
       :meta="meta"
     />
     <TabNav v-model="activeTab" :tabs="tabs" />
@@ -13,7 +13,7 @@
         <SintaStatistics v-if="activeTab === 'statistik'" />
         <PublicationExplorer v-else-if="activeTab === 'publikasi'" />
         <ResearchGallery v-else-if="activeTab === 'gallery'" />
-        <ResearchRoadmap v-else-if="activeTab === 'roadmap'" />
+        <ResearchInsight v-else-if="activeTab === 'roadmap'" />
         <template v-else-if="activeTab === 'pemetaan'">
           <SingleProdiNote v-if="mapProdi" :prodi="mapProdi" />
           <RoadmapMapping v-if="mapProdi" :prodiSlug="mapProdi.slug" :key="mapProdi.slug" />
@@ -35,20 +35,20 @@ import PageHeader from '../components/ui/PageHeader.vue'
 import TabNav from '../components/ui/TabNav.vue'
 import SintaStatistics from '../components/SintaStatistics.vue'
 import ResearchGallery from '../components/ResearchGallery.vue'
-import ResearchRoadmap from '../components/ResearchRoadmap.vue'
+import ResearchInsight from '../components/ResearchInsight.vue'
 import RoadmapMapping from '../components/RoadmapMapping.vue'
 import PublicationExplorer from '../components/PublicationExplorer.vue'
 
 const StatIcon = icon('chart')
 const GalleryIcon = icon('gallery')
-const RoadmapIcon = icon('roadmap')
 const MappingIcon = icon('target')
 
 const tabs = [
   { key: 'statistik', label: 'Statistik', icon: StatIcon },
   { key: 'publikasi', label: 'Publikasi Terpadu', icon: icon('book') },
-  { key: 'gallery', label: 'Koleksi Karya', icon: GalleryIcon },
-  { key: 'roadmap', label: 'Roadmap & Topik', icon: RoadmapIcon },
+  { key: 'gallery', label: 'Penelitian & Luaran', icon: GalleryIcon },
+  // key 'roadmap' dipertahankan agar tautan lama (?tab=roadmap) tetap jalan
+  { key: 'roadmap', label: 'Peta & Arah Riset', icon: icon('tria') },
   { key: 'pemetaan', label: 'Pemetaan Roadmap', icon: MappingIcon },
 ]
 

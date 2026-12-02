@@ -170,6 +170,9 @@ const menuItems = [
   { path: '/penelitian', label: 'Penelitian', icon: ResearchIcon, color: '#2563eb' },
   { path: '/pengabdian', label: 'Pengabdian', icon: ServiceIcon, color: '#059669' },
 
+  { isHeader: true, label: 'Analitik' },
+  { path: '/tria', label: 'Tanya TRIA', icon: icon('tria'), color: '#7c3aed' },
+
   { isHeader: true, label: 'Pendukung' },
   { path: '/dosen', label: 'Direktori Dosen', icon: DosenIcon, color: '#7c3aed' },
   { path: '/sdm-pakar', label: 'SDM & Pakar', icon: ExpertiseIcon, color: '#4f46e5' },

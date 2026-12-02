@@ -206,6 +206,28 @@ export const ICONS = {
       <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/>
       <path d="M4.2 3.8v3.6h3.6"/>
     </g>`,
+
+  // ——— TRIA (asisten AI) ———
+  tria: `
+    <path class="t" d="M12 4.8 Q 6.4 7.4 6.2 16.6 Q 12 20 17.8 16.6 Q 17.6 7.4 12 4.8z"/>
+    <path class="m-flowline" d="M12 4.8 Q 6.4 7.4 6.2 16.6 M6.2 16.6 Q 12 20 17.8 16.6 M17.8 16.6 Q 17.6 7.4 12 4.8" stroke-opacity=".55"/>
+    <path class="f m-core" stroke="none" d="m12 10.4.8 1.5 1.5.8-1.5.8-.8 1.5-.8-1.5-1.5-.8 1.5-.8z"/>
+    <circle class="m-n1" cx="12" cy="4.8" r="2.3" fill="var(--si-bg, #fff)"/>
+    <circle class="m-n2" cx="6.2" cy="16.6" r="2.3" fill="var(--si-bg, #fff)"/>
+    <circle class="m-n3" cx="17.8" cy="16.6" r="2.3" fill="var(--si-bg, #fff)"/>`,
+  'arrow-up': `<g class="m-lift"><path d="M12 19.5V5"/><path d="m6 11 6-6 6 6"/></g>`,
+  stop: `<rect class="f" x="7" y="7" width="10" height="10" rx="2" stroke="none"/>`,
+  copy: `
+    <rect class="t" x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
+    <rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/>
+    <path class="m-back" d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>`,
+  plus: `<g class="m-close"><path d="M12 5v14"/><path d="M5 12h14"/></g>`,
+  brain: `
+    <path class="t" d="M12 5.5a3 3 0 0 0-5.6-1.4A3 3 0 0 0 3.8 8a3.2 3.2 0 0 0 .4 5.6A3.2 3.2 0 0 0 7 18.5a3 3 0 0 0 5 1.5z"/>
+    <path d="M12 5.5a3 3 0 0 0-5.6-1.4A3 3 0 0 0 3.8 8a3.2 3.2 0 0 0 .4 5.6A3.2 3.2 0 0 0 7 18.5a3 3 0 0 0 5 1.5z"/>
+    <path d="M12 5.5a3 3 0 0 1 5.6-1.4A3 3 0 0 1 20.2 8a3.2 3.2 0 0 1-.4 5.6 3.2 3.2 0 0 1-2.8 4.9 3 3 0 0 1-5 1.5z"/>
+    <path d="M12 5.5V20"/>
+    <path class="m-spark" d="M8 10.5c1 0 1.8.6 2 1.5M16 10.5c-1 0-1.8.6-2 1.5"/>`,
 }
 
 export default {
@@ -296,6 +318,11 @@ export default {
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-ring { transform: translateY(-.8px); }
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-day { transform: translate(4px, 0); }
   :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-reset { transform: rotate(-200deg); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-lift { transform: translateY(-1.5px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-core { transform: rotate(45deg) scale(1.15); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-n1 { transform: translateY(-.6px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-n2 { transform: translate(-.5px, .4px); }
+  :is(a, button, summary, label, [role='tab'], .group, .gooey-nav__link):is(:hover, :focus-visible) .si .m-n3 { transform: translate(.5px, .4px); }
 
 
   /* Muncul ulang tanda centang saat diganti (mis. "Tersalin") */

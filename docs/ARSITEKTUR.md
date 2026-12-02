@@ -37,7 +37,7 @@ Vue 3 SPA di GitHub Pages (myst-tech.com/sitria/)
 | `jurusanList`, `PRODI` (internal) | daftar jurusan & prodi FSTI. **Prodi baru harus ditambahkan di sini.** |
 | `prodiRegistry[slug]` | `{ config, sintaData, expertiseData, pddiktiData, supervisionData, roadmapMapping, ... }` |
 | `prodiList` | `PRODI` + `status` (`ready`/`roster`/`empty`), `hasData`, `lecturerCount` |
-| `sharedData` | data lintas prodi (`roadmap_data`) |
+| `sharedData` | data lintas prodi (`research_insight`: Peta & Arah Riset AI) |
 | `loadData()` | mengisi semua di atas **in-place** dari Supabase |
 
 Pemetaan nama file/kunci di Supabase → kunci registry ada di `FILE_KEYS`. Jenis data baru:
@@ -113,10 +113,11 @@ Satu sumber kebenaran untuk **Cakupan** dan **Periode**, disimpan di query URL:
 |---|---|---|---|
 | `/dashboard` | `DashboardView` | KPI, kartu per darma, cakupan data | cakupan, periode |
 | `/pengajaran` | `PengajaranView` | PDDikti + bimbingan | cakupan |
-| `/penelitian` | `RisetKaryaView` | `SintaStatistics`, `ResearchGallery`, `ResearchRoadmap`, `RoadmapMapping` | cakupan, periode |
+| `/penelitian` | `RisetKaryaView` | `SintaStatistics`, `PublicationExplorer` (SINTA + OpenAlex), `ResearchGallery` (penelitian & luaran), `ResearchInsight` (AI), `RoadmapMapping` | cakupan, periode |
 | `/pengabdian` | `PengabdianView` | `ResearchGallery` (PkM), `RoadmapMapping` (Abdimas) | cakupan, periode |
 | `/dosen` | `DosenListView` | direktori | cakupan, periode |
 | `/dosen/:sintaId` | `DosenProfileView` | profil, kelengkapan data, ekspor | periode |
+| `/tria` | `AsistenView` | TRIA: chat AI berbasis data (Edge Function `ai`, lihat `docs/fitur/asisten-ai.md`) | cakupan, periode |
 | `/sdm-pakar` | `SdmPakarView` | `DTPSAkreditasi` (+ ekspor LKPS), `ExpertiseFinder` | cakupan, periode |
 | `/funding` | `FundingView` | `FundingDashboard` | cakupan, periode |
 

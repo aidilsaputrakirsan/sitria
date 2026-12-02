@@ -23,8 +23,9 @@ python scripts/sinta_scraper.py                  # semua prodi (atau: <slug>)
 python scripts/patch_photos.py                   # opsional: foto profil
 python scripts/build_expertise_data.py           # kepakaran (Cari Pakar, profil dosen)
 python scripts/build_roadmap_mapping.py          # pemetaan roadmap (AMI)
-python scripts/build_roadmap.py                  # roadmap topik lintas prodi
 python scripts/repository_itk_scraper.py         # bimbingan TA (lama; --aggregate-only bila cache sudah ada)
+python scripts/openalex_sync.py                  # publikasi terpadu SINTA + OpenAlex (bagian H)
+python scripts/build_research_insight.py         # Peta & Arah Riset (AI, bagian I)
 npm run upload-data
 ```
 
@@ -111,7 +112,8 @@ Contoh: dosen pindah dari `informatika` ke `sistem-informasi`.
    python scripts/sinta_scraper.py --reuse        # dosen pindahan memakai data lama; hanya dosen baru di-scrape
    python scripts/build_expertise_data.py
    python scripts/build_roadmap_mapping.py
-   python scripts/build_roadmap.py
+   python scripts/openalex_sync.py
+   python scripts/build_research_insight.py
    npm run upload-data                            # tambah -- --prune bila ada file/prodi yang dihapus
    ```
    Data PDDikti & bimbingan dosen pindahan otomatis ikut ke prodi barunya saat situs memuat data.
@@ -195,12 +197,11 @@ lalu isi data seperti bagian B. Filter Cakupan dan Ringkasan otomatis memuatnya.
 | `patch_photos.py` | (menambah `photo` di `sinta_data.json`) | foto dosen |
 | `build_expertise_data.py` | `expertise_data.json` | Cari Pakar, kepakaran di profil dosen, pencarian direktori |
 | `build_roadmap_mapping.py` | `roadmap_mapping.json`, `roadmap_mapping_itk.json`, `abdimas_mapping.json` | Penelitian/Pengabdian → Pemetaan Roadmap |
-| `build_roadmap.py` | `shared/roadmap_data.json` | Penelitian → Roadmap & Topik |
+| `build_research_insight.py` | `shared/research_insight.json` (+ cache `cache/ai_insight/`) | Penelitian → Peta & Arah Riset (AI) |
 | `repository_itk_scraper.py` | `supervision_data.json` | Pengajaran → Bimbingan, profil dosen |
 | `pddikti_import.py` | `pddikti_data.json`, `pddikti_homebase.json` | Pengajaran, identitas di profil dosen, cek homebase di DTPS |
 | `build_lecturers_from_fsti.py` | `lecturers.json` (+ `docs/DATA_DOSEN_JTEIB.md`) | daftar dosen awal |
 | `build_ami_excel.py` | Excel pemetaan roadmap (root) | dokumen AMI, di luar dashboard |
-| `build_clusters.py` | `clusters_data.json` | **tidak ditampilkan** (tab Kolaborasi sudah dihapus); opsional |
 | `openalex_sync.py` | `publications.json` (+ cache `cache/openalex_itk_works.json`) | Penelitian → Publikasi Terpadu |
 
 Urutan wajib: `sinta_scraper.py` dulu, baru script olah data.
@@ -246,4 +247,35 @@ bila benar, tambahkan ke `src/data/shared/openalex_overrides.json`:
 ```
 
 `include` = paksa akun ini milik dosen, `exclude` = jangan pernah pakai akun ini untuk dosen tersebut.
+
+## I. Peta & Arah Riset (AI, OpenRouter)
+
+> Bisa juga dijalankan **dari web** oleh admin: Penelitian → Peta & Arah Riset → "Analisis ulang dengan TRIA"
+> (setelah Edge Function di-deploy, lihat `docs/fitur/asisten-ai.md`). Data SINTA/OpenAlex tetap di-update dari laptop.
+
+Menggantikan "Roadmap & Topik" lama (topik & narasi yang ditulis manual di `build_roadmap.py`).
+Detail fitur: `docs/fitur/arah-riset-ai.md`.
+
+Isi `.env` (JANGAN diberi prefix `VITE_`, key tidak boleh sampai ke frontend):
+
+```
+OPENROUTER_API_KEY=sk-or-...
+# opsional
+OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash-1017
+```
+
+```bash
+source .venv/bin/activate
+python scripts/build_research_insight.py               # tema tersimpan dipakai ulang; hanya judul baru diklasifikasi
+python scripts/build_research_insight.py --retaxonomy  # susun ulang tema (mis. awal tahun / roadmap berubah)
+OPENROUTER_FAKE=true python scripts/build_research_insight.py   # uji alur tanpa API & biaya
+npm run upload-data
+```
+
+Jalankan setelah `sinta_scraper.py` dan `openalex_sync.py`. Biaya satu run penuh ±$0,01–0,05;
+rekap pemakaian token tercatat di `cache/ai_usage.jsonl`.
+
+**Data usang di Supabase.** `roadmap_data` (shared) dan `clusters_data` (per prodi) tidak dipakai lagi.
+Hapus file lokalnya (`src/data/shared/roadmap_data.json`, `src/data/prodi/*/clusters_data.json`)
+lalu jalankan `npm run upload-data -- --prune`.
 

@@ -11,6 +11,7 @@ const FundingView = () => import('../views/FundingView.vue')
 const DosenListView = () => import('../views/DosenListView.vue')
 const DosenProfileView = () => import('../views/DosenProfileView.vue')
 const SumberDataView = () => import('../views/SumberDataView.vue')
+const AsistenView = () => import('../views/AsistenView.vue')
 
 const routes = [
   {
@@ -65,6 +66,13 @@ const routes = [
     component: FundingView,
     meta: { title: 'Pendanaan', filters: ['scope', 'periode'] }
   },
+  {
+    path: '/tria',
+    name: 'Asisten',
+    component: AsistenView,
+    meta: { title: 'TRIA', filters: ['scope', 'periode'] }
+  },
+  { path: '/asisten', redirect: to => ({ path: '/tria', query: to.query }) }, // alamat lama
   {
     path: '/sumber-data',
     name: 'SumberData',
