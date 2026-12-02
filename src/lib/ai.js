@@ -21,10 +21,10 @@ async function headers() {
 async function errorFrom(res) {
   try {
     const j = await res.json()
-    return new Error(j.error || `Gagal (kode ${res.status})`)
+    return new Error(j.error || 'TRIA sedang tidak dapat dihubungi. Coba lagi sebentar.')
   } catch {
-    if (res.status === 404) return new Error('Fungsi AI belum di-deploy di Supabase. Lihat docs/fitur/asisten-ai.md.')
-    return new Error(`Gagal menghubungi layanan AI (kode ${res.status}).`)
+    if (res.status === 404) return new Error('TRIA belum aktif. Hubungi pengelola SITRIA.')
+    return new Error('TRIA sedang tidak dapat dihubungi. Coba lagi sebentar.')
   }
 }
 
@@ -91,7 +91,7 @@ export async function streamChat({ messages, reasoning = true, signal, onOpen, o
           onStatus?.(chunk.sitria)
           continue
         }
-        if (chunk.error) throw new Error(chunk.error.message || 'Layanan AI mengirim galat di tengah jawaban.')
+        if (chunk.error) { console.warn('TRIA stream error', chunk.error); throw new Error('Jawaban TRIA terhenti di tengah jalan. Coba lagi.') }
         const delta = chunk.choices?.[0]?.delta || {}
         if (delta.reasoning) onReasoning?.(delta.reasoning)
         if (delta.content) onContent?.(delta.content)
@@ -99,9 +99,9 @@ export async function streamChat({ messages, reasoning = true, signal, onOpen, o
       }
     }
   } catch (e) {
-    if (idle && !signal?.aborted) throw new Error('Koneksi ke layanan AI terputus (tidak ada respons 90 detik). Coba lagi.')
+    if (idle && !signal?.aborted) throw new Error('TRIA tidak merespons. Coba lagi sebentar.')
     if (e.name === 'AbortError' && signal?.aborted) throw e
-    if (e instanceof TypeError) throw new Error('Koneksi ke layanan AI terputus. Periksa internet lalu coba lagi.')
+    if (e instanceof TypeError) throw new Error('Koneksi terputus. Periksa internet lalu coba lagi.')
     throw e
   } finally {
     clearTimeout(idleTimer)
@@ -118,7 +118,7 @@ export async function aiJson(messages, { feature, temperature = 0.2, max_tokens 
     messages = [...messages, { role: 'assistant', content: content.slice(0, 2000) },
       { role: 'user', content: 'Jawaban tadi bukan JSON valid. Kirim ulang HANYA objek JSON sesuai format.' }]
   }
-  throw new Error('AI tidak mengembalikan JSON yang valid.')
+  throw new Error('TRIA gagal menyusun hasil analisis. Coba lagi.')
 }
 
 export function parseJson(raw) {

@@ -91,7 +91,7 @@ ${listing}` },
     itkFocus: (t.itkFocus || []).filter(c => frame.itk[c]),
     keywords: (t.keywords || []).filter(k => typeof k === 'string').slice(0, 8),
   }))
-  if (themes.length < 4) throw new Error(`AI hanya menghasilkan ${themes.length} tema. Coba jalankan lagi.`)
+  if (themes.length < 4) throw new Error('TRIA belum berhasil menyusun tema. Coba lagi.')
   return themes
 }
 
@@ -194,7 +194,7 @@ strengths 2-4 item, gaps 1-3 item, recommendations 3-5 item.` },
 export async function runInsightPipeline({ retaxonomy = false, onEvent = () => {}, signal } = {}) {
   const prev = sharedData.research_insight
   const frame = prev?.metadata?.frame
-  if (!frame) throw new Error('Kerangka roadmap belum ada. Jalankan sekali lewat terminal: python scripts/build_research_insight.py')
+  if (!frame) throw new Error('Peta & Arah Riset belum pernah disusun. Hubungi pengelola SITRIA.')
   const ts = new Date().getFullYear()
   const usage = { calls: 0, tokens: 0, cost: 0 }
   const ctx = {

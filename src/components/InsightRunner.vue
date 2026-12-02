@@ -40,6 +40,9 @@
 
         <!-- Langkah berjalan -->
         <ol v-else class="space-y-1 overflow-y-auto p-5">
+          <li v-if="phase === 'error'" class="mb-3 list-none">
+            <TriaContact title="Analisis ulang belum berhasil?" subject="Kendala analisis ulang TRIA" />
+          </li>
           <li v-for="(s, i) in steps" :key="s.key" class="flex gap-3">
             <div class="flex flex-col items-center">
               <span class="node" :class="`is-${s.status}`">
@@ -122,6 +125,7 @@ import { runInsightPipeline } from '../lib/insightPipeline.js'
 import { formatNumber } from '../utils/format.js'
 import Icon from './ui/Icon.vue'
 import TriaLogo from './ui/TriaLogo.vue'
+import TriaContact from './ui/TriaContact.vue'
 
 const props = defineProps({ model: { type: String, default: '' } })
 const emit = defineEmits(['close', 'done'])
@@ -196,7 +200,7 @@ function onEvent(e) {
       }
       break
     case 'save':
-      if (e.status === 'done') s.detail = 'Tersimpan di Supabase; semua pengguna melihat hasil baru'
+      if (e.status === 'done') s.detail = 'Hasil baru langsung terlihat oleh semua pengguna'
       break
   }
 }

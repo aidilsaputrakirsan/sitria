@@ -20,9 +20,12 @@
       </button>
     </div>
 
-    <p v-if="setupError" class="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-      <Icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" /> {{ setupError }}
-    </p>
+    <div v-if="setupError" class="mb-4 space-y-2">
+      <p class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <Icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" /> {{ setupError }}
+      </p>
+      <TriaContact title="TRIA belum bisa dipakai di akun ini?" subject="TRIA belum bisa dipakai" />
+    </div>
 
     <!-- Layar awal -->
     <section v-if="!messages.length" class="flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -110,6 +113,12 @@
               <Icon name="alert" class="h-4 w-4 shrink-0" /> {{ m.error }}
               <button v-if="idx === messages.length - 1" type="button" class="ml-auto font-semibold underline-offset-2 hover:underline" @click="regenerate">Coba lagi</button>
             </div>
+            <TriaContact
+              v-if="m.status === 'error' && idx === messages.length - 1"
+              class="mt-2"
+              :title="isQuotaError(m.error) ? 'Kuota pertanyaan hari ini sudah habis' : 'Masih terkendala setelah mencoba lagi?'"
+              :subject="isQuotaError(m.error) ? 'Permintaan tambahan kuota TRIA' : 'Kendala memakai TRIA'"
+            />
             <p v-if="m.status === 'stopped'" class="mt-2 text-xs text-slate-500">Dihentikan.</p>
 
             <!-- Aksi -->
@@ -169,8 +178,11 @@
       </form>
       <p class="mt-2 text-center text-[11px] text-slate-500">
         TRIA bisa keliru; cek angka penting di menu terkait.
-        <template v-if="quota && !isAdmin"> · Kuota hari ini {{ quota.used }}/{{ quota.limit }}</template>
+        <template v-if="quota && !isAdmin && quota.used < quota.limit"> · Kuota hari ini {{ quota.used }}/{{ quota.limit }}</template>
       </p>
+      <div v-if="quota && !isAdmin && quota.used >= quota.limit" class="mt-2 flex justify-center">
+        <TriaContact variant="inline" title="Kuota hari ini habis." subject="Permintaan tambahan kuota TRIA" />
+      </div>
     </div>
   </div>
 </template>
@@ -185,6 +197,7 @@ import { formatNumber } from '../utils/format.js'
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import TriaLogo from '../components/ui/TriaLogo.vue'
+import TriaContact from '../components/ui/TriaContact.vue'
 
 const STORE = 'sitria-asisten-v1'
 const HISTORY_TURNS = 8
@@ -203,6 +216,7 @@ const quota = ref(null)
 const isAdmin = ref(false)
 const ready = ref(false)
 const setupError = ref('')
+const isQuotaError = msg => /kuota/i.test(msg || '')
 let abort = null
 let ticker = null
 
@@ -255,7 +269,6 @@ function processSummary(m) {
   const think = m.steps.find(s => s.key === 'think')
   const parts = []
   if (think?.ms != null) parts.push(`${m.reasoning ? 'Berpikir' : 'Menganalisis'} ${fmtMs(think.ms)}`)
-  if (m.retries) parts.push(`${m.retries}× beralih provider`)
   const total = m.steps.reduce((n, s) => n + (s.ms || 0), 0)
   if (total) parts.push(`selesai dalam ${fmtMs(total)}`)
   if (m.status === 'error') parts.push('gagal')

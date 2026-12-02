@@ -101,10 +101,11 @@ function chatStream(
           }, upCtrl.signal)
           if (!up.ok || !up.body) {
             if (attempt < ATTEMPT_SORTS.length && [429, 500, 502, 503, 504].includes(up.status)) {
-              meta({ status: 'retry', attempt: attempt + 1, reason: `layanan sibuk (kode ${up.status})` })
+              meta({ status: 'retry', attempt: attempt + 1, reason: 'layanan sedang sibuk' })
               continue
             }
-            meta({ status: 'error', message: `Layanan AI sedang sibuk/gangguan (kode ${up.status}). Coba lagi sebentar.` })
+            console.warn('OpenRouter gagal', up.status)
+            meta({ status: 'error', message: 'TRIA sedang sibuk. Coba lagi sebentar.' })
             return finish()
           }
           meta({ status: 'queued', attempt })
@@ -149,13 +150,13 @@ function chatStream(
           meta({
             status: 'error',
             message: timedOut
-              ? (gotToken ? 'Jawaban terhenti di tengah jalan (layanan AI tidak merespons). Coba lagi.' : 'Layanan AI tidak merespons. Coba lagi beberapa saat lagi.')
-              : `Sambungan ke layanan AI terputus: ${(e as Error).message}`,
+              ? (gotToken ? 'Jawaban TRIA terhenti di tengah jalan. Coba lagi.' : 'TRIA tidak merespons. Coba lagi beberapa saat lagi.')
+              : 'Sambungan ke TRIA terputus. Coba lagi.',
           })
           return finish()
         }
       }
-      meta({ status: 'error', message: 'Semua provider AI sedang lambat. Coba lagi beberapa saat lagi.' })
+      meta({ status: 'error', message: 'TRIA sedang sibuk. Coba lagi beberapa saat lagi.' })
       finish()
     },
     cancel() { closed = true },
@@ -207,7 +208,7 @@ function sanitizeMessages(raw: unknown) {
 export async function handle(req: Request, env: Env, createClient: CreateClient): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return fail('Metode tidak didukung', 405)
-  if (!env.OPENROUTER_API_KEY) return fail('OPENROUTER_API_KEY belum diset di server.', 500)
+  if (!env.OPENROUTER_API_KEY) { console.error('OPENROUTER_API_KEY belum diset'); return fail('TRIA belum aktif. Hubungi pengelola SITRIA.', 500) }
 
   // ── Autentikasi: token login Supabase milik user ──
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
@@ -227,7 +228,7 @@ export async function handle(req: Request, env: Env, createClient: CreateClient)
   try {
     body = await req.json()
   } catch {
-    return fail('Body harus JSON.')
+    return fail('Permintaan tidak valid.')
   }
 
   const usedToday = async () => {
@@ -261,7 +262,7 @@ export async function handle(req: Request, env: Env, createClient: CreateClient)
     }
 
     case 'complete': {
-      if (!isAdmin) return fail('Hanya admin SITRIA yang dapat menjalankan analisis ulang.', 403)
+      if (!isAdmin) return fail('Analisis ulang hanya untuk pengelola SITRIA. Hubungi ADL untuk meminta analisis terbaru.', 403)
       const messages = sanitizeMessages(body.messages)
       if (!messages) return fail('Pesan kosong atau terlalu panjang.')
       const r = await fetchOpenRouter(env, {
@@ -269,22 +270,22 @@ export async function handle(req: Request, env: Env, createClient: CreateClient)
         model, messages, temperature: Number(body.temperature ?? 0.2),
         max_tokens: Math.min(Number(body.max_tokens ?? 4000), 8000),
       }, req.signal)
-      if (!r.ok) return fail(`Layanan AI gagal (kode ${r.status}): ${(await r.text()).slice(0, 300)}`, 502)
+      if (!r.ok) { console.warn('OpenRouter gagal', r.status, (await r.text()).slice(0, 300)); return fail('TRIA sedang sibuk. Coba lagi sebentar.', 502) }
       const data = await r.json()
       const content = data?.choices?.[0]?.message?.content
-      if (!content) return fail('Layanan AI mengembalikan respons kosong.', 502)
+      if (!content) return fail('TRIA tidak memberi jawaban. Coba lagi.', 502)
       await recordUsage(String(body.feature || 'insight'), data.usage ?? null)
       return json({ content, usage: data.usage ?? null })
     }
 
     case 'save_insight': {
-      if (!isAdmin) return fail('Hanya admin SITRIA yang dapat menyimpan hasil analisis.', 403)
+      if (!isAdmin) return fail('Penyimpanan analisis hanya untuk pengelola SITRIA.', 403)
       const data = body.data as Record<string, unknown> | undefined
       if (!data || !Array.isArray((data as { themes?: unknown }).themes)) return fail('Data analisis tidak valid.')
       const { error } = await admin.from('datasets').upsert({
         prodi: '_shared', key: 'research_insight', data, updated_at: new Date().toISOString(),
       })
-      if (error) return fail(`Gagal menyimpan: ${error.message}`, 500)
+      if (error) { console.error('Gagal menyimpan research_insight', error.message); return fail('Hasil analisis gagal disimpan. Coba lagi.', 500) }
       return json({ ok: true })
     }
 

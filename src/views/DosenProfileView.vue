@@ -332,7 +332,7 @@ const checks = computed(() => {
   if (noQ) out.push({ level: 'info', text: `${noQ} publikasi Scopus tanpa kuartil (umumnya prosiding).` })
   if (!pubs.value.length) out.push({ level: 'warn', text: `Tidak ada publikasi Scopus/SINTA pada ${periode.value.short}.` })
   if (!research.value.length && !services.value.length) out.push({ level: 'warn', text: `Tidak ada penelitian maupun PkM tercatat pada ${periode.value.short}.` })
-  if (!l.expertise) out.push({ level: 'info', text: 'Profil kepakaran belum dibuat (jalankan build_expertise_data.py).' })
+  if (!l.expertise) out.push({ level: 'info', text: 'Profil kepakaran belum tersedia; akan muncul pada pembaruan data berikutnya.' })
   return out
 })
 

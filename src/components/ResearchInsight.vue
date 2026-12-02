@@ -5,8 +5,7 @@
       <TriaLogo :size="64" class="mx-auto mb-4" />
       <p class="font-semibold text-slate-700">Peta & Arah Riset belum dibuat</p>
       <p class="mt-1 text-sm text-slate-500">
-        Jalankan <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">python scripts/build_research_insight.py</code>
-        lalu <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">npm run upload-data</code>.
+        Analisis sedang disiapkan oleh pengelola SITRIA. Silakan cek kembali nanti.
       </p>
     </div>
 
@@ -32,6 +31,7 @@
             <router-link :to="{ name: 'Asisten', query: $route.query }" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-violet-200 hover:text-violet-700">
               <Icon name="brain" class="h-4 w-4" /> Tanya TRIA
             </router-link>
+            <TriaContact v-if="checked && !isAdmin" variant="inline" title="Perlu analisis terbaru?" subject="Permintaan analisis ulang Peta & Arah Riset" />
             <button v-if="isAdmin" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-violet-600/30 hover:bg-violet-700" @click="runnerOpen = true">
               <Icon name="tria" class="h-4 w-4" style="--si-bg:#7c3aed" /> Analisis ulang dengan TRIA
             </button>
@@ -267,6 +267,7 @@ import { formatNumber, formatDateID } from '../utils/format.js'
 import Icon from './ui/Icon.vue'
 import IconTile from './ui/IconTile.vue'
 import TriaLogo from './ui/TriaLogo.vue'
+import TriaContact from './ui/TriaContact.vue'
 
 const { scope, scopeLabel, scopeProdi, selectedProdi, selectedJurusan, periode, inPeriod } = useFilters()
 
@@ -276,6 +277,7 @@ const data = computed(() => (version.value, sharedData.research_insight || null)
 
 // Tombol analisis ulang hanya untuk admin (dicek server lewat Edge Function)
 const isAdmin = ref(false)
+const checked = ref(false) // kontak baru tampil setelah status akun diketahui
 const model = ref('')
 const runnerOpen = ref(false)
 onMounted(async () => {
@@ -283,6 +285,7 @@ onMounted(async () => {
     const me = await aiRequest('whoami')
     isAdmin.value = me.isAdmin
     model.value = me.model
+    checked.value = true
   } catch { /* fungsi AI belum tersedia: tombol tidak ditampilkan */ }
 })
 const frame = computed(() => data.value?.metadata.frame.fsti || {})

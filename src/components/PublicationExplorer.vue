@@ -4,7 +4,7 @@
     <div v-if="!hasData" class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
       <IconTile name="book" color="#4f46e5" size="xl" class="mx-auto mb-4" />
       <p class="font-semibold text-slate-700">Data publikasi gabungan belum tersedia untuk cakupan ini</p>
-      <p class="mt-1 text-sm text-slate-500">Jalankan <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">python scripts/openalex_sync.py</code> lalu <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">npm run upload-data</code>.</p>
+      <p class="mt-1 text-sm text-slate-500">Data sedang disiapkan oleh pengelola SITRIA. Silakan cek kembali nanti.</p>
     </div>
 
     <template v-else>
