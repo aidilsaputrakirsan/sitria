@@ -196,12 +196,13 @@ lalu isi data seperti bagian B. Filter Cakupan dan Ringkasan otomatis memuatnya.
 | `sinta_scraper.py` | `sinta_data.json` | hampir semua menu, profil dosen, ekspor LKPS |
 | `patch_photos.py` | (menambah `photo` di `sinta_data.json`) | foto dosen |
 | `build_expertise_data.py` | `expertise_data.json` | Cari Pakar, kepakaran di profil dosen, pencarian direktori |
-| `build_roadmap_mapping.py` | `roadmap_mapping.json`, `roadmap_mapping_itk.json`, `abdimas_mapping.json` | Penelitian/Pengabdian → Pemetaan Roadmap |
+| `build_roadmap_mapping.py` | `roadmap_mapping.json`, `roadmap_mapping_itk.json`, `abdimas_mapping.json`, `abdimas_mapping_itk.json` | Roadmap FSTI → Pilar & Pemetaan, Grup Riset, Ringkasan |
+| (manual) | `shared/roadmap_fsti.json` | isi dokumen Roadmap FSTI: semua tab Roadmap FSTI, TRIA (lihat bagian J) |
 | `build_research_insight.py` | `shared/research_insight.json` (+ cache `cache/ai_insight/`) | Penelitian → Peta & Arah Riset (AI) |
 | `repository_itk_scraper.py` | `supervision_data.json` | Pengajaran → Bimbingan, profil dosen |
 | `pddikti_import.py` | `pddikti_data.json`, `pddikti_homebase.json` | Pengajaran, identitas di profil dosen, cek homebase di DTPS |
 | `build_lecturers_from_fsti.py` | `lecturers.json` (+ `docs/DATA_DOSEN_JTEIB.md`) | daftar dosen awal |
-| `build_ami_excel.py` | Excel pemetaan roadmap (root) | dokumen AMI, di luar dashboard |
+| `build_ami_excel.py` | Excel pemetaan roadmap (root) | dokumen AMI, di luar dashboard (kini cukup lewat tombol "Unduh pemetaan" di web) |
 | `openalex_sync.py` | `publications.json` (+ cache `cache/openalex_itk_works.json`) | Penelitian → Publikasi Terpadu |
 
 Urutan wajib: `sinta_scraper.py` dulu, baru script olah data.
@@ -279,3 +280,22 @@ rekap pemakaian token tercatat di `cache/ai_usage.jsonl`.
 Hapus file lokalnya (`src/data/shared/roadmap_data.json`, `src/data/prodi/*/clusters_data.json`)
 lalu jalankan `npm run upload-data -- --prune`.
 
+## J. Dokumen Roadmap FSTI (`shared/roadmap_fsti.json`)
+
+Isi dokumen roadmap (versi draft selaras Renstra) disimpan sebagai data, **bukan di kode**, karena repo publik
+dan dokumennya masih draft. File ini tidak di-commit; hanya di laptop + Supabase (`_shared/roadmap_fsti`).
+
+Kapan diubah: dokumen roadmap direvisi (pilar, peran prodi, grup riset, tahapan) atau target Tabel 5 berubah.
+
+1. Edit `src/data/shared/roadmap_fsti.json`:
+   - `metadata` (judul, status dokumen, `validFrom`/`validTo`)
+   - `pillars.P1..P4` → `name`, `focus`, `flagship`, `roles` (kunci = **nama prodi** persis seperti di registry)
+   - `researchStages` / `serviceStages` (per tahun), `groups` (GR1..), `kpiTargets` (angka per tahun)
+2. Bila kode/nama pilar atau kata kunci berubah, sesuaikan juga `scripts/roadmap_refs.py`, lalu:
+   ```bash
+   source .venv/bin/activate && python scripts/build_roadmap_mapping.py
+   ```
+3. `npm run upload-data`
+
+Kode pilar (P1–P4) dipakai juga oleh Peta & Arah Riset (AI); selama kodenya tetap, analisis AI tidak perlu diulang.
+Detail fitur: `docs/fitur/roadmap-fsti.md`.

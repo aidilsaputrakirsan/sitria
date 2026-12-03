@@ -37,14 +37,14 @@ Vue 3 SPA di GitHub Pages (myst-tech.com/sitria/)
 | `jurusanList`, `PRODI` (internal) | daftar jurusan & prodi FSTI. **Prodi baru harus ditambahkan di sini.** |
 | `prodiRegistry[slug]` | `{ config, sintaData, expertiseData, pddiktiData, supervisionData, roadmapMapping, ... }` |
 | `prodiList` | `PRODI` + `status` (`ready`/`roster`/`empty`), `hasData`, `lecturerCount` |
-| `sharedData` | data lintas prodi (`research_insight`: Peta & Arah Riset AI) |
+| `sharedData` | data lintas prodi: `research_insight` (Peta & Arah Riset AI), `roadmap_fsti` (isi dokumen Roadmap FSTI 2025–2029: pilar & peran prodi, tahapan, grup riset, target KPI) |
 | `loadData()` | mengisi semua di atas **in-place** dari Supabase |
 
 Pemetaan nama file/kunci di Supabase → kunci registry ada di `FILE_KEYS`. Jenis data baru:
 tambahkan di `FILE_KEYS`, buat script yang menulis `<key>.json`, lalu `upload-data`.
 
 `cleanSintaData()` membersihkan nama ketua yang tercampur nama skema (pola sama dengan
-`clean_leader()` di `sinta_scraper.py`).
+`clean_leader()` di `scripts/build_roadmap_mapping.py`): nama dipotong mulai kata KAPITAL pertama.
 
 Urutan pengolahan setelah data diambil: `reconcileByRoster()` (data PDDikti/bimbingan dosen pindahan
 ikut ke prodi barunya) → `mergeHki()` (HKI SINTA + PDDikti) → `applyDisplayNames()` → `buildProdiList()`.
@@ -113,15 +113,21 @@ Satu sumber kebenaran untuk **Cakupan** dan **Periode**, disimpan di query URL:
 |---|---|---|---|
 | `/dashboard` | `DashboardView` | KPI, kartu per darma, cakupan data | cakupan, periode |
 | `/pengajaran` | `PengajaranView` | PDDikti + bimbingan | cakupan |
-| `/penelitian` | `RisetKaryaView` | `SintaStatistics`, `PublicationExplorer` (SINTA + OpenAlex), `ResearchGallery` (penelitian & luaran), `ResearchInsight` (AI), `RoadmapMapping` | cakupan, periode |
-| `/pengabdian` | `PengabdianView` | `ResearchGallery` (PkM), `RoadmapMapping` (Abdimas) | cakupan, periode |
+| `/penelitian` | `RisetKaryaView` | `SintaStatistics`, `PublicationExplorer` (SINTA + OpenAlex), `ResearchGallery` (penelitian & luaran), `ResearchInsight` (AI) | cakupan, periode |
+| `/pengabdian` | `PengabdianView` | `ResearchGallery` (PkM) + tautan ke pemetaan PkM | cakupan, periode |
+| `/roadmap` | `RoadmapView` | `components/roadmap/`: Capaian Target, Pilar & Pemetaan (AMI, penelitian & PkM), Grup Riset, Tahapan (lihat `docs/fitur/roadmap-fsti.md`) | cakupan, periode |
 | `/dosen` | `DosenListView` | direktori | cakupan, periode |
 | `/dosen/:sintaId` | `DosenProfileView` | profil, kelengkapan data, ekspor | periode |
 | `/tria` | `AsistenView` | TRIA: chat AI berbasis data (Edge Function `ai`, lihat `docs/fitur/asisten-ai.md`) | cakupan, periode |
 | `/sdm-pakar` | `SdmPakarView` | `DTPSAkreditasi` (+ ekspor LKPS), `ExpertiseFinder` | cakupan, periode |
 | `/funding` | `FundingView` | `FundingDashboard` | cakupan, periode |
 
-Tab aktif disimpan di `?tab=` oleh `components/ui/TabNav.vue`.
+Tab aktif disimpan di `?tab=` oleh `components/ui/TabNav.vue`. Tautan lama `/penelitian?tab=pemetaan` dan
+`/pengabdian?tab=pemetaan` dialihkan ke `/roadmap?tab=pemetaan` (`jenis=pkm` untuk pengabdian).
+
+Logika roadmap (klasifikasi luaran ke indikator KPI, gabung pemetaan lintas prodi, matriks prodi × pilar,
+kolaborasi grup riset) ada di `src/lib/roadmap.js` (fungsi murni, tanpa Vue). Daftar bukti dibuka di
+`components/ui/SideDrawer.vue` (Esc menutup, menghormati reduced motion).
 
 ## Konvensi UI
 

@@ -73,8 +73,9 @@ const sources = [
       { data: 'Penelitian & pengabdian (judul, ketua, anggota, skema, dana)', menu: 'Ringkasan, Penelitian, Pengabdian, Pendanaan, DTPS Akreditasi, rekap LKPS, profil dosen' },
       { data: 'HKI dan buku', menu: 'Statistik, Koleksi Karya, profil dosen, rekap LKPS (luaran)' },
       { data: 'Kata kunci kepakaran (diolah dari judul)', menu: 'Cari Pakar, pencarian Direktori Dosen, kepakaran di profil', derived: true },
-      { data: 'Pemetaan judul ke roadmap FSTI/ITK', menu: 'Penelitian/Pengabdian → Pemetaan Roadmap (bukti AMI)', derived: true },
-      { data: 'Evolusi topik riset', menu: 'Penelitian → Roadmap & Topik', derived: true },
+      { data: 'Pemetaan judul ke roadmap FSTI/ITK, kolaborasi lintas prodi', menu: 'Roadmap FSTI → Pilar & Pemetaan (bukti AMI), Grup Riset, Tahapan', derived: true },
+      { data: 'Realisasi target luaran roadmap (publikasi, HKI, buku)', menu: 'Roadmap FSTI → Capaian Target, Ringkasan', derived: true },
+      { data: 'Evolusi topik riset', menu: 'Penelitian → Peta & Arah Riset', derived: true },
       { data: 'Mitra kolaborasi (dari ketua/anggota)', menu: 'Profil dosen', derived: true },
     ],
   },
@@ -142,6 +143,18 @@ const sources = [
     rows: [
       { data: 'Status tugas belajar terbaru', menu: 'Label "Tugas belajar (manual)" di profil dan DTPS Akreditasi' },
       { data: 'Pengecualian homebase (mis. tugas belajar lepas jabatan)', menu: 'Dosen tetap tercantum di prodinya walau tidak ada di daftar homebase PDDikti' },
+    ],
+  },
+  {
+    key: 'roadmap',
+    name: 'Dokumen Roadmap FSTI 2025–2029',
+    summary: 'Acuan arah penelitian & PkM fakultas (versi draft selaras Renstra).',
+    dot: 'bg-teal-500',
+    rows: [
+      { data: 'Pilar strategis & peran tiap prodi (Bab 4)', menu: 'Roadmap FSTI → Pilar & Pemetaan, Peta & Arah Riset, TRIA' },
+      { data: 'Tahapan penelitian & PkM 2025–2029 (Tabel 2–3)', menu: 'Roadmap FSTI → Tahapan, Ringkasan' },
+      { data: 'Grup riset interdisipliner (Bab 6, Tabel 4)', menu: 'Roadmap FSTI → Grup Riset' },
+      { data: 'Target luaran penelitian & PkM (Tabel 5)', menu: 'Roadmap FSTI → Capaian Target, Ringkasan, TRIA' },
     ],
   },
 ]

@@ -55,7 +55,11 @@
         <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-800">Sebaran karya terhadap {{ data.metadata.frame.fstiLabel }}</h3>
-            <p class="text-xs text-slate-500">{{ scopeLabel }} · {{ periode.short }} · penelitian, PkM, dan publikasi unik</p>
+            <p class="text-xs text-slate-500">
+              {{ scopeLabel }} · {{ periode.short }} · penelitian, PkM, dan publikasi unik, dikelompokkan per tema oleh AI.
+              Pemetaan resmi per judul (bukti AMI) ada di
+              <router-link :to="{ name: 'Roadmap', query: { ...$route.query, tab: 'pemetaan' } }" class="font-semibold text-blue-700 hover:underline">Roadmap FSTI</router-link>.
+            </p>
           </div>
           <div class="flex gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold" role="group" aria-label="Jenis karya">
             <button
@@ -268,6 +272,7 @@ import Icon from './ui/Icon.vue'
 import IconTile from './ui/IconTile.vue'
 import TriaLogo from './ui/TriaLogo.vue'
 import TriaContact from './ui/TriaContact.vue'
+import { PILLAR_COLOR } from '../lib/roadmap.js'
 
 const { scope, scopeLabel, scopeProdi, selectedProdi, selectedJurusan, periode, inPeriod } = useFilters()
 
@@ -290,7 +295,6 @@ onMounted(async () => {
 })
 const frame = computed(() => data.value?.metadata.frame.fsti || {})
 
-const PILLAR_COLOR = { P1: '#2563eb', P2: '#0891b2', P3: '#059669', P4: '#d97706', none: '#64748b' }
 const KIND_LABEL = { R: 'Penelitian', K: 'PkM', P: 'Publikasi' }
 const KINDS = [{ key: 'all', label: 'Semua' }, { key: 'R', label: 'Penelitian' }, { key: 'K', label: 'PkM' }, { key: 'P', label: 'Publikasi' }]
 

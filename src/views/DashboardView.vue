@@ -30,6 +30,26 @@
       />
     </FadeContent>
 
+    <!-- Roadmap FSTI: tahap berjalan, capaian target, cakupan pemetaan -->
+    <router-link v-if="slugs.length && roadmap" :to="{ name: 'Roadmap', query: $route.query }" class="group block">
+      <SpotlightCard theme="light" spotlight-color="#0f766e" :intensity="0.08" class-name="!p-5 !rounded-2xl">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-[auto_1fr_1fr_1fr] md:items-center">
+          <div class="flex items-center gap-3">
+            <IconTile name="roadmap" color="#0f766e" size="lg" />
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Roadmap FSTI</h2>
+              <p class="text-[11px] text-slate-500">2025–2029</p>
+            </div>
+          </div>
+          <div v-for="m in roadmap" :key="m.label" class="min-w-0 border-slate-100 md:border-l md:pl-5">
+            <p class="text-xs text-slate-500">{{ m.label }}</p>
+            <p class="truncate text-sm font-bold text-slate-900" :title="m.value">{{ m.value }}</p>
+            <p class="truncate text-[11px] text-slate-500" :title="m.hint">{{ m.hint }}</p>
+          </div>
+        </div>
+      </SpotlightCard>
+    </router-link>
+
     <!-- Per darma: metrik pendalaman yang tidak diulang dari KPI di atas -->
     <section v-if="slugs.length">
       <div class="mb-4 flex items-end justify-between gap-3">
@@ -113,7 +133,9 @@ import IconTile from '../components/ui/IconTile.vue'
 import { icon } from '../components/ui/icons.js'
 import { computed } from 'vue'
 import { useFilters } from '../composables/useFilters.js'
-import { prodiRegistry, prodiList, jurusanList } from '../data/prodi/index.js'
+import { prodiRegistry, prodiList, jurusanList, sharedData } from '../data/prodi/index.js'
+import { TS } from '../composables/useFilters.js'
+import { collectOutputs, kpiTable, kpiYearSummary, currentStage, mergeMappings, countByPillar } from '../lib/roadmap.js'
 import { formatNumber, formatCurrencyShort, syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
@@ -221,6 +243,24 @@ const kpis = computed(() => [
   { key: 'pkm', label: 'Pengabdian', value: agg.value.service, icon: ServiceIcon, accent: '#059669', hint: `Kegiatan PkM di SINTA · ${periode.value.short}` },
   { key: 'fund', label: 'Total Pendanaan', value: agg.value.researchFunding + agg.value.serviceFunding, kind: 'currency', icon: FundIcon, accent: '#d97706', hint: `Hibah penelitian + pengabdian · ${periode.value.short}` },
 ])
+
+// === Roadmap FSTI (ringkas; rincian di menu Roadmap) ===
+const roadmapDoc = sharedData.roadmap_fsti || null
+// Target Tabel 5 berlaku di tingkat fakultas, jadi capaiannya selalu dihitung untuk seluruh FSTI
+const roadmapKpi = roadmapDoc
+  ? kpiYearSummary(kpiTable(roadmapDoc.kpiTargets, collectOutputs(prodiRegistry, prodiList.filter(p => p.hasData)), { ts: TS }), TS - 1)
+  : null
+const roadmap = computed(() => {
+  if (!roadmapDoc) return null
+  const stage = currentStage(roadmapDoc.researchStages, TS)
+  const m = mergeMappings(prodiRegistry, scopeProdi.value, 'research', 'FSTI')
+  const c = m ? countByPillar(m.items.filter(it => inPeriod(it.year)), m.pillars) : null
+  return [
+    { label: `Tahap penelitian ${TS}`, value: stage?.phase || '-', hint: stage ? `Tema: ${stage.theme}` : '' },
+    { label: `Target luaran ${roadmapKpi.year} (FSTI)`, value: `${roadmapKpi.achieved} dari ${roadmapKpi.total} indikator tercapai`, hint: 'Tabel 5 roadmap vs SINTA, OpenAlex, PDDikti' },
+    { label: `Judul penelitian terpetakan ke pilar`, value: c ? `${c.mapped} dari ${c.total} (${pct(c.mapped, c.total)})` : '-', hint: `${scopeName.value} · ${periode.value.short}` },
+  ]
+})
 
 // === Kartu per darma ===
 const pct = (part, total) => (total ? `${Math.round((part / total) * 100)}%` : '0%')

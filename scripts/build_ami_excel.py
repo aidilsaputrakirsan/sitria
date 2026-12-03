@@ -300,12 +300,14 @@ def build(slug):
     # ------------------------------------------------------ 4. ACUAN PILAR
     ws = wb.create_sheet('Acuan Pilar Roadmap')
     title_block(ws, 'ACUAN: EMPAT PILAR STRATEGIS ROADMAP FSTI ITK 2025-2029',
-                'Sumber: Roadmap_FSTI.pdf Bab 4 - Pilar Strategis Integratif Riset & Abdimas', 4)
+                'Sumber: %s' % d['metadata'].get('referenceDoc', 'Roadmap FSTI Bab 4'), 4)
     header_row(ws, 4, ['Pilar', 'Nama Pilar', 'Proyek Unggulan Fakultas',
                        'Peran Prodi %s dalam Pilar' % prodi], [8, 38, 30, 56])
     r = 5
     for p in ORDER:
-        vals = [p, P[p]['name'], P[p]['flagship'], P[p]['siRole']]
+        # Peran prodi diambil dari dokumen roadmap (roadmap_fsti.json → pillars.<kode>.roles)
+        role = (P[p].get('roles') or {}).get(prodi) or 'Tidak disebut pada pilar ini'
+        vals = [p, P[p]['name'], P[p].get('flagship') or '-', role]
         for i, v in enumerate(vals, start=1):
             c = ws.cell(row=r, column=i, value=v)
             c.border = BOX

@@ -1,8 +1,9 @@
 // Menyusun konteks data SITRIA untuk TRIA (asisten AI SITRIA), mengikuti filter cakupan & periode.
 // Semua angka dihitung di sini (kode), AI hanya membaca & menjelaskan.
 
-import { prodiRegistry, sharedData } from '../data/prodi/index.js'
+import { prodiRegistry, prodiList, sharedData } from '../data/prodi/index.js'
 import { formatCurrencyShort } from '../utils/format.js'
+import { collectOutputs, kpiTable, currentStage, mergeMappings, countByPillar } from './roadmap.js'
 
 const MAX_TITLES = 1600
 const normT = t => (t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -11,6 +12,40 @@ function topKeywords(raw, n = 6) {
   if (!raw) return []
   if (typeof raw === 'object') return Object.keys(raw).slice(0, n)
   return [...String(raw).matchAll(/'([^']+)'\s*:/g)].map(m => m[1]).slice(0, n)
+}
+
+// Ringkasan Roadmap FSTI 2025–2029 (dokumen + capaian), dihitung dengan modul yang sama dengan menu Roadmap.
+function roadmapLines({ scopeProdi, scopeLabel, inPeriod }) {
+  const doc = sharedData.roadmap_fsti
+  if (!doc) return []
+  const ts = new Date().getFullYear()
+  const out = [`\n## Roadmap FSTI 2025–2029 (${doc.metadata?.documentStatus || 'dokumen fakultas'})`]
+  out.push(`Tema payung: ${doc.umbrella?.theme}. Koridor: ${(doc.umbrella?.corridors || []).map(c => c.name).join('; ')}.`)
+  for (const [label, stages] of [['Penelitian', doc.researchStages], ['PkM', doc.serviceStages]]) {
+    const s = currentStage(stages, ts)
+    if (s) out.push(`Tahap ${label} ${ts}: ${s.phase} — tema ${s.theme}; target: ${s.target}`)
+  }
+  for (const [code, p] of Object.entries(doc.pillars || {})) {
+    out.push(`${code} ${p.name}${p.flagship ? ` (unggulan: ${p.flagship})` : ''}. Peran prodi: ${Object.entries(p.roles || {}).map(([n, r]) => `${n}: ${r}`).join(' | ')}`)
+  }
+  out.push(`Grup riset: ${(doc.groups || []).map(g => `${g.code} ${g.name} (inti: ${g.lead.join(', ')}; kolaborator: ${g.collaborators.join(', ')})`).join(' | ')}`)
+
+  // Target Tabel 5 berlaku di tingkat fakultas
+  const fsti = collectOutputs(prodiRegistry, prodiList.filter(p => p.hasData))
+  const rows = kpiTable(doc.kpiTargets, fsti, { ts })
+  out.push(`Target luaran vs realisasi SELURUH FSTI (tahun ${ts} masih berjalan; data SINTA/OpenAlex berjeda):`)
+  for (const r of rows) {
+    out.push(`- ${r.label}: ${r.cells.filter(c => c.status !== 'upcoming').map(c => `${c.year} ${c.actual}/${c.target}`).join(', ')}; target berikutnya ${r.cells.filter(c => c.status === 'upcoming').map(c => `${c.year} ${c.target}`).join(', ')}`)
+  }
+
+  // Sebaran judul terhadap 4 pilar (pemetaan kata kunci, bukti AMI) dalam cakupan & periode
+  for (const [kind, label] of [['research', 'penelitian'], ['services', 'PkM']]) {
+    const m = mergeMappings(prodiRegistry, scopeProdi, kind, 'FSTI')
+    if (!m) continue
+    const c = countByPillar(m.items.filter(it => inPeriod(it.year)), m.pillars)
+    out.push(`Pemetaan judul ${label} ${scopeLabel} ke pilar: ${Object.entries(c.per).map(([k, n]) => `${k} ${n}`).join(', ')}, di luar pilar ${c.unmapped} (total ${c.total}).`)
+  }
+  return out
 }
 
 export function buildContext({ scopeProdi, scopeLabel, periode, inPeriod }) {
@@ -59,10 +94,11 @@ export function buildContext({ scopeProdi, scopeLabel, periode, inPeriod }) {
   const frame = insight?.metadata?.frame
   lines.push(`# DATA SITRIA — ${scopeLabel} · ${periode.label}`)
   lines.push(`Sumber: SINTA, PDDikti, OpenAlex (diolah SITRIA). Tahun berjalan (TS) ${new Date().getFullYear()}.`)
-  if (frame) {
+  if (frame && !sharedData.roadmap_fsti) { // kerangka lengkap ada di roadmapLines()
     lines.push(`\n## Kerangka ${frame.fstiLabel}`)
     for (const [c, v] of Object.entries(frame.fsti)) lines.push(`${c}: ${v.name}${v.flagship ? ` (flagship: ${v.flagship})` : ''}`)
   }
+  lines.push(...roadmapLines({ scopeProdi, scopeLabel, inPeriod }))
   lines.push(`\n## Ringkasan per prodi (periode ${periode.short})`)
   lines.push(...prodiRows)
   if (themes.size) {

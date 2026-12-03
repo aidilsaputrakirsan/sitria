@@ -21,7 +21,9 @@ Output:
 import io
 import json
 import os
+import re
 import sys
+import unicodedata
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +34,33 @@ if sys.platform == 'win32':
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODI_DIR = os.path.join(BASE_DIR, 'src', 'data', 'prodi')
+# Isi dokumen roadmap (peran prodi per pilar, tahapan, grup riset, target KPI).
+# Tidak di-commit; lihat docs/fitur/roadmap-fsti.md.
+ROADMAP_DOC = os.path.join(BASE_DIR, 'src', 'data', 'shared', 'roadmap_fsti.json')
+
+
+def load_roadmap_doc():
+    if not os.path.exists(ROADMAP_DOC):
+        print('  [info] %s belum ada: peran prodi per pilar tidak disertakan' % ROADMAP_DOC)
+        return {}
+    return json.load(io.open(ROADMAP_DOC, encoding='utf-8'))
+
+
+_SHORT_KW = {}
+
+
+def keyword_in(kw, text):
+    """Kata kunci pendek (<= 5 huruf, mis. SPBE, IOT, SISWA) harus diawali batas kata,
+    agar tidak cocok di tengah kata lain ("RASPBERRY" bukan SPBE, "MAHASISWA" bukan
+    SISWA). Kata kunci yang lebih panjang tetap dicocokkan sebagai potongan teks
+    sehingga imbuhan tetap tertangkap ("TELEMEDI" -> TELEMEDISIN)."""
+    core = kw.strip()
+    if len(core) > 5 or core != kw:
+        return kw in text
+    pat = _SHORT_KW.get(kw)
+    if pat is None:
+        pat = _SHORT_KW[kw] = re.compile(r'(?<![A-Z0-9])' + re.escape(kw))
+    return bool(pat.search(text))
 
 
 def classify(title, rules):
@@ -41,12 +70,14 @@ def classify(title, rules):
     sehingga setiap keputusan pemetaan dapat ditelusuri dan dibantah oleh
     auditor AMI (bukan sekadar angka skor).
     """
-    up = title.upper()
+    # Diberi spasi di kedua ujung agar kata kunci berakhiran spasi ('KOMPOS ', 'SMP ')
+    # tetap cocok di akhir judul, tanpa ikut cocok di tengah kata ('KOMPOSIT').
+    up = ' %s ' % title.upper()
     scores = {}
     evidence = {}
     for code, weight, keywords in rules:
         for kw in keywords:
-            if kw in up:
+            if keyword_in(kw, up):
                 scores[code] = scores.get(code, 0) + weight
                 evidence.setdefault(code, []).append({'keyword': kw, 'weight': weight})
     if not scores:
@@ -68,39 +99,74 @@ def reason_text(primary, evidence, categories, kind='research'):
                     'ditentukan dari judul saja - perlu dilihat laporan kegiatannya '
                     'untuk dipetakan secara manual.')
         return ('Judul tidak memuat satu pun kata kunci dari kategori manapun. '
-                'Penelitian ini tergolong riset dasar (keilmuan murni) yang berada '
-                'di luar bidang fokus roadmap yang bersifat terapan.')
+                'Penelitian ini dapat berupa riset dasar (keilmuan murni) atau topik '
+                'di luar bidang fokus roadmap; perlu ditinjau manual bila dirasa '
+                'sebenarnya termasuk salah satu kategori.')
     kws = [e['keyword'] for e in evidence.get(primary, [])]
     cat = categories[primary]
     return 'Judul memuat kata kunci %s yang merupakan penanda kategori %s (%s). Acuan: %s.' % (
         ', '.join('"%s"' % k for k in kws), primary, cat['name'], cat['source'])
 
 
+MUHAMMAD_VARIANTS = {'m', 'muh', 'moh', 'mhd', 'muhamad', 'muhammad', 'mohammad', 'mohamad', 'mochammad',
+                     'mochamad', 'muchammad', 'muchamad', 'mohammed', 'muhammed'}
+
+
+def norm_name(name):
+    """Nama tanpa gelar untuk pencocokan. Sama dengan norm_name() di
+    build_lecturers_from_fsti.py dan normName() di src/utils/names.js."""
+    n = (name or '').split(',')[0]
+    n = re.sub(r'(\s+[A-Za-z]{1,5}\.([A-Za-z]{1,5}\.?)*)+\s*$', '', n)
+    n = re.sub(r'\b(prof|dr|ir|drs|dra|h|hj|eng)\b\.?', ' ', n, flags=re.I)
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode()
+    words = re.sub(r'[^a-zA-Z ]', ' ', n).lower().split()
+    if words and words[0] in MUHAMMAD_VARIANTS:
+        words[0] = 'muhammad'
+    while len(words) > 1 and len(words[-1]) == 1:
+        words.pop()
+    return ' '.join(words)
+
+
 def load_roster(slug):
-    """Nama dosen yang terdaftar resmi pada prodi (lecturers.json)."""
+    """Nama dosen yang terdaftar resmi pada prodi (lecturers.json), sudah dinormalisasi."""
     path = os.path.join(PRODI_DIR, slug, 'lecturers.json')
     if not os.path.exists(path):
         return set(), ''
     cfg = json.load(io.open(path, encoding='utf-8'))
-    return set(l['name'] for l in cfg.get('lecturers', [])), cfg.get('code', '')
+    return set(norm_name(l['name']) for l in cfg.get('lecturers', [])), cfg.get('code', '')
 
 
 def clean_leader(name):
-    """Judul pengabdian menyimpan ketua sebagai 'Nama INTERNAL ( SKEMA )'."""
+    """Buang sisa teks skema yang ikut tertempel pada nama ketua di SINTA, mis.
+    'Nama INTERNAL ( SKEMA )', 'Nama PENELITIAN', 'Nama PROGRAM GRANT RISET SAWIT ( GRS )'.
+
+    Nama ditulis huruf campuran ("Nur Fajri Azhar"), sedangkan sisa skema ditulis KAPITAL,
+    jadi nama dipotong mulai kata KAPITAL pertama. Nama yang seluruhnya KAPITAL dibiarkan.
+    """
     if not name:
         return name
     for marker in (' INTERNAL ', ' EKSTERNAL '):
         if marker in name:
-            return name.split(marker)[0].strip()
+            name = name.split(marker)[0]
+    words = name.split()
+    caps = [len(c) >= 3 and c.isupper() for c in (re.sub(r'[^A-Za-z]', '', w) for w in words)]
+    for i in range(1, len(words)):
+        # kata KAPITAL pertama setelah nama yang belum memuat kata KAPITAL
+        if caps[i] and not any(caps[:i]):
+            return ' '.join(words[:i]).strip()
     return name.strip()
 
 
 def collect_unique_items(data, roster, prodi_code, field, kind='research'):
-    """Dedup judul: satu kegiatan bisa muncul di beberapa dosen (ketua+anggota)."""
+    """Dedup judul: satu kegiatan bisa muncul di beberapa dosen (ketua+anggota).
+
+    Kunci = judul|tahun, sama dengan aturan hitung di seluruh SITRIA: judul yang
+    sama pada tahun berbeda (mis. hibah lanjutan) dihitung sebagai kegiatan terpisah.
+    """
     unique = {}
     for lec in data['lecturers']:
         for r in lec.get(field, []):
-            key = r['title'].strip().upper()
+            key = '%s|%s' % (r['title'].strip().upper(), r.get('year') or '')
             if key not in unique:
                 unique[key] = {
                     'title': r['title'].strip(),
@@ -110,8 +176,11 @@ def collect_unique_items(data, roster, prodi_code, field, kind='research'):
                     'grantCategory': r.get('grantCategory'),
                     'fundingAmount': r.get('fundingAmount', 0),
                     'lecturers': [],
+                    'memberIds': [],
                 }
             unique[key]['lecturers'].append(lec['name'])
+            if lec.get('sintaId') and str(lec['sintaId']) not in unique[key]['memberIds']:
+                unique[key]['memberIds'].append(str(lec['sintaId']))
 
     for rec in unique.values():
         # Dasar kepemilikan judul oleh prodi: ketua dan/atau anggota ada di roster.
@@ -121,8 +190,11 @@ def collect_unique_items(data, roster, prodi_code, field, kind='research'):
         # sebagai anggota - dan itu wajib terlihat agar tidak dianggap klaim.
         role = 'Ketua pelaksana' if kind == 'services' else 'Ketua peneliti'
         members = sorted(set(rec['lecturers']))
-        rec['siMembers'] = members
-        rec['leaderIsInternal'] = rec['leader'] in roster
+        rec['prodiMembers'] = members
+        rec['siMembers'] = members  # nama lama, dipertahankan untuk tampilan versi sebelumnya
+        # Nama dicocokkan tanpa gelar: roster menulis "Nama, S.T., M.T.", SINTA menulis "Nama".
+        # Dulu dicocokkan persis sehingga hampir semua ketua dianggap dari prodi lain.
+        rec['leaderIsInternal'] = norm_name(rec['leader']) in roster
         rec['prodiCode'] = prodi_code
         if rec['leaderIsInternal']:
             rec['affiliationBasis'] = (
@@ -172,7 +244,15 @@ def build(slug, ref, kind='research'):
 
     data = json.load(io.open(path, encoding='utf-8'))
     roster, prodi_code = load_roster(slug)
+    # Dosen yang tercatat di sinta_data prodi ini juga dihitung sebagai dosen prodi
+    roster |= set(norm_name(l['name']) for l in data['lecturers'])
     categories = ref['categories']
+    if ref['key'] == 'FSTI':
+        # Lengkapi pilar dengan uraian & peran prodi dari dokumen roadmap
+        doc_pillars = load_roadmap_doc().get('pillars', {})
+        categories = dict((code, dict(cat, **{k: v for k, v in doc_pillars.get(code, {}).items()
+                                                if k in ('short', 'focus', 'flagshipDesc', 'roles')}))
+                          for code, cat in categories.items())
 
     unique = collect_unique_items(data, roster, prodi_code, spec['field'], kind)
 
@@ -238,11 +318,11 @@ def build(slug, ref, kind='research'):
             'keywordBasis': keyword_basis,
             'kind': kind,
             'kindLabel': spec['label'],
-            'ownershipRule': ('Judul penelitian diambil dari profil SINTA seluruh dosen yang '
+            'ownershipRule': ('Judul %s diambil dari profil SINTA seluruh dosen yang '
                               'tercatat pada daftar dosen resmi program studi. Sebuah judul '
-                              'dihitung sebagai luaran program studi apabila ketua ATAU minimal '
+                              'dihitung sebagai kegiatan program studi apabila ketua ATAU minimal '
                               'satu anggota pelaksana adalah dosen program studi; peran tersebut '
-                              'dicantumkan pada setiap judul.'),
+                              'dicantumkan pada setiap judul.' % spec['label']),
             'method': ('Setiap judul dicocokkan dengan daftar kata kunci penanda milik tiap '
                        'kategori roadmap. Kata kunci yang lebih khas diberi bobot lebih tinggi '
                        '(skala 1 sampai 3). Kategori dengan nilai tertinggi ditetapkan sebagai '

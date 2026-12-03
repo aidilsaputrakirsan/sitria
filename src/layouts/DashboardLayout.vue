@@ -164,6 +164,7 @@ const SourceIcon = icon('layers')
 
 const menuItems = [
   { path: '/dashboard', label: 'Ringkasan', icon: DashboardIcon, color: '#475569' },
+  { path: '/roadmap', label: 'Roadmap FSTI', icon: icon('roadmap'), color: '#0f766e' },
 
   { isHeader: true, label: 'Tridarma' },
   { path: '/pengajaran', label: 'Pengajaran', icon: TeachingIcon, color: '#0891b2' },

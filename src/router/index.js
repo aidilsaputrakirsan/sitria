@@ -12,6 +12,12 @@ const DosenListView = () => import('../views/DosenListView.vue')
 const DosenProfileView = () => import('../views/DosenProfileView.vue')
 const SumberDataView = () => import('../views/SumberDataView.vue')
 const AsistenView = () => import('../views/AsistenView.vue')
+const RoadmapView = () => import('../views/RoadmapView.vue')
+
+// Tab "Pemetaan Roadmap" dulu ada di Penelitian & Pengabdian; kini di menu Roadmap FSTI.
+const toRoadmapMapping = jenis => to => (to.query.tab === 'pemetaan'
+  ? { path: '/roadmap', query: { ...to.query, tab: 'pemetaan', ...(jenis ? { jenis } : {}) } }
+  : true)
 
 const routes = [
   {
@@ -25,6 +31,12 @@ const routes = [
     meta: { title: 'Ringkasan', filters: ['scope', 'periode'] }
   },
   {
+    path: '/roadmap',
+    name: 'Roadmap',
+    component: RoadmapView,
+    meta: { title: 'Roadmap FSTI', filters: ['scope', 'periode'] }
+  },
+  {
     path: '/pengajaran',
     name: 'Pengajaran',
     component: PengajaranView,
@@ -34,12 +46,14 @@ const routes = [
     path: '/penelitian',
     name: 'Penelitian',
     component: RisetKaryaView,
+    beforeEnter: toRoadmapMapping(),
     meta: { title: 'Penelitian', filters: ['scope', 'periode'] }
   },
   {
     path: '/pengabdian',
     name: 'Pengabdian',
     component: PengabdianView,
+    beforeEnter: toRoadmapMapping('pkm'),
     meta: { title: 'Pengabdian', filters: ['scope', 'periode'] }
   },
   {

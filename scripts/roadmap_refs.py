@@ -6,11 +6,15 @@ Satu modul berisi SEMUA acuan agar aturan pemetaan terkumpul di satu tempat
 dan dapat diaudit/direvisi koorpro tanpa menyentuh mesin pemetaannya.
 
 Acuan yang tersedia:
-  FSTI - Roadmap Penelitian, PkM, dan Renstra FSTI ITK 2025-2029, Bab 4
-         (4 Pilar Strategis). Dokumen: Roadmap_FSTI.pdf hal. 9-11.
-         CATATAN: dokumen FSTI hanya memuat narasi pilar, TIDAK memuat daftar
-         topik. Kata kunci di bawah adalah turunan operasional dari narasi
-         tersebut, disusun prodi - bukan kutipan dokumen.
+  FSTI - Roadmap Penelitian, PkM, dan Renstra FSTI ITK 2025-2029 (versi draft
+         selaras Renstra, 2026), Bab 4 (4 Pilar Strategis), hal. 10-12.
+         Dokumen: Roadmap_FSTI_terbaru_sesuai_draft_Renstra.pdf.
+         CATATAN: dokumen FSTI memuat narasi pilar dan PERAN TIAP PRODI, tetapi
+         TIDAK memuat daftar topik. Kata kunci di bawah adalah turunan
+         operasional dari narasi & peran prodi tersebut - bukan kutipan dokumen.
+         Isi dokumen lainnya (peran prodi, tahapan 2025-2029, grup riset,
+         target KPI) ada di src/data/shared/roadmap_fsti.json (tidak di-commit
+         karena repo publik dan dokumen masih draft).
 
   ITK  - Panduan Penelitian dan PkM ITK Edisi X 2026, Bab 1.1 Fokus Riset
          Penelitian Institut. Dokumen memuat Tabel 1 (Bidang Fokus Riset) dan
@@ -25,39 +29,38 @@ Struktur tiap acuan:
 """
 
 # =============================================================================
-# ACUAN 1: Roadmap FSTI 2025-2029 - 4 Pilar Strategis (Bab 4, hal. 9-11)
+# ACUAN 1: Roadmap FSTI 2025-2029 - 4 Pilar Strategis (Bab 4, hal. 10-12)
+# -----------------------------------------------------------------------------
+# Flagship hanya diisi bila dokumen menyebut "Proyek Unggulan" untuk pilar itu
+# (versi draft Renstra hanya menyebutnya untuk Pilar 1 dan Pilar 3).
+# Peran tiap prodi per pilar ada di roadmap_fsti.json (`pillars.<kode>.roles`).
 # =============================================================================
 FSTI_CATEGORIES = {
     'P1': {
         'name': 'Smart Governance dan Transformasi Digital Perkotaan',
         'flagship': 'GovTech Nusantara',
-        'siRole': ('Merancang enterprise architecture dan memodelkan integrasi '
-                   'layanan e-Government agar ramah pengguna (user-centric)'),
-        'source': 'Roadmap FSTI 2025-2029, Bab 4.1 (hal. 9)',
+        'source': 'Roadmap FSTI 2025-2029, Bab 4.1 (hal. 10)',
     },
     'P2': {
         'name': 'Smart Education (Edukasi Cerdas dan Inklusif)',
-        'flagship': 'AI-based Learning Management System',
-        'siRole': ('Rekayasa perangkat lunak sistem informasi akademik dan '
-                   'media pembelajaran adaptif/inklusif'),
-        'source': 'Roadmap FSTI 2025-2029, Bab 4.2 (hal. 9-10)',
+        'flagship': None,
+        'source': 'Roadmap FSTI 2025-2029, Bab 4.2 (hal. 10-11)',
     },
     'P3': {
         'name': 'Smart Living dan Lingkungan Kesehatan Cerdas',
         'flagship': 'Bio-Smart Living System',
-        'siRole': ('Platform informasi layanan kesehatan, analitik data '
-                   'lingkungan, dan sistem pemantauan berbasis IoT'),
-        'source': 'Roadmap FSTI 2025-2029, Bab 4.3 (hal. 10)',
+        'source': 'Roadmap FSTI 2025-2029, Bab 4.3 (hal. 11)',
     },
     'P4': {
         'name': 'Smart Grid, Energi Cerdas, dan Mobilitas Berkelanjutan',
-        'flagship': 'Microgrid & EV Charging',
-        'siRole': ('Sistem monitoring dan visualisasi data energi serta '
-                   'antarmuka pengguna aplikasi energi'),
-        'source': 'Roadmap FSTI 2025-2029, Bab 4.4 (hal. 10-11)',
+        'flagship': None,
+        'source': 'Roadmap FSTI 2025-2029, Bab 4.4 (hal. 11-12)',
     },
 }
 
+# Aturan awal (disusun dari narasi versi pertama, condong ke judul Sistem Informasi)
+# dipertahankan; aturan "PERAN PRODI" di bagian bawah menambahkan kosakata dari peran
+# tiap prodi pada versi draft Renstra agar judul prodi lain juga terbaca.
 FSTI_RULES = [
     ('P1', 3, ['E-GOVERNMENT', 'PEMERINTAH', 'KELURAHAN', 'PERIZINAN', 'DPMPTSP',
                'PELAYANAN SATU PINTU', 'UNIT LAYANAN TERPADU', 'LAYANAN MASYARAKAT',
@@ -81,7 +84,8 @@ FSTI_RULES = [
                'SIMSIS', 'PUBLISHING APPS']),
     ('P3', 3, ['KESEHATAN', 'KLINIK', 'GIZI', 'BALITA', 'POSTPARTUM', 'REKAM MEDIS',
                'KEMATIAN IBU', 'SAMPAH', 'TPS 3R', 'TEMPAT PEMBUANGAN AKHIR', 'KUALITAS UDARA', 'KUALITAS AIR',
-               'KOMPOS', 'LIMBAH', 'KEBISINGAN', 'KEBAKARAN', 'KESELAMATAN',
+               'KOMPOS ', 'KOMPOSTING', 'PENGOMPOSAN', 'PENGOLAHAN LIMBAH', 'PENGELOLAAN LIMBAH',
+               'LIMBAH CAIR', 'LIMBAH DOMESTIK', 'KEBISINGAN', 'KEBAKARAN', 'KESELAMATAN',
                'LIVABLE HOME', 'BATIMETRI', 'KESEHATAN MENTAL',
                'KESELAMATAN BERKENDARA', 'PEMANTAUAN KESELAMATAN']),
     ('P4', 3, ['ENERGI LISTRIK', 'ENERGI HIJAU', 'TURBIN ANGIN', 'ELECTRICITY',
@@ -90,6 +94,70 @@ FSTI_RULES = [
     ('P3', 1, ['IOT', 'SMART HOME', 'MONITORING']),
     ('P1', 1, ['IKN', 'IBU KOTA NEGARA', 'SMART CITY', 'SMART SOCIETY', 'AGILE', 'SCRUM', 'WATERFALL', 'EXTREME PROGRAMMING',
                'ICONIX', 'PROTOTYPING', 'RAPID APPLICATION DEVELOPMENT', 'UI/UX']),
+
+    # --- PERAN PRODI (draft Renstra, Bab 4) ---------------------------------
+    # P1: IF (kriptografi, keamanan siber, blockchain), BD (digital supply chain,
+    #     e-procurement, GCG), MMT (risiko adopsi teknologi, kebijakan publik)
+    ('P1', 3, ['KRIPTOGRAFI', 'CRYPTOGRAPHY', 'KEAMANAN SIBER', 'CYBER SECURITY',
+               'CYBERSECURITY', 'KEAMANAN JARINGAN', 'NETWORK SECURITY', 'BLOCKCHAIN',
+               'ENKRIPSI', 'ENCRYPTION', 'STEGANOGRAF', 'INTRUSION', 'MALWARE', 'PHISHING',
+               'E-GOV', 'GOVTECH', 'LAYANAN PUBLIK', 'PUBLIC SERVICE', 'SPBE',
+               'E-PROCUREMENT', 'PENGADAAN', 'SUPPLY CHAIN', 'RANTAI PASOK',
+               'GOOD CORPORATE GOVERNANCE', 'GCG', 'KEBIJAKAN PUBLIK', 'PUBLIC POLICY']),
+    ('P1', 2, ['ADOPSI TEKNOLOGI', 'TECHNOLOGY ADOPTION', 'TRANSFORMASI DIGITAL',
+               'DIGITAL TRANSFORMATION', 'ENTERPRISE RESOURCE PLANNING', 'ERP ',
+               'FINTECH', 'DIGITAL BUSINESS', 'BISNIS DIGITAL', 'KEUANGAN DIGITAL']),
+    # P2: IF (LMS adaptif berbasis ML), MAT (optimasi rute pembelajaran),
+    #     STAT (educational data mining, prediksi kelulusan), AKT (risiko drop-out, beasiswa)
+    ('P2', 3, ['LEARNING MANAGEMENT SYSTEM', ' LMS', 'EDUCATIONAL DATA MINING',
+               'LEARNING ANALYTICS', 'ANALITIK PEMBELAJARAN', 'HASIL BELAJAR',
+               'PRESTASI BELAJAR', 'PRESTASI AKADEMIK', 'KELULUSAN', 'PUTUS STUDI',
+               'DROP OUT', 'DROP-OUT', 'DROPOUT', 'BEASISWA', 'PENDIDIKAN', 'EDUCATION',
+               'EDUCATIONAL', 'KURIKULUM', 'CURRICULUM', 'PEMBELAJARAN ADAPTIF',
+               'PENDIDIKAN INKLUSIF', 'INKLUSIF', 'SISWA', 'GURU']),
+    ('P2', 2, ['MAHASISWA', 'STUDENT', 'TEACHING', 'BELAJAR']),
+    # P3: TB (wearable biosensor, telemedisin, tanda vital), FIS (sensor, optik,
+    #     akustik lingkungan, polusi, kualitas air), TE (IoT sensor kesehatan/lingkungan),
+    #     MAT & STAT (prediksi anomali lingkungan, wabah)
+    ('P3', 3, ['WEARABLE', 'BIOSENSOR', 'TELEMEDI', 'TANDA VITAL', 'VITAL SIGN',
+               'DETAK JANTUNG', 'HEART RATE', 'ELEKTROKARDIOGRA', 'ELECTROCARDIOGRA',
+               'ECG', 'EKG', 'EEG', 'EMG', 'SINYAL BIOMEDIS', 'BIOMEDICAL SIGNAL',
+               'BIOMEDIS', 'BIOMEDICAL', 'BIOMEKANIKA', 'BIOMECHANIC', 'MEDIS', 'MEDICAL',
+               'PASIEN', 'PATIENT', 'HEALTHCARE', 'HEALTH CARE', 'PUBLIC HEALTH',
+               'MENTAL HEALTH', 'HEALTH SERVICE', 'HEALTH INFORMATION', 'DIGITAL HEALTH',
+               'E-HEALTH', 'RUMAH SAKIT', 'HOSPITAL', 'PENYAKIT',
+               'DISEASE', 'EPIDEMI', 'EPIDEMIC', 'WABAH', 'OUTBREAK', 'COVID',
+               'DEMAM BERDARAH', 'DENGUE', 'TUBERKULOSIS', 'TUBERCULOSIS', 'MALARIA',
+               'STUNTING', 'DIABETES', 'KANKER', 'CANCER', 'JANTUNG', 'CARDIAC',
+               'POLUSI', 'POLLUTION', 'PENCEMARAN', 'AIR QUALITY', 'WATER QUALITY',
+               'AKUSTIK', 'ACOUSTIC', 'MITIGASI BENCANA', 'RISIKO BENCANA',
+               'DISASTER MITIGATION', 'DISASTER RISK', 'BANJIR', 'FLOOD', 'GEMPA',
+               'EARTHQUAKE', 'LONGSOR', 'LANDSLIDE', 'TSUNAMI', 'KEKERINGAN', 'DROUGHT']),
+    # "Limbah" pada judul penelitian sering hanya bahan baku ("anoda dari limbah TKKS"),
+    # jadi bobotnya di bawah topik utama; pengolahan limbah tetap bobot 3 di atas.
+    ('P3', 2, ['LIMBAH', 'WASTE']),
+    ('P3', 2, ['RAMAH LINGKUNGAN', 'PEMANTAUAN LINGKUNGAN', 'MONITORING LINGKUNGAN',
+               'KUALITAS LINGKUNGAN', 'LINGKUNGAN HIDUP', 'ENVIRONMENTAL', 'GEOFISIKA', 'GEOPHYSIC', 'GEOLISTRIK',
+               'AIR TANAH', 'GROUNDWATER', 'SENSOR', 'INTERNET OF THINGS', 'IKLIM',
+               'CLIMATE', 'CURAH HUJAN', 'RAINFALL', 'SUHU', 'TEMPERATURE', 'EROSI',
+               'EROSION', 'SEDIMENTASI', 'SEDIMENTATION', 'HIDROLOGI', 'HYDROLOG',
+               'DAERAH ALIRAN SUNGAI']),
+    # P4: TE (smart grid, microgrid, elektronika daya, EV charging), FIS (material
+    #     panel surya, baterai), AKT (risiko investasi energi), BD & MMT (karbon, green economy)
+    ('P4', 3, ['SMART GRID', 'MICROGRID', 'MIKROGRID', 'ELEKTRONIKA DAYA',
+               'POWER ELECTRONIC', 'INVERTER', 'KONVERTER', 'CONVERTER', 'KENDARAAN LISTRIK',
+               'ELECTRIC VEHICLE', 'MOBIL LISTRIK', 'MOTOR LISTRIK', 'CHARGING',
+               'PENGISIAN DAYA', 'PANEL SURYA', 'SEL SURYA', 'SOLAR', 'PLTS', 'FOTOVOLTAIK',
+               'PHOTOVOLTAIC', 'BATERAI', 'BATTERY', 'STATE OF HEALTH', 'STATE OF CHARGE',
+               'SUPERKAPASITOR', 'SUPERCAPACITOR',
+               'ENERGI TERBARUKAN', 'ENERGI BARU', 'RENEWABLE', 'ENERGI', 'ENERGY',
+               'PEMBANGKIT', 'POWER PLANT', 'SISTEM TENAGA', 'POWER SYSTEM', 'TENAGA LISTRIK',
+               'JARINGAN DISTRIBUSI', 'TRANSMISI LISTRIK', 'BEBAN LISTRIK', 'LOAD FORECAST',
+               'KARBON', 'CARBON', 'EMISI', 'EMISSION', 'GREEN ECONOMY', 'EKONOMI HIJAU',
+               'HIDROGEN', 'HYDROGEN', 'BIOMASSA', 'BIOMASS', 'BIOGAS', 'TENAGA ANGIN',
+               'WIND TURBINE', 'WIND ENERGY', 'MIKROHIDRO', 'MICROHYDRO']),
+    ('P4', 2, ['LISTRIK', 'KELISTRIKAN', 'ELECTRIC', 'ELEKTRODA', 'ELECTRODE', 'MOBILITAS',
+               'MOBILITY', 'TRANSPORTASI', 'TRANSPORTATION', 'LALU LINTAS']),
 ]
 
 
@@ -106,9 +174,14 @@ FSTI_RULES = [
 #
 # CATATAN PENTING: Roadmap FSTI tidak memiliki pilar ekonomi/pariwisata. Kegiatan
 # penguatan UMKM, pemasaran digital, dan wisata karenanya dipetakan ke Pilar 1
-# sebagai "transformasi digital" - dokumen FSTI hal. 9 menyebut pilar ini
+# sebagai "transformasi digital" - dokumen FSTI hal. 10 menyebut pilar ini
 # mencakup manajemen proses bisnis "untuk institusi pemerintah maupun korporasi".
 # Keterbatasan ini disampaikan terbuka pada halaman web.
+#
+# Draft Renstra menambahkan fokus PkM per grup riset (Bab 6.1): desa digital,
+# smart farming, PLTS off-grid, layanan kesehatan digital, mitigasi bencana,
+# literasi digital sekolah 3T, dan digitalisasi UMKM. Kata kuncinya ditambahkan
+# di bagian "FOKUS PkM GRUP RISET".
 # =============================================================================
 FSTI_ABDIMAS_RULES = [
     ('P1', 3, ['SMART RT', 'DIGITALISASI LAYANAN', 'LAYANAN DI RT',
@@ -125,7 +198,7 @@ FSTI_ABDIMAS_RULES = [
                'KELAS DIGITAL', 'TRY OUT', 'GURU', 'DARING', 'PENGAJARAN',
                'LOGIKA BERPIKIR', 'EDUKASI PEMROGRAMAN', 'SEKOLAH DASAR',
                'KOMPETENSI GURU', 'WISATA EDUKATIF', 'WISATA EDUKASI']),
-    ('P3', 3, ['BANK SAMPAH', 'SAMPAH', 'BIOPORI', 'LIMBAH', 'PUPUK', 'KOMPOS',
+    ('P3', 3, ['BANK SAMPAH', 'SAMPAH', 'BIOPORI', 'LIMBAH', 'PUPUK', 'KOMPOS ', 'KOMPOSTING', 'PENGOMPOSAN',
                'AKUAPONIK', 'BUDIDAYA', 'BUDIKDAMBER', 'HIDROPONIK',
                'URBAN FARMING', 'KELOMPOK TANI', 'WANITA TANI', 'KEBUN',
                'PERKEBUNAN', 'IRIGASI', 'RAINWATER', 'MANGROVE',
@@ -133,6 +206,24 @@ FSTI_ABDIMAS_RULES = [
                'PANGAN', 'KERIPIK', 'JAMBU', 'PEPAYA', 'MELON', 'KANGKUNG',
                'ECOPRINT', 'MEDIA TANAM', 'GARDEN INFORMATION']),
     ('P4', 3, ['BIOGAS', 'ENERGI TERBARUKAN', 'PANEL SURYA']),
+
+    # --- FOKUS PkM GRUP RISET (draft Renstra, Bab 6.1) -----------------------
+    ('P1', 3, ['DESA DIGITAL', 'SISTEM INFORMASI DESA', 'ADMINISTRASI DESA',
+               'PEMERINTAH DESA', 'APARAT DESA', 'KEAMANAN DATA', 'KEAMANAN SIBER',
+               'KEAMANAN DIGITAL', 'E-COMMERCE', 'MARKETPLACE', 'LAYANAN PUBLIK']),
+    ('P1', 2, ['LITERASI KEUANGAN', 'PENCATATAN KEUANGAN', 'LAPORAN KEUANGAN',
+               'SERTIFIKASI HALAL', 'LEGALITAS USAHA', 'NIB ', 'PERIZINAN']),
+    ('P2', 3, ['LITERASI DIGITAL', 'LITERASI SAINS', 'OLIMPIADE', 'SMA ', 'SMK ',
+               'SMAN', 'SMKN', 'MADRASAH', 'PESANTREN', 'SANTRI', 'PAUD', 'TAMAN KANAK',
+               'PELAJAR', 'MATEMATIKA', 'STATISTIKA', 'FISIKA', 'SAINS', 'ROBOTIK',
+               'CALISTUNG', 'BACA TULIS',
+               'MICROSOFT OFFICE', 'KOMPUTER']),
+    ('P3', 3, ['KESEHATAN', 'POSYANDU', 'PUSKESMAS', 'STUNTING', 'GIZI', 'LANSIA',
+               'SANITASI', 'AIR BERSIH', 'PENJERNIH', 'MITIGASI BENCANA', 'BENCANA',
+               'BANJIR', 'TANGGAP DARURAT', 'P3K', 'SMART FARMING', 'PERTANIAN',
+               'PERIKANAN', 'NELAYAN', 'TAMBAK', 'PETERNAK']),
+    ('P4', 3, ['PLTS', 'SURYA', 'ENERGI', 'LISTRIK', 'HEMAT ENERGI', 'POMPA AIR',
+               'INSTALASI LISTRIK', 'KENDARAAN LISTRIK']),
 ]
 
 # =============================================================================
@@ -368,7 +459,7 @@ ITK_RULES = [
 
     ('SV-PR', 3, ['KUALITAS UDARA', 'KUALITAS AIR', 'POLUSI', 'PERLINDUNGAN AIR']),
     ('SV-WA', 3, ['SAMPAH', 'TPS 3R', 'TEMPAT PEMBUANGAN AKHIR', 'LIMBAH',
-                  'KOMPOS']),
+                  'KOMPOS ', 'KOMPOSTING', 'PENGOMPOSAN']),
 
     ('PP1-EM', 3, ['ENERGI LISTRIK', 'ENERGI HIJAU', 'TURBIN ANGIN', 'ELECTRICITY',
                    'SAKELAR LISTRIK', 'SAKLAR LISTRIK', 'MONITORING DATA ENERGI']),
@@ -384,7 +475,7 @@ REFERENCES = {
         'outputFile': 'roadmap_mapping.json',
         'categoryLabel': 'Pilar Strategis',
         'reference': 'Roadmap Penelitian, PkM, dan Renstra FSTI ITK 2025-2029',
-        'referenceDoc': 'Roadmap_FSTI.pdf, Bab 4 (hal. 9-11)',
+        'referenceDoc': 'Roadmap FSTI versi draft selaras Renstra (2026), Bab 4 (hal. 10-12)',
         'validFrom': 2025,
         'validTo': 2029,
         'validityNote': ('Dokumen roadmap fakultas menyatakan PERIODE 2025-2029, dan '
@@ -396,11 +487,13 @@ REFERENCES = {
         'scope': ('Acuan tingkat FAKULTAS. Pembagian pilarnya berbeda dengan roadmap '
                   'tingkat institut, sehingga angka pada acuan ini tidak dapat '
                   'dibandingkan langsung dengan angka pada acuan ITK.'),
-        'keywordBasis': ('Dokumen roadmap fakultas hanya memuat uraian tiap pilar dan '
-                         'peran masing-masing program studi; dokumen ini TIDAK memuat '
-                         'daftar topik penelitian. Karena itu kata kunci yang dipakai '
-                         'untuk memetakan disusun sendiri oleh program studi dengan '
-                         'menurunkan uraian tersebut, jadi bukan kutipan dari dokumen.'),
+        'keywordBasis': ('Dokumen roadmap fakultas memuat uraian tiap pilar dan peran '
+                         'masing-masing program studi di dalamnya, tetapi TIDAK memuat '
+                         'daftar topik penelitian. Karena itu kata kunci pemetaan disusun '
+                         'dengan menurunkan uraian pilar dan peran prodi tersebut (misalnya '
+                         'peran Teknik Biomedis "wearable biosensor untuk telemedisin" '
+                         'menjadi kata kunci biosensor, wearable, telemedis), jadi bukan '
+                         'kutipan langsung dari dokumen.'),
         'categories': FSTI_CATEGORIES,
         'rules': FSTI_RULES,
         'abdimas': {
@@ -414,7 +507,9 @@ REFERENCES = {
                              'maupun pariwisata, sehingga kegiatan penguatan UMKM, pemasaran '
                              'digital, dan wisata dipetakan ke Pilar 1 sebagai transformasi '
                              'digital - sesuai uraian pilar tersebut yang mencakup manajemen '
-                             'proses bisnis bagi institusi pemerintah maupun korporasi.'),
+                             'proses bisnis bagi institusi pemerintah maupun korporasi. '
+                             'Kata kunci juga diturunkan dari fokus PkM tiap grup riset '
+                             '(desa digital, smart farming, PLTS, kesehatan, literasi digital).'),
         },
     },
     'ITK': {

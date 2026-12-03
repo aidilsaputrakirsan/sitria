@@ -226,7 +226,7 @@ const shortScope = computed(() => selectedProdi.value?.name || (selectedJurusan.
 const suggestions = computed(() => {
   const target = selectedProdi.value ? `Prodi ${selectedProdi.value.name}` : shortScope.value
   return [
-    { icon: 'roadmap', color: '#7c3aed', title: 'Arah riset ke depan', prompt: `Riset apa yang paling cocok dikembangkan ${target} untuk 3 tahun ke depan, selaras dengan roadmap FSTI? Sertakan alasan dan calon tim.` },
+    { icon: 'roadmap', color: '#0f766e', title: 'Posisi terhadap Roadmap FSTI', prompt: `Bagaimana posisi ${target} terhadap Roadmap FSTI 2025–2029 (capaian target luaran, sebaran pilar, tahap yang sedang berjalan)? Riset apa yang perlu diprioritaskan 3 tahun ke depan, dengan alasan dan calon tim.` },
     { icon: 'expert', color: '#4f46e5', title: 'Cari tim untuk hibah', prompt: `Siapa dosen di ${target} yang paling cocok membentuk tim hibah bertema smart city / IKN? Jelaskan rekam jejaknya.` },
     { icon: 'chart', color: '#2563eb', title: 'Bandingkan kinerja', prompt: selectedProdi.value ? `Bagaimana kinerja tridarma ${target} pada periode ini? Apa kekuatan dan kelemahannya dibanding jumlah dosennya?` : `Bandingkan kinerja penelitian, PkM, dan publikasi antar-prodi di ${target} dalam bentuk tabel, lalu beri catatan singkat.` },
     { icon: 'community', color: '#059669', title: 'Hilirisasi ke PkM', prompt: `Tema riset mana di ${target} yang belum diturunkan menjadi pengabdian masyarakat? Usulkan 3 ide PkM konkret.` },
