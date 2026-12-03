@@ -7,6 +7,11 @@ on:
     - cron: '0 1 */3 * *'
   workflow_dispatch:
 
+# actions: write dibutuhkan untuk langkah "Keep schedule enabled" di bawah.
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -16,3 +21,11 @@ jobs:
           curl -fsS "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/heartbeat?select=id" \
             -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
+
+      # GitHub mematikan jadwal workflow di repo publik setelah 60 hari tanpa commit.
+      # Mengaktifkan ulang workflow lewat API mengatur ulang hitungan itu, tanpa perlu commit.
+      - name: Keep schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
