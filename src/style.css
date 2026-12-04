@@ -34,6 +34,27 @@
   }
 }
 
+/* Tipografi tabel data: lebih lega & nyaman dibaca pimpinan/dosen (desktop & proyektor) */
+table {
+  font-size: 0.9375rem; /* 15px untuk isi & angka utama */
+  line-height: 1.45;
+}
+table thead th {
+  font-size: 0.78rem; /* ~12.5px */
+  letter-spacing: 0.02em;
+}
+table td {
+  font-variant-numeric: tabular-nums;
+}
+table td .text-\[10px\],
+table td .text-\[11px\] {
+  font-size: 0.75rem; /* minimal 12px agar sub-angka & keterangan tidak kekecilan */
+  line-height: 1.35;
+}
+table td .text-sm {
+  font-size: 0.9375rem; /* 15px konsisten dengan isi tabel */
+}
+
 /* Custom animations */
 @keyframes fadeIn {
   from {
@@ -354,13 +375,6 @@ html.dark .bg-sky-50\/10 { background-color: rgba(14, 165, 233, 0.04) !important
 html.dark .border-teal-200,
 html.dark .border-sky-200 {
   border-color: rgba(20, 184, 166, 0.32) !important;
-}
-
-/* Gradient hero tenang di Cari Pakar */
-html.dark .from-emerald-50 {
-  --tw-gradient-from: #13231f !important;
-  --tw-gradient-via: #161b22 !important;
-  --tw-gradient-to: #132126 !important;
 }
 
 /* SpotlightCard (KPI & kartu Per Darma) */

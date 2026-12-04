@@ -1,9 +1,8 @@
 <template>
   <div class="space-y-6">
-    <!-- KPI utama (Vue Bits: SpotlightCard + Counter) -->
+    <!-- KPI utama: fokus Penelitian & Publikasi -->
     <FadeContent :stagger="0.07" :duration="0.6" class-name="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard label="Penelitian" :value="stats.totalResearch" accent="#2563eb" hint="Judul unik tercatat di SINTA" />
-      <KpiCard label="Pengabdian" :value="stats.totalServices" accent="#059669" hint="Judul PkM unik tercatat di SINTA" />
       <KpiCard label="Artikel Terindeks" :value="stats.totalScopus + stats.totalSinta" accent="#4f46e5">
         <template #hint>
           <span class="font-semibold text-indigo-600">{{ stats.totalScopus }} Scopus</span> ·
@@ -11,6 +10,12 @@
         </template>
       </KpiCard>
       <KpiCard label="Sitasi" :value="stats.totalCitations" accent="#e11d48" hint="Kumulatif, Google Scholar via SINTA" />
+      <KpiCard label="HKI &amp; Buku" :value="stats.totalIpr + stats.totalBooks" accent="#d97706">
+        <template #hint>
+          <span class="font-semibold text-amber-700">{{ stats.totalIpr }} HKI</span> ·
+          <span class="font-semibold text-teal-700">{{ stats.totalBooks }} Buku</span> (kumulatif)
+        </template>
+      </KpiCard>
     </FadeContent>
 
     <!-- Sumber pelengkap: satu baris ringkas -->
@@ -94,16 +99,36 @@
 
     <!-- Tabel Detail -->
     <div class="card">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div class="flex flex-col">
-          <div class="flex items-center gap-3">
-            <h3 class="text-lg font-bold text-slate-800">Detail Performa Dosen</h3>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 class="text-lg font-bold text-slate-800">Performa Riset &amp; Publikasi per Dosen</h3>
             <span class="text-xs px-2 py-0.5 rounded-full font-medium" :class="isAllTime ? 'bg-slate-100 text-slate-600' : 'bg-green-100 text-green-700'">
               {{ periode.short }}
             </span>
-            <ExportButton label="Unduh Excel" :action="exportDetail" />
           </div>
-          <p class="text-sm text-slate-500">{{ isAllTime ? 'Data kumulatif keseluruhan karier' : 'Periode ' + periode.label + ' berlaku untuk Penelitian, Pengabdian, Scopus, SINTA' }} | Kolom "-" = tanpa kategori</p>
+          <p class="text-xs text-slate-500 mt-1">
+            {{ isAllTime ? 'Data kumulatif keseluruhan karier' : `Periode ${periode.short} berlaku untuk Penelitian, Scopus, & SINTA` }} · Sitasi, H-Index, HKI, &amp; Buku bersifat kumulatif.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Tingkat rincian kolom">
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1.5 transition-colors"
+              :class="!detailCols ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+              :aria-pressed="!detailCols"
+              @click="detailCols = false"
+            >Ringkas</button>
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1.5 transition-colors"
+              :class="detailCols ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+              :aria-pressed="detailCols"
+              @click="detailCols = true"
+            >Rincian Q1–S6</button>
+          </div>
+          <ExportButton label="Unduh Excel" :action="exportDetail" />
         </div>
       </div>
 
@@ -111,67 +136,70 @@
         <table class="w-full">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200">
-              <th class="sticky left-0 z-10 bg-slate-50 text-left py-4 px-4 font-bold text-slate-600 uppercase tracking-wider text-xs shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]" rowspan="2">
+              <th class="sticky left-0 z-10 bg-slate-50 text-left py-4 px-4 font-bold text-slate-600 uppercase tracking-wider text-xs shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]" :rowspan="detailCols ? 2 : 1">
                 <button @click="sortBy('name')" class="flex items-center gap-1 hover:text-slate-900 transition-colors">
                   Nama Dosen
                   <SortIcon :active="sortColumn === 'name'" :direction="sortDirection" />
                 </button>
               </th>
-              <th class="text-center py-3 px-2 font-bold text-blue-600 uppercase tracking-wider text-xs" rowspan="2">
+              <th class="text-center py-3 px-2 font-bold text-blue-600 uppercase tracking-wider text-xs" :rowspan="detailCols ? 2 : 1">
                 <button @click="sortBy('research')" class="flex items-center gap-1 justify-center w-full">
                   Penelitian
                   <SortIcon :active="sortColumn === 'research'" :direction="sortDirection" />
                 </button>
               </th>
-              <th class="text-center py-3 px-2 font-bold text-emerald-600 uppercase tracking-wider text-xs" rowspan="2">
-                <button @click="sortBy('services')" class="flex items-center gap-1 justify-center w-full">
-                  Pengabdian
-                  <SortIcon :active="sortColumn === 'services'" :direction="sortDirection" />
-                </button>
-              </th>
-              <th class="text-center py-3 px-2 font-bold text-orange-600 uppercase tracking-wider text-xs" rowspan="2">
-                <div class="flex items-center justify-center gap-1 group/tooltip relative">
-                  <button @click="sortBy('google')" class="flex items-center gap-1 justify-center">
+              <template v-if="!detailCols">
+                <th class="text-center py-3 px-3 font-bold text-indigo-600 uppercase tracking-wider text-xs border-l border-slate-200">
+                  <button @click="sortBy('scopus')" class="flex items-center gap-1 justify-center w-full">
+                    Scopus
+                    <SortIcon :active="sortColumn === 'scopus'" :direction="sortDirection" />
+                  </button>
+                </th>
+                <th class="text-center py-3 px-3 font-bold text-sky-600 uppercase tracking-wider text-xs">
+                  <button @click="sortBy('sinta')" class="flex items-center gap-1 justify-center w-full">
+                    SINTA
+                    <SortIcon :active="sortColumn === 'sinta'" :direction="sortDirection" />
+                  </button>
+                </th>
+              </template>
+              <template v-else>
+                <th class="text-center py-3 px-2 font-bold text-orange-600 uppercase tracking-wider text-xs" rowspan="2">
+                  <button @click="sortBy('google')" class="flex items-center gap-1 justify-center w-full">
                     G.Scholar
                     <SortIcon :active="sortColumn === 'google'" :direction="sortDirection" />
                   </button>
-                  <div class="hidden group-hover/tooltip:block absolute top-full left-1/2 -translate-x-1/2 mt-2 w-48 p-2 bg-slate-800 text-white text-[10px] font-medium rounded shadow-lg z-50 normal-case leading-tight text-center">
-                    Jumlah dokumen Google Scholar yang tersinkron di SINTA; bisa berbeda dengan profil Scholar terbaru.
-                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-800"></div>
-                  </div>
-                  <Icon name="info" class="w-3.5 h-3.5 text-orange-400 cursor-help" />
-                </div>
-              </th>
-              <th class="text-center py-2 px-2 font-bold text-indigo-600 uppercase tracking-wider text-xs border-l border-slate-200 bg-indigo-50/50" colspan="6">
-                Scopus (Internasional)
-              </th>
-              <th class="text-center py-2 px-2 font-bold text-sky-600 uppercase tracking-wider text-xs border-l border-slate-200 bg-sky-50/50" colspan="8">
-                SINTA (Nasional)
-              </th>
-              <th class="text-center py-3 px-2 font-bold text-rose-600 uppercase tracking-wider text-xs border-l border-slate-200" rowspan="2">
+                </th>
+                <th class="text-center py-2 px-2 font-bold text-indigo-600 uppercase tracking-wider text-xs border-l border-slate-200 bg-indigo-50/50" colspan="6">
+                  Scopus (Internasional)
+                </th>
+                <th class="text-center py-2 px-2 font-bold text-sky-600 uppercase tracking-wider text-xs border-l border-slate-200 bg-sky-50/50" colspan="8">
+                  SINTA (Nasional)
+                </th>
+              </template>
+              <th class="text-center py-3 px-2 font-bold text-rose-600 uppercase tracking-wider text-xs border-l border-slate-200" :rowspan="detailCols ? 2 : 1">
                 <button @click="sortBy('citations')" class="flex items-center gap-1 justify-center w-full">
                   Sitasi
                   <SortIcon :active="sortColumn === 'citations'" :direction="sortDirection" />
                 </button>
               </th>
-              <th class="text-center py-3 px-2 font-bold text-purple-600 uppercase tracking-wider text-xs" rowspan="2">
+              <th class="text-center py-3 px-2 font-bold text-purple-600 uppercase tracking-wider text-xs" :rowspan="detailCols ? 2 : 1">
                 <button @click="sortBy('hIndex')" class="flex items-center gap-1 justify-center w-full">
                   H-Index
                   <SortIcon :active="sortColumn === 'hIndex'" :direction="sortDirection" />
                 </button>
               </th>
-              <th class="text-center py-3 px-2 font-bold text-amber-600 uppercase tracking-wider text-xs" rowspan="2">
+              <th class="text-center py-3 px-2 font-bold text-amber-600 uppercase tracking-wider text-xs" :rowspan="detailCols ? 2 : 1">
                 <button @click="sortBy('ipr')" class="flex items-center gap-1 justify-center w-full">
-                  IPR
+                  HKI
                   <SortIcon :active="sortColumn === 'ipr'" :direction="sortDirection" />
                 </button>
               </th>
-              <th class="text-center py-3 px-2 font-bold text-teal-600 uppercase tracking-wider text-xs" rowspan="2">
+              <th class="text-center py-3 px-2 font-bold text-teal-600 uppercase tracking-wider text-xs" :rowspan="detailCols ? 2 : 1">
                 Buku
               </th>
-              <th class="text-center py-3 px-4 font-bold text-slate-500 uppercase tracking-wider text-xs" rowspan="2">Link</th>
+              <th class="text-center py-3 px-4 font-bold text-slate-500 uppercase tracking-wider text-xs" :rowspan="detailCols ? 2 : 1">SINTA</th>
             </tr>
-            <tr class="bg-slate-50/50 border-b border-slate-200">
+            <tr v-if="detailCols" class="bg-slate-50/50 border-b border-slate-200">
               <th class="text-center py-2 px-1.5 font-semibold text-indigo-800 text-[11px] border-l border-slate-200 bg-indigo-100/50 whitespace-nowrap">Q1</th>
               <th class="text-center py-2 px-1.5 font-semibold text-indigo-700 text-[11px] bg-indigo-50/50 whitespace-nowrap">Q2</th>
               <th class="text-center py-2 px-1.5 font-semibold text-indigo-600 text-[11px] bg-indigo-50/30 whitespace-nowrap">Q3</th>
@@ -207,101 +235,108 @@
                   {{ getFilteredResearchCount(lecturer) }}
                 </span>
               </td>
-              <td class="text-center py-3 px-2">
-                <span :class="[
-                  'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg font-bold text-sm border',
-                  !isAllTime ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                ]">
-                  {{ getFilteredServicesCount(lecturer) }}
-                </span>
-              </td>
-              <!-- Google Scholar & RAMA -->
-              <td class="text-center py-3 px-2">
-                <span :class="[
-                  'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg font-bold text-sm border',
-                  (lecturer.documents?.googlescholar?.total || 0) > 0 ? 'bg-orange-50 text-orange-700 border-orange-100' : 'bg-slate-50 text-slate-300 border-slate-100'
-                ]">
-                  {{ lecturer.documents?.googlescholar?.total || 0 }}
-                </span>
-              </td>
-              <!-- Scopus Q1-Q4 (with year filtering) -->
-              <td class="text-center py-3 px-1 border-l border-slate-100 bg-indigo-50/20">
-                <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q1 > 0 ? 'text-indigo-800' : 'text-slate-300']">
-                  {{ getFilteredScopusCounts(lecturer).q1 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1 bg-indigo-50/10">
-                <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q2 > 0 ? 'text-indigo-700' : 'text-slate-300']">
-                  {{ getFilteredScopusCounts(lecturer).q2 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q3 > 0 ? 'text-indigo-600' : 'text-slate-300']">
-                  {{ getFilteredScopusCounts(lecturer).q3 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q4 > 0 ? 'text-indigo-500' : 'text-slate-300']">
-                  {{ getFilteredScopusCounts(lecturer).q4 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).noq > 0 ? 'text-slate-500' : 'text-slate-300']">
-                  {{ getFilteredScopusCounts(lecturer).noq }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="[
-                  'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
-                  !isAllTime ? 'bg-indigo-200 text-indigo-800' : 'bg-indigo-100 text-indigo-700'
-                ]">
-                  {{ getFilteredScopusCounts(lecturer).total }}
-                </span>
-              </td>
-              <!-- SINTA S1-S6 (with year filtering) -->
-              <td class="text-center py-3 px-1 border-l border-slate-100 bg-sky-50/20">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s1 > 0 ? 'text-sky-800' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s1 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1 bg-sky-50/10">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s2 > 0 ? 'text-sky-700' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s2 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s3 > 0 ? 'text-sky-600' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s3 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s4 > 0 ? 'text-sky-500' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s4 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s5 > 0 ? 'text-sky-400' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s5 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s6 > 0 ? 'text-sky-300' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).s6 }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).unknown > 0 ? 'text-slate-500' : 'text-slate-300']">
-                  {{ getFilteredSintaCounts(lecturer).unknown }}
-                </span>
-              </td>
-              <td class="text-center py-3 px-1">
-                <span :class="[
-                  'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
-                  !isAllTime ? 'bg-sky-200 text-sky-800' : 'bg-sky-100 text-sky-700'
-                ]">
-                  {{ getFilteredSintaCounts(lecturer).total }}
-                </span>
-              </td>
+              <template v-if="!detailCols">
+                <td class="text-center py-3 px-3 border-l border-slate-100 tabular-nums">
+                  <span class="font-bold text-sm text-indigo-700">{{ getFilteredScopusCounts(lecturer).total }}</span>
+                  <span v-if="getFilteredScopusCounts(lecturer).q1 + getFilteredScopusCounts(lecturer).q2 > 0" class="block text-[11px] font-semibold text-slate-500">
+                    Q1–Q2: {{ getFilteredScopusCounts(lecturer).q1 + getFilteredScopusCounts(lecturer).q2 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-3 tabular-nums">
+                  <span class="font-bold text-sm text-sky-700">{{ getFilteredSintaCounts(lecturer).total }}</span>
+                  <span v-if="getFilteredSintaCounts(lecturer).s1 + getFilteredSintaCounts(lecturer).s2 > 0" class="block text-[11px] font-semibold text-slate-500">
+                    S1–S2: {{ getFilteredSintaCounts(lecturer).s1 + getFilteredSintaCounts(lecturer).s2 }}
+                  </span>
+                </td>
+              </template>
+              <template v-else>
+                <td class="text-center py-3 px-2">
+                  <span :class="[
+                    'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg font-bold text-sm border',
+                    (lecturer.documents?.googlescholar?.total || 0) > 0 ? 'bg-orange-50 text-orange-700 border-orange-100' : 'bg-slate-50 text-slate-300 border-slate-100'
+                  ]">
+                    {{ lecturer.documents?.googlescholar?.total || 0 }}
+                  </span>
+                </td>
+                <!-- Scopus Q1-Q4 (with year filtering) -->
+                <td class="text-center py-3 px-1 border-l border-slate-100 bg-indigo-50/20">
+                  <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q1 > 0 ? 'text-indigo-800' : 'text-slate-300']">
+                    {{ getFilteredScopusCounts(lecturer).q1 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1 bg-indigo-50/10">
+                  <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q2 > 0 ? 'text-indigo-700' : 'text-slate-300']">
+                    {{ getFilteredScopusCounts(lecturer).q2 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q3 > 0 ? 'text-indigo-600' : 'text-slate-300']">
+                    {{ getFilteredScopusCounts(lecturer).q3 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).q4 > 0 ? 'text-indigo-500' : 'text-slate-300']">
+                    {{ getFilteredScopusCounts(lecturer).q4 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredScopusCounts(lecturer).noq > 0 ? 'text-slate-500' : 'text-slate-300']">
+                    {{ getFilteredScopusCounts(lecturer).noq }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="[
+                    'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
+                    !isAllTime ? 'bg-indigo-200 text-indigo-800' : 'bg-indigo-100 text-indigo-700'
+                  ]">
+                    {{ getFilteredScopusCounts(lecturer).total }}
+                  </span>
+                </td>
+                <!-- SINTA S1-S6 (with year filtering) -->
+                <td class="text-center py-3 px-1 border-l border-slate-100 bg-sky-50/20">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s1 > 0 ? 'text-sky-800' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s1 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1 bg-sky-50/10">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s2 > 0 ? 'text-sky-700' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s2 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s3 > 0 ? 'text-sky-600' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s3 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s4 > 0 ? 'text-sky-500' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s4 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s5 > 0 ? 'text-sky-400' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s5 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).s6 > 0 ? 'text-sky-300' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).s6 }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="['font-bold text-sm', getFilteredSintaCounts(lecturer).unknown > 0 ? 'text-slate-500' : 'text-slate-300']">
+                    {{ getFilteredSintaCounts(lecturer).unknown }}
+                  </span>
+                </td>
+                <td class="text-center py-3 px-1">
+                  <span :class="[
+                    'inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded font-bold text-xs',
+                    !isAllTime ? 'bg-sky-200 text-sky-800' : 'bg-sky-100 text-sky-700'
+                  ]">
+                    {{ getFilteredSintaCounts(lecturer).total }}
+                  </span>
+                </td>
+              </template>
               <!-- Sitasi -->
               <td class="text-center py-3 px-2 border-l border-slate-100">
                 <span class="font-bold text-rose-700 text-sm">{{ lecturer.stats?.citations || 0 }}</span>
@@ -332,7 +367,8 @@
                 <a
                   :href="`https://sinta.kemdiktisaintek.go.id/authors/profile/${lecturer.sintaId}`"
                   target="_blank"
-                  class="text-slate-300 hover:text-green-600 transition-colors"
+                  :aria-label="`Buka profil SINTA ${lecturer.name}`"
+                  class="text-slate-400 hover:text-green-600 transition-colors"
                 >
                   <Icon name="external" class="w-5 h-5 mx-auto" />
                 </a>
@@ -342,24 +378,35 @@
           <!-- Footer totals -->
           <tfoot class="bg-slate-100 border-t-2 border-slate-300">
             <tr class="font-bold">
-              <td class="py-4 px-4 text-slate-700 text-sm">TOTAL</td>
+              <td class="sticky left-0 z-10 bg-slate-100 py-4 px-4 text-slate-700 text-sm">TOTAL</td>
               <td class="text-center py-4 px-2 text-blue-700 text-sm">{{ filteredTotalResearch }}</td>
-              <td class="text-center py-4 px-2 text-emerald-700 text-sm">{{ filteredTotalServices }}</td>
-              <td class="text-center py-4 px-2 text-orange-700 text-sm">{{ stats.totalGoogle }}</td>
-              <td class="text-center py-4 px-1 border-l border-slate-200 text-indigo-800 text-sm">{{ filteredScopusTotals.q1 }}</td>
-              <td class="text-center py-4 px-1 text-indigo-700 text-sm">{{ filteredScopusTotals.q2 }}</td>
-              <td class="text-center py-4 px-1 text-indigo-600 text-sm">{{ filteredScopusTotals.q3 }}</td>
-              <td class="text-center py-4 px-1 text-indigo-500 text-sm">{{ filteredScopusTotals.q4 }}</td>
-              <td class="text-center py-4 px-1 text-slate-500 text-sm">{{ filteredScopusTotals.noq }}</td>
-              <td class="text-center py-4 px-1 text-indigo-700 text-sm bg-indigo-100 rounded">{{ filteredScopusTotals.total }}</td>
-              <td class="text-center py-4 px-1 border-l border-slate-200 text-sky-800 text-sm">{{ filteredSintaTotals.s1 }}</td>
-              <td class="text-center py-4 px-1 text-sky-700 text-sm">{{ filteredSintaTotals.s2 }}</td>
-              <td class="text-center py-4 px-1 text-sky-600 text-sm">{{ filteredSintaTotals.s3 }}</td>
-              <td class="text-center py-4 px-1 text-sky-500 text-sm">{{ filteredSintaTotals.s4 }}</td>
-              <td class="text-center py-4 px-1 text-sky-400 text-sm">{{ filteredSintaTotals.s5 }}</td>
-              <td class="text-center py-4 px-1 text-sky-300 text-sm">{{ filteredSintaTotals.s6 }}</td>
-              <td class="text-center py-4 px-1 text-slate-500 text-sm">{{ filteredSintaTotals.unknown }}</td>
-              <td class="text-center py-4 px-1 text-sky-700 text-sm bg-sky-100 rounded">{{ filteredSintaTotals.total }}</td>
+              <template v-if="!detailCols">
+                <td class="text-center py-4 px-3 border-l border-slate-200 text-indigo-700 text-sm">
+                  {{ filteredScopusTotals.total }}
+                  <span class="block text-[11px] font-medium text-slate-500">Q1–Q2: {{ filteredScopusTotals.q1 + filteredScopusTotals.q2 }}</span>
+                </td>
+                <td class="text-center py-4 px-3 text-sky-700 text-sm">
+                  {{ filteredSintaTotals.total }}
+                  <span class="block text-[11px] font-medium text-slate-500">S1–S2: {{ filteredSintaTotals.s1 + filteredSintaTotals.s2 }}</span>
+                </td>
+              </template>
+              <template v-else>
+                <td class="text-center py-4 px-2 text-orange-700 text-sm">{{ stats.totalGoogle }}</td>
+                <td class="text-center py-4 px-1 border-l border-slate-200 text-indigo-800 text-sm">{{ filteredScopusTotals.q1 }}</td>
+                <td class="text-center py-4 px-1 text-indigo-700 text-sm">{{ filteredScopusTotals.q2 }}</td>
+                <td class="text-center py-4 px-1 text-indigo-600 text-sm">{{ filteredScopusTotals.q3 }}</td>
+                <td class="text-center py-4 px-1 text-indigo-500 text-sm">{{ filteredScopusTotals.q4 }}</td>
+                <td class="text-center py-4 px-1 text-slate-500 text-sm">{{ filteredScopusTotals.noq }}</td>
+                <td class="text-center py-4 px-1 text-indigo-700 text-sm bg-indigo-100 rounded">{{ filteredScopusTotals.total }}</td>
+                <td class="text-center py-4 px-1 border-l border-slate-200 text-sky-800 text-sm">{{ filteredSintaTotals.s1 }}</td>
+                <td class="text-center py-4 px-1 text-sky-700 text-sm">{{ filteredSintaTotals.s2 }}</td>
+                <td class="text-center py-4 px-1 text-sky-600 text-sm">{{ filteredSintaTotals.s3 }}</td>
+                <td class="text-center py-4 px-1 text-sky-500 text-sm">{{ filteredSintaTotals.s4 }}</td>
+                <td class="text-center py-4 px-1 text-sky-400 text-sm">{{ filteredSintaTotals.s5 }}</td>
+                <td class="text-center py-4 px-1 text-sky-300 text-sm">{{ filteredSintaTotals.s6 }}</td>
+                <td class="text-center py-4 px-1 text-slate-500 text-sm">{{ filteredSintaTotals.unknown }}</td>
+                <td class="text-center py-4 px-1 text-sky-700 text-sm bg-sky-100 rounded">{{ filteredSintaTotals.total }}</td>
+              </template>
               <td class="text-center py-4 px-2 border-l border-slate-200 text-rose-700 text-sm">{{ stats.totalCitations }}</td>
               <td class="text-center py-4 px-2 text-purple-700 text-sm" title="h-index tidak bisa dijumlahkan; yang ditampilkan median (angka besar) dan rata-rata dosen">
                 <span class="block">{{ hIndexSummary.median }}</span>
@@ -428,6 +475,7 @@ export default {
     return {
       sortColumn: 'scopus',
       sortDirection: 'desc',
+      detailCols: false,
     };
   },
   computed: {

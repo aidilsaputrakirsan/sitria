@@ -1,7 +1,8 @@
 <template>
-  <!-- Filter global: berlaku di semua menu & tersimpan di URL -->
+  <!-- Filter global: menempel rapi di bagian atas area konten (docked topbar) -->
   <div v-if="show.scope || show.periode" class="gf" :class="{ 'is-stuck': stuck }">
-    <div class="gf-bar flex flex-wrap items-center gap-2 rounded-2xl border px-2 py-2">
+    <div class="gf-bar relative border-b px-4 md:px-8 py-2">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-2">
       <!-- Cakupan -->
       <label
         v-if="show.scope"
@@ -83,6 +84,7 @@
         </button>
       </div>
 
+      </div>
       <!-- Progres baca halaman -->
       <span class="gf-progress" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true" />
     </div>
@@ -172,28 +174,18 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* ——— Bar ——— */
+/* ——— Bar (docked topbar, tidak mengambang/menutupi konten) ——— */
 .gf-bar {
   position: relative;
   overflow: hidden;
   border-color: rgb(226 232 240);
-  background: rgb(255 255 255 / .92);
-  box-shadow: 0 1px 2px rgb(15 23 42 / .04);
+  background: rgb(255 255 255 / .96);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: background .3s ease, box-shadow .3s ease, border-color .3s ease, padding .3s ease;
+  transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
-/* Saat di-scroll: kaca lebih tebal, bayangan lembut, garis aksen di atas */
 .is-stuck .gf-bar {
-  padding-top: .375rem;
-  padding-bottom: .375rem;
-  background:
-    linear-gradient(90deg, rgb(37 99 235 / .06), rgb(8 145 178 / .04) 45%, rgb(255 255 255 / 0) 80%),
-    rgb(255 255 255 / .78);
-  border-color: rgb(191 219 254 / .9);
-  box-shadow: 0 10px 30px -12px rgb(15 23 42 / .18), 0 2px 6px -2px rgb(15 23 42 / .06);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 4px 16px -8px rgb(15 23 42 / .12);
 }
 
 /* ——— Chip pemilih (select asli transparan di atasnya → tetap aksesibel & native di HP) ——— */
@@ -312,13 +304,13 @@ onBeforeUnmount(() => {
 <style>
 html.dark .gf .gf-bar {
   border-color: #2a303c !important;
-  background: rgba(22, 27, 34, 0.92) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+  background: rgba(22, 27, 34, 0.96) !important;
+  box-shadow: none !important;
 }
 html.dark .gf.is-stuck .gf-bar {
-  background: rgba(22, 27, 34, 0.92) !important;
-  border-color: rgba(59, 130, 246, 0.4) !important;
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.7) !important;
+  background: rgba(22, 27, 34, 0.96) !important;
+  border-color: #2a303c !important;
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.6) !important;
 }
 html.dark .gf .gf-chip:hover { background: #1f242d !important; }
 html.dark .gf .gf-k { color: #8b949e !important; }

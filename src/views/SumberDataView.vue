@@ -5,6 +5,9 @@
       description="Dari mana setiap angka di SITRIA berasal, kapan terakhir diperbarui, dan ke mana harus memperbaiki bila ada yang keliru."
     />
 
+    <!-- Flowchart Probis Live & Interaktif -->
+    <DataFlowDiagram />
+
     <!-- Aturan singkat -->
     <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
@@ -58,6 +61,7 @@
 <script setup>
 import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
+import DataFlowDiagram from '../components/DataFlowDiagram.vue'
 
 const sources = [
   {

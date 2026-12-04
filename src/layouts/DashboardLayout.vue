@@ -139,13 +139,13 @@
          </div>
       </div>
 
+      <!-- Global Filter Topbar (menempel rapi di atas area scroll, tidak menutupi konten) -->
+      <GlobalFilters class="shrink-0 z-20" />
+
       <!-- Content -->
       <!-- id dipakai Vue Bits FadeContent (GSAP ScrollTrigger) sebagai scroller -->
-      <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-8 md:pt-10 scroll-smooth">
+      <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:px-8 md:py-6 scroll-smooth">
         <div id="konten" tabindex="-1" class="max-w-7xl mx-auto w-full focus:outline-none">
-           <div class="sticky top-0 z-20 -mt-2 mb-4 pt-2">
-             <GlobalFilters />
-           </div>
            <router-view v-slot="{ Component }">
             <transition 
               name="page" 

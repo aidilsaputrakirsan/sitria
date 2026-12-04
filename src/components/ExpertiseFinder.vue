@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Hero pencarian tenang & fokus -->
-    <section class="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-50/60 p-6 shadow-sm md:p-8">
+    <section class="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-teal-50/60 dark:from-[#13231f] dark:via-[#161b22] dark:to-[#132126] p-6 shadow-sm md:p-8">
       <div class="max-w-3xl">
         <h2 class="font-display text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">Cari Pakar &amp; Pembimbing</h2>
         <p class="mt-2 text-sm text-slate-600 md:text-base">

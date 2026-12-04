@@ -1,20 +1,37 @@
 <template>
   <div class="space-y-6">
     <!-- Toolbar filter (judul halaman sudah ada di PageHeader + tab) -->
-    <div class="sticky top-[60px] z-10 -mx-1 px-1 py-1">
+    <div class="sticky top-0 z-10 -mx-1 px-1 py-1">
       <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur">
         <div class="relative flex-1 min-w-[220px]">
           <input
             v-model="searchQuery"
             type="search"
-            placeholder="Cari judul atau nama dosen..."
+            placeholder="Cari judul, skema, atau nama dosen..."
+            aria-label="Cari karya"
             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 pl-10 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
           />
           <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
         </div>
-        <span class="text-xs text-slate-500">{{ scopeLabel }} · {{ periode.short }}</span>
+        <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Mode tampilan">
+          <button
+            type="button"
+            class="rounded-lg px-2.5 py-1.5 transition-colors"
+            :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+            :aria-pressed="viewMode === 'table'"
+            @click="viewMode = 'table'"
+          >Tabel</button>
+          <button
+            type="button"
+            class="rounded-lg px-2.5 py-1.5 transition-colors"
+            :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+            :aria-pressed="viewMode === 'cards'"
+            @click="viewMode = 'cards'"
+          >Kartu</button>
+        </div>
+        <span class="hidden sm:inline text-xs text-slate-500">{{ scopeLabel }} · {{ periode.short }}</span>
         <ExportButton :label="`Unduh ${filteredItems.length} karya`" :action="exportItems" />
       </div>
     </div>
@@ -70,8 +87,82 @@
       </button>
     </div>
 
-    <!-- Content Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Content: Table View (Default) -->
+    <div v-if="viewMode === 'table' && visibleItems.length" class="card !p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-600">
+              <th class="w-20 px-4 py-3">
+                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('year')">
+                  Tahun <span class="text-[10px]">{{ sortMark('year') }}</span>
+                </button>
+              </th>
+              <th class="px-4 py-3">
+                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('title')">
+                  {{ isGrantTab ? 'Judul & Skema' : 'Judul & Keterangan' }} <span class="text-[10px]">{{ sortMark('title') }}</span>
+                </button>
+              </th>
+              <th class="w-56 px-4 py-3">
+                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('author')">
+                  Dosen &amp; Prodi <span class="text-[10px]">{{ sortMark('author') }}</span>
+                </button>
+              </th>
+              <th v-if="isGrantTab" class="w-36 px-4 py-3 text-right">
+                <button type="button" class="inline-flex items-center justify-end gap-1 hover:text-slate-900" @click="toggleSort('funding')">
+                  Dana <span class="text-[10px]">{{ sortMark('funding') }}</span>
+                </button>
+              </th>
+              <th v-else class="w-32 px-4 py-3">Kategori</th>
+              <th class="w-20 px-4 py-3 text-right">Detail</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr
+              v-for="(item, index) in visibleItems"
+              :key="`${item.type}-${index}`"
+              class="cursor-pointer transition-colors hover:bg-slate-50"
+              @click="openModal(item)"
+            >
+              <td class="px-4 py-3 align-top font-semibold tabular-nums text-slate-700">
+                {{ item.year || '–' }}
+              </td>
+              <td class="px-4 py-3 align-top">
+                <p class="font-semibold leading-snug text-slate-800 line-clamp-2">{{ item.title }}</p>
+                <p v-if="itemSubline(item)" class="mt-1 text-xs text-slate-500 line-clamp-1">{{ itemSubline(item) }}</p>
+              </td>
+              <td class="px-4 py-3 align-top">
+                <router-link
+                  v-if="item.sintaId"
+                  :to="{ name: 'DosenProfil', params: { sintaId: String(item.sintaId) } }"
+                  class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
+                  @click.stop
+                >{{ item.author }}</router-link>
+                <span v-else class="font-medium text-slate-800">{{ item.author }}</span>
+                <p class="text-xs text-slate-500">{{ item.prodi }}</p>
+              </td>
+              <td v-if="isGrantTab" class="px-4 py-3 align-top text-right tabular-nums">
+                <span v-if="item.raw?.fundingAmount" class="font-semibold text-slate-800">{{ formatCurrencyShort(item.raw.fundingAmount) }}</span>
+                <span v-else class="text-slate-400">–</span>
+              </td>
+              <td v-else class="px-4 py-3 align-top">
+                <span :class="getBadgeClass(item)">{{ getBadgeText(item) }}</span>
+              </td>
+              <td class="px-4 py-3 align-top text-right">
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  @click.stop="openModal(item)"
+                >Lihat</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Content: Card Grid (Optional) -->
+    <div v-else-if="visibleItems.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <article
         v-for="(item, index) in visibleItems"
         :key="`${item.type}-${index}`"
@@ -324,6 +415,7 @@ import {
 } from 'chart.js';
 import { prodiRegistry, prodiList } from '../data/prodi/index.js';
 import { useFilters } from '../composables/useFilters.js';
+import { formatCurrencyShort } from '../utils/format.js';
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js';
 import ExportButton from './ui/ExportButton.vue';
 
@@ -369,6 +461,9 @@ export default {
   data() {
     return {
       activeTab: this.initialTab,
+      viewMode: 'table',
+      sortKey: 'year',
+      sortDir: 'desc',
       searchQuery: '',
       selectedItem: null,
       PAGE_SIZE,
@@ -681,8 +776,12 @@ export default {
       return [...years].sort((a, b) => b - a);
     },
 
+    isGrantTab() {
+      return ['research', 'services'].includes(this.activeTab);
+    },
+
     filteredItems() {
-      return this.allItems.filter(item => {
+      const list = this.allItems.filter(item => {
         // Filter by tab/type
         if (item.type !== this.activeTab) return false;
 
@@ -697,10 +796,21 @@ export default {
           const query = this.searchQuery.toLowerCase();
           const matchTitle = item.title?.toLowerCase().includes(query);
           const matchAuthor = item.author?.toLowerCase().includes(query);
-          if (!matchTitle && !matchAuthor) return false;
+          const matchScheme = item.raw?.grantType?.toLowerCase().includes(query);
+          const matchProdi = item.prodi?.toLowerCase().includes(query);
+          if (!matchTitle && !matchAuthor && !matchScheme && !matchProdi) return false;
         }
 
         return true;
+      });
+
+      const dir = this.sortDir === 'asc' ? 1 : -1;
+      const k = this.sortKey;
+      return [...list].sort((a, b) => {
+        if (k === 'title') return (a.title || '').localeCompare(b.title || '') * dir;
+        if (k === 'author') return (a.author || '').localeCompare(b.author || '') * dir;
+        if (k === 'funding') return ((a.raw?.fundingAmount || 0) - (b.raw?.fundingAmount || 0)) * dir;
+        return ((parseInt(a.year) || 0) - (parseInt(b.year) || 0)) * dir;
       });
     },
     // Render bertahap agar ratusan kartu tidak dimuat sekaligus
@@ -718,6 +828,30 @@ export default {
   },
 
   methods: {
+    formatCurrencyShort,
+    toggleSort(key) {
+      if (this.sortKey === key) this.sortDir = this.sortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        this.sortKey = key;
+        this.sortDir = (key === 'title' || key === 'author') ? 'asc' : 'desc';
+      }
+    },
+    sortMark(key) {
+      if (this.sortKey !== key) return '';
+      return this.sortDir === 'desc' ? '▼' : '▲';
+    },
+    itemSubline(item) {
+      if (item.type === 'research' || item.type === 'services') {
+        return [item.raw?.grantType, item.raw?.source].filter(Boolean).join(' · ');
+      }
+      if (item.type === 'books') {
+        return [item.raw?.publisher, item.raw?.isbn ? `ISBN ${item.raw.isbn}` : ''].filter(Boolean).join(' · ');
+      }
+      if (item.type === 'ipr') {
+        return [item.raw?.category, item.raw?.registrationNumber].filter(Boolean).join(' · ');
+      }
+      return item.raw?.journal || item.q || '';
+    },
     async exportItems() {
       const tab = this.tabs.find(t => t.key === this.activeTab)?.label || this.activeTab;
       const rows = this.filteredItems.map((it, i) => ({

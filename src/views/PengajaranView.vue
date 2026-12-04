@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <PageHeader
       title="Pengajaran"
-      description="Mata kuliah diampu, riwayat pendidikan, HKI, dan bimbingan tugas akhir per dosen."
+      description="Mata kuliah diampu dan bimbingan tugas akhir per dosen (PDDikti & Repository ITK)."
       :meta="meta"
     >
       <template v-if="data" #actions>
@@ -118,18 +118,25 @@
             </div>
           </div>
 
-          <!-- Sub-tabs -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm inline-flex gap-1">
-            <button
-              v-for="t in subTabs"
-              :key="t.key"
-              @click="activeSubTab = t.key"
-              class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2"
-              :class="activeSubTab === t.key ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'"
-            >
-              <span>{{ t.label }}</span>
-              <span class="text-[11px] font-bold px-1.5 rounded-full" :class="activeSubTab === t.key ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'">{{ t.count }}</span>
-            </button>
+          <!-- Sub-tabs: khusus Mata Kuliah & Bimbingan TA -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm inline-flex gap-1">
+              <button
+                v-for="t in subTabs"
+                :key="t.key"
+                @click="activeSubTab = t.key"
+                class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2"
+                :class="activeSubTab === t.key ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'"
+              >
+                <span>{{ t.label }}</span>
+                <span class="text-[11px] font-bold px-1.5 rounded-full" :class="activeSubTab === t.key ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'">{{ t.count }}</span>
+              </button>
+            </div>
+            <router-link
+              v-if="selectedSintaId"
+              :to="{ name: 'DosenProfil', params: { sintaId: selectedSintaId } }"
+              class="text-xs font-medium text-slate-500 hover:text-blue-700"
+            >Riwayat pendidikan &amp; HKI ada di Profil Dosen →</router-link>
           </div>
 
           <!-- Mata Kuliah -->
@@ -151,44 +158,6 @@
                     <p class="text-sm font-semibold text-slate-800 truncate">{{ c.nama_matkul }}</p>
                     <p class="text-[11px] text-slate-500 truncate">{{ c.kode_matkul }}</p>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pendidikan -->
-          <div v-if="activeSubTab === 'pendidikan'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div v-if="!selected.studyHistory?.length" class="text-sm text-slate-500 text-center py-6">
-              Belum ada data pendidikan.
-            </div>
-            <div v-else class="relative pl-6 space-y-5">
-              <div class="absolute left-2 top-2 bottom-2 w-px bg-slate-200"></div>
-              <div v-for="(s, i) in sortedStudy" :key="i" class="relative">
-                <span class="absolute -left-[18px] top-1.5 w-3 h-3 rounded-full bg-blue-500 border-2 border-white shadow"></span>
-                <p class="text-sm font-bold text-slate-800">{{ s.jenjang }} — {{ s.nama_prodi }}</p>
-                <p class="text-xs text-slate-500 mt-0.5">{{ s.nama_pt }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">
-                  {{ s.tahun_masuk || '—' }} – {{ s.tahun_lulus || 'sekarang' }}
-                  <span v-if="s.gelar_akademik"> · {{ s.gelar_akademik }}</span>
-                  <span v-if="s.singkatan_gelar"> ({{ s.singkatan_gelar }})</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- HKI -->
-          <div v-if="activeSubTab === 'hki'" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <div v-if="!selected.paten?.length" class="text-sm text-slate-500 text-center py-6">
-              Belum ada HKI tercatat.
-            </div>
-            <div v-else class="space-y-2">
-              <div v-for="(h, i) in sortedPaten" :key="i" class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
-                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full shrink-0 mt-0.5">
-                  {{ h.tahun_kegiatan || '—' }}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold text-slate-800">{{ h.judul_kegiatan }}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">{{ h.jenis_kegiatan }}</p>
                 </div>
               </div>
             </div>
@@ -404,8 +373,6 @@ function barHeight(value, byYear) {
 
 const subTabs = computed(() => [
   { key: 'matkul', label: 'Mata Kuliah', count: selected.value?.stats?.totalUniqueCourses || 0 },
-  { key: 'pendidikan', label: 'Pendidikan', count: selected.value?.studyHistory?.length || 0 },
-  { key: 'hki', label: 'HKI / Paten', count: selected.value?.paten?.length || 0 },
   { key: 'bimbingan', label: 'Bimbingan TA', count: supervisionFor(selected.value)?.totalSupervised || 0 },
 ])
 
@@ -414,12 +381,12 @@ const summary = computed(() => {
   const lecs = data.value.lecturers
   const totalClasses = lecs.reduce((s, l) => s + (l.stats?.totalClassesTaught || 0), 0)
   const totalUnique = new Set(lecs.flatMap(l => l.teachingHistory?.map(t => t.kode_matkul) || [])).size
-  const totalPaten = lecs.reduce((s, l) => s + (l.stats?.totalPaten || 0), 0)
+  const totalTa = (supervisionData.value?.lecturers || []).reduce((s, l) => s + (l.totalSupervised || 0), 0)
   return [
     { label: 'Dosen', value: lecs.length, hint: 'Tercatat di PDDikti' },
     { label: 'Mata Kuliah Unik', value: totalUnique, hint: 'Gabungan seluruh dosen' },
     { label: 'Total Kelas', value: totalClasses, hint: 'Lintas semester' },
-    { label: 'HKI / Paten', value: totalPaten, hint: 'Akumulasi' },
+    { label: 'Bimbingan / Uji TA', value: totalTa, hint: 'Repository ITK (kumulatif)' },
   ]
 })
 
