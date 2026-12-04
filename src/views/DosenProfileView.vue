@@ -25,7 +25,15 @@
           </div>
         </div>
         <div class="flex flex-col items-start gap-2 md:items-end">
-          <ExportButton primary label="Unduh profil (Excel)" :action="exportProfile" />
+          <div class="flex flex-wrap items-center gap-2">
+            <router-link
+              :to="{ name: 'Asisten', query: { prodi: lec.prodi.slug, q: `Ringkas rekam jejak tridarma ${lec.name} (${lec.prodi.name}) dan sarankan potensi topik hibah serta calon mitra kolaborasi di FSTI.` } }"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-violet-200 hover:text-violet-700"
+            >
+              <Icon name="brain" class="h-4 w-4" /> Tanya TRIA
+            </router-link>
+            <ExportButton primary label="Unduh profil (Excel)" :action="exportProfile" />
+          </div>
           <p class="text-xs text-slate-500">{{ meta }}</p>
         </div>
       </section>
@@ -118,52 +126,60 @@
           </li>
         </ul>
 
-        <ul v-else-if="tab === 'pubs'" class="divide-y divide-slate-100">
-          <li v-for="p in pubs" :key="p.src + p.title + p.year" class="flex gap-3 py-3">
-            <span class="h-fit shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold" :class="p.src === 'Scopus' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'">{{ p.src }} {{ p.rank }}</span>
-            <div>
-              <p class="text-sm font-medium text-slate-800">{{ p.title }}</p>
-              <p class="mt-0.5 text-xs text-slate-500">{{ p.year }}</p>
+        <div v-else-if="tab === 'pubs'">
+          <!-- Info OpenAlex & filter sumber publikasi -->
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter sumber publikasi">
+              <button
+                v-for="c in pubFilterChips"
+                :key="c.key"
+                type="button"
+                class="rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors"
+                :class="pubFilter === c.key ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'"
+                :aria-pressed="pubFilter === c.key"
+                @click="pubFilter = c.key"
+              >
+                {{ c.label }} <span class="tabular-nums opacity-80">{{ c.count }}</span>
+              </button>
             </div>
-          </li>
-        </ul>
-
-        <div v-else-if="tab === 'allworks'">
-          <p v-if="!workMatch" class="text-sm text-slate-500">Data publikasi gabungan belum tersedia untuk prodi dosen ini.</p>
-          <template v-else>
-            <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
-              <span v-if="workMatch.confidence === 'nama'" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 font-semibold text-amber-800">
-                <Icon name="info" class="h-3.5 w-3.5" /> Akun OpenAlex dicocokkan dari nama lengkap (belum ada judul yang sama di SINTA)
+            <div v-if="workMatch" class="flex flex-wrap items-center gap-2 text-xs">
+              <span v-if="workMatch.confidence === 'nama'" class="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 font-semibold text-amber-800">
+                <Icon name="info" class="h-3.5 w-3.5" /> OpenAlex dicocokkan dari nama
               </span>
-              <span v-else-if="!workMatch.openalexIds?.length" class="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">Akun OpenAlex belum ditemukan</span>
               <a v-for="id in workMatch.openalexIds || []" :key="id" :href="`https://openalex.org/authors/${id}`" target="_blank" rel="noopener"
                  class="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-violet-700 hover:bg-violet-50">
                 OpenAlex {{ id }} <Icon name="external" class="h-3.5 w-3.5" />
               </a>
-              <span v-if="onlyOaCount" class="text-slate-500">· {{ onlyOaCount }} karya belum tercatat di SINTA</span>
             </div>
-            <ul class="divide-y divide-slate-100">
-              <li v-for="w in allWorks" :key="w.doi || w.title + w.year" class="flex items-start gap-3 py-3">
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium text-slate-800">{{ w.title }}</p>
-                  <p class="mt-0.5 text-xs text-slate-500">
-                    {{ w.year || 'Tanpa tahun' }}<template v-if="w.venue"> · <span class="italic">{{ w.venue }}</span></template>
-                  </p>
-                  <div class="mt-1.5 flex flex-wrap gap-1.5">
-                    <span v-for="src in w.sources" :key="src" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold" :class="SRC_STYLE[src].cls">{{ SRC_STYLE[src].label }}</span>
-                    <span v-if="w.openAccess && w.openAccess !== 'closed'" class="rounded-md bg-cyan-50 px-1.5 py-0.5 text-[11px] font-semibold text-cyan-800">Open access</span>
-                  </div>
+          </div>
+
+          <p v-if="pubFilter === 'onlyOa' && onlyOaCount" class="mb-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+            <Icon name="info" class="mt-0.5 h-4 w-4 shrink-0" />
+            Karya berikut terindeks OpenAlex berafiliasi ITK namun belum muncul di profil SINTA dosen. Sinkronkan profil SINTA agar ikut terhitung pada akreditasi.
+          </p>
+
+          <ul v-if="filteredPubs.length" class="divide-y divide-slate-100">
+            <li v-for="w in filteredPubs" :key="w.doi || w.title + w.year + (w.rank || '')" class="flex items-start gap-3 py-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-slate-800">{{ w.title }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  {{ w.year || 'Tanpa tahun' }}<template v-if="w.venue"> · <span class="italic">{{ w.venue }}</span></template>
+                </p>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                  <span v-for="src in w.sources" :key="src" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold" :class="SRC_STYLE[src]?.cls || 'bg-slate-100 text-slate-700'">{{ SRC_STYLE[src]?.label || src }}</span>
+                  <span v-if="w.rank" class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">{{ w.rank }}</span>
+                  <span v-if="w.openAccess && w.openAccess !== 'closed'" class="rounded-md bg-cyan-50 px-1.5 py-0.5 text-[11px] font-semibold text-cyan-800">Open access</span>
                 </div>
-                <div class="flex shrink-0 flex-col items-end gap-1">
-                  <span v-if="w.citedByOpenAlex" class="text-xs font-bold tabular-nums text-slate-700">{{ w.citedByOpenAlex }} <span class="font-medium text-slate-500">sitasi</span></span>
-                  <a v-if="w.doi" :href="`https://doi.org/${w.doi}`" target="_blank" rel="noopener" :aria-label="`Buka DOI ${w.doi}`"
-                     class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
-                    DOI <Icon name="external" class="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </li>
-            </ul>
-          </template>
+              </div>
+              <div class="flex shrink-0 flex-col items-end gap-1">
+                <span v-if="w.citedByOpenAlex" class="text-xs font-bold tabular-nums text-slate-700">{{ w.citedByOpenAlex }} <span class="font-medium text-slate-500">sitasi</span></span>
+                <a v-if="w.doi" :href="`https://doi.org/${w.doi}`" target="_blank" rel="noopener" :aria-label="`Buka DOI ${w.doi}`"
+                   class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                  DOI <Icon name="external" class="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </li>
+          </ul>
         </div>
 
         <div v-else-if="tab === 'teach'">
@@ -336,13 +352,47 @@ const checks = computed(() => {
   return out
 })
 
+const pubFilter = ref('all')
+const unifiedPubs = computed(() => {
+  if (workMatch.value) {
+    return allWorks.value.map(w => ({
+      ...w,
+      rank: (w.categories || []).find(c => /Q\d|S\d/.test(c))?.replace('Scopus ', '').replace('SINTA ', '') || '',
+    }))
+  }
+  return pubs.value.map(p => ({
+    title: p.title,
+    year: p.year,
+    sources: [p.src.toLowerCase()],
+    rank: p.rank,
+    onlyOpenAlex: false,
+  }))
+})
+const pubFilterChips = computed(() => {
+  const list = unifiedPubs.value
+  const chips = [
+    { key: 'all', label: 'Semua', count: list.length },
+    { key: 'scopus', label: 'Scopus', count: list.filter(w => (w.sources || []).includes('scopus')).length },
+    { key: 'sinta', label: 'SINTA', count: list.filter(w => (w.sources || []).includes('sinta')).length },
+  ]
+  if (workMatch.value) {
+    chips.push({ key: 'onlyOa', label: 'Belum di SINTA', count: onlyOaCount.value })
+  }
+  return chips
+})
+const filteredPubs = computed(() => {
+  if (pubFilter.value === 'scopus') return unifiedPubs.value.filter(w => (w.sources || []).includes('scopus'))
+  if (pubFilter.value === 'sinta') return unifiedPubs.value.filter(w => (w.sources || []).includes('sinta'))
+  if (pubFilter.value === 'onlyOa') return unifiedPubs.value.filter(w => w.onlyOpenAlex)
+  return unifiedPubs.value
+})
+
 // --- Tab detail ---
 const tab = ref('research')
 const tabs = [
   { key: 'research', label: 'Penelitian' },
   { key: 'services', label: 'Pengabdian' },
   { key: 'pubs', label: 'Publikasi' },
-  { key: 'allworks', label: 'Semua Karya' },
   { key: 'teach', label: 'Pengajaran' },
   { key: 'supervision', label: 'Bimbingan TA' },
   { key: 'other', label: 'HKI & Buku' },
@@ -350,15 +400,13 @@ const tabs = [
 const tabNote = computed(() => ({
   research: `${research.value.length} judul · ${periode.value.short}`,
   services: `${services.value.length} kegiatan · ${periode.value.short}`,
-  pubs: `${pubs.value.length} publikasi · ${periode.value.short}`,
-  allworks: `${allWorks.value.length} karya · ${periode.value.short} · SINTA + OpenAlex tanpa duplikat`,
+  pubs: `${filteredPubs.value.length} karya · ${periode.value.short}${workMatch.value ? ' · SINTA + OpenAlex tanpa duplikat' : ''}`,
   teach: 'Sumber PDDikti, kumulatif',
   supervision: `${theses.value.length} TA · ${periode.value.short} · Repository ITK`,
   other: 'HKI semua tahun (gabungan SINTA + PDDikti); buku sesuai periode',
 }[tab.value]))
 const currentEmpty = computed(() => ({
-  research: !research.value.length, services: !services.value.length, pubs: !pubs.value.length,
-  allworks: !!workMatch.value && !allWorks.value.length,
+  research: !research.value.length, services: !services.value.length, pubs: !filteredPubs.value.length,
 }[tab.value] || false))
 
 // --- Ekspor ---
@@ -385,8 +433,51 @@ async function exportProfile() {
     { name: 'Pengabdian', title: `Pengabdian — ${l.name}`, info, columns: actCols, rows: act(services.value) },
     {
       name: 'Publikasi', title: `Publikasi — ${l.name}`, info,
-      columns: [{ header: 'No', key: 'no', width: 5 }, { header: 'Judul', key: 'title', width: 70 }, { header: 'Tahun', key: 'year', width: 8 }, { header: 'Sumber', key: 'src', width: 10 }, { header: 'Peringkat', key: 'rank', width: 12 }],
-      rows: pubs.value.map((p, i) => ({ no: i + 1, ...p })),
+      columns: [
+        { header: 'No', key: 'no', width: 5 },
+        { header: 'Judul', key: 'title', width: 64 },
+        { header: 'Tahun', key: 'year', width: 8 },
+        { header: 'Sumber', key: 'sources', width: 22 },
+        { header: 'Peringkat', key: 'rank', width: 12 },
+        { header: 'Jurnal / Venue', key: 'venue', width: 32 },
+        { header: 'DOI', key: 'doi', width: 28 },
+      ],
+      rows: unifiedPubs.value.map((p, i) => ({
+        no: i + 1,
+        title: p.title,
+        year: p.year || '',
+        sources: (p.sources || []).map(s => SRC_STYLE[s]?.label || s).join(', '),
+        rank: p.rank || '',
+        venue: p.venue || '',
+        doi: p.doi ? `https://doi.org/${p.doi}` : '',
+      })),
+    },
+    {
+      name: 'HKI & Buku', title: `HKI & Buku — ${l.name}`, info,
+      columns: [
+        { header: 'No', key: 'no', width: 5 },
+        { header: 'Jenis', key: 'kind', width: 12 },
+        { header: 'Judul', key: 'title', width: 64 },
+        { header: 'Tahun', key: 'year', width: 8 },
+        { header: 'Kategori / Sumber', key: 'detail', width: 28 },
+      ],
+      rows: [
+        ...hki.value.map(h => ({ kind: 'HKI', title: h.title, year: h.year || '', detail: `${h.jenis || h.category || ''} (${(h.sources || []).join(' + ')})`.trim() })),
+        ...books.value.map(b => ({ kind: 'Buku', title: b.title, year: b.year || '', detail: b.publisher || b.isbn || '' })),
+      ].map((r, i) => ({ no: i + 1, ...r })),
+    },
+    {
+      name: 'Pengajaran', title: `Riwayat Mengajar (PDDikti) — ${l.name}`, info,
+      columns: [
+        { header: 'No', key: 'no', width: 5 },
+        { header: 'Semester', key: 'semester', width: 18 },
+        { header: 'Kode', key: 'kode', width: 14 },
+        { header: 'Mata Kuliah', key: 'matkul', width: 44 },
+        { header: 'Kelas', key: 'kelas', width: 12 },
+      ],
+      rows: (l.pddikti?.teachingBySemester || [])
+        .flatMap(sem => (sem.classes || []).map(c => ({ semester: sem.semester, kode: c.kode_matkul || '', matkul: c.nama_matkul || '', kelas: c.nama_kelas || '' })))
+        .map((r, i) => ({ no: i + 1, ...r })),
     },
     {
       name: 'Bimbingan TA', title: `Bimbingan & Pengujian TA — ${l.name}`, info,

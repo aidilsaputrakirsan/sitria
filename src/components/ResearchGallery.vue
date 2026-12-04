@@ -19,19 +19,19 @@
       </div>
     </div>
 
-    <!-- Trend Chart: Penelitian & Pengabdian per Tahun -->
+    <!-- Trend Chart -->
     <div class="card hover:shadow-lg transition-shadow">
       <div class="mb-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <h3 class="text-lg font-bold text-slate-800">Tren Penelitian & Pengabdian</h3>
+            <h3 class="text-lg font-bold text-slate-800">{{ trendTitle }}</h3>
           </div>
           <div class="flex gap-2 text-xs">
-            <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded flex items-center gap-1">
+            <span v-if="mode !== 'services'" class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded flex items-center gap-1">
               <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
               Penelitian
             </span>
-            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded flex items-center gap-1">
+            <span v-if="mode !== 'research'" class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded flex items-center gap-1">
               <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
               Pengabdian
             </span>
@@ -50,9 +50,9 @@
     </div>
 
     <!-- Category Tabs -->
-    <div class="flex flex-wrap gap-2">
+    <div v-if="visibleTabs.length > 1" class="flex flex-wrap gap-2">
       <button
-        v-for="tab in tabs"
+        v-for="tab in visibleTabs"
         :key="tab.key"
         @click="activeTab = tab.key"
         :class="[
@@ -72,16 +72,10 @@
 
     <!-- Content Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <GlareHover
+      <article
         v-for="(item, index) in visibleItems"
         :key="`${item.type}-${index}`"
-        background="#ffffff"
-        border-radius="0.75rem"
-        border-color="#f1f5f9"
-        glare-color="#ffffff"
-        :glare-opacity="0.55"
-        :glare-size="45"
-        class-name="card group !flex !flex-col !place-items-stretch !text-left w-full !p-5 hover:shadow-md transition-shadow duration-300 cursor-pointer"
+        class="card group flex flex-col w-full !p-5 text-left hover:border-slate-300 hover:shadow-md transition-all duration-200 cursor-pointer"
         role="button"
         tabindex="0"
         @click="openModal(item)"
@@ -107,11 +101,17 @@
             </svg>
           </div>
           <div class="flex flex-col min-w-0">
-             <span class="font-medium truncate">{{ item.author }}</span>
-             <span class="text-slate-400 text-[10px] truncate">{{ item.prodi }}</span>
+             <router-link
+               v-if="item.sintaId"
+               :to="{ name: 'DosenProfil', params: { sintaId: String(item.sintaId) } }"
+               class="font-medium text-slate-700 hover:text-blue-700 hover:underline truncate"
+               @click.stop
+             >{{ item.author }}</router-link>
+             <span v-else class="font-medium text-slate-700 truncate">{{ item.author }}</span>
+             <span class="text-slate-500 text-[11px] truncate">{{ item.prodi }}</span>
           </div>
         </div>
-      </GlareHover>
+      </article>
     </div>
 
     <div v-if="visibleItems.length < filteredItems.length" class="flex justify-center">
@@ -174,8 +174,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                   </svg>
                 </div>
-                <div>
-                  <div class="font-bold text-slate-800 text-sm">{{ selectedItem.author }}</div>
+                <div class="min-w-0 flex-1">
+                  <router-link
+                    v-if="selectedItem.sintaId"
+                    :to="{ name: 'DosenProfil', params: { sintaId: String(selectedItem.sintaId) } }"
+                    class="font-bold text-slate-800 hover:text-blue-700 hover:underline text-sm"
+                    @click="closeModal"
+                  >{{ selectedItem.author }}</router-link>
+                  <div v-else class="font-bold text-slate-800 text-sm">{{ selectedItem.author }}</div>
                   <div class="text-xs text-slate-500 mt-0.5">{{ selectedItem.prodi }}</div>
                 </div>
               </div>
@@ -320,7 +326,6 @@ import { prodiRegistry, prodiList } from '../data/prodi/index.js';
 import { useFilters } from '../composables/useFilters.js';
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js';
 import ExportButton from './ui/ExportButton.vue';
-import GlareHover from './vue-bits/GlareHover.vue';
 
 const PAGE_SIZE = 24;
 
@@ -339,7 +344,6 @@ export default {
   name: 'ResearchGallery',
   components: {
     Line,
-    GlareHover,
     ExportButton
   },
   setup() {
@@ -350,6 +354,10 @@ export default {
     initialTab: {
       type: String,
       default: 'research'
+    },
+    mode: {
+      type: String,
+      default: 'all' // 'all' | 'research' | 'services'
     }
   },
   mounted() {
@@ -507,12 +515,26 @@ export default {
       return Object.values(this.servicesByYear).reduce((a, b) => a + b, 0);
     },
 
-    // Peak year (most combined research + services)
+    visibleTabs() {
+      if (this.mode === 'research') return this.tabs.filter(t => t.key !== 'services');
+      if (this.mode === 'services') return this.tabs.filter(t => t.key === 'services');
+      return this.tabs;
+    },
+
+    trendTitle() {
+      if (this.mode === 'research') return 'Tren Penelitian';
+      if (this.mode === 'services') return 'Tren Pengabdian kepada Masyarakat';
+      return 'Tren Penelitian & Pengabdian';
+    },
+
+    // Peak year (sesuai mode)
     peakYear() {
       let maxYear = null;
       let maxTotal = 0;
       this.chartYears.forEach(y => {
-        const total = (this.researchByYear[y] || 0) + (this.servicesByYear[y] || 0);
+        const res = this.mode === 'services' ? 0 : (this.researchByYear[y] || 0);
+        const svc = this.mode === 'research' ? 0 : (this.servicesByYear[y] || 0);
+        const total = res + svc;
         if (total > maxTotal) {
           maxTotal = total;
           maxYear = y;
@@ -523,32 +545,36 @@ export default {
 
     // Chart data for Line chart
     trendChartData() {
+      const datasets = [];
+      if (this.mode !== 'services') {
+        datasets.push({
+          label: 'Penelitian',
+          data: this.chartYears.map(y => this.researchByYear[y] || 0),
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+          fill: true,
+          borderWidth: 3,
+          pointBackgroundColor: '#3b82f6',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        });
+      }
+      if (this.mode !== 'research') {
+        datasets.push({
+          label: 'Pengabdian',
+          data: this.chartYears.map(y => this.servicesByYear[y] || 0),
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          fill: true,
+          borderWidth: 3,
+          pointBackgroundColor: '#10b981',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        });
+      }
       return {
         labels: this.chartYears,
-        datasets: [
-          {
-            label: 'Penelitian',
-            data: this.chartYears.map(y => this.researchByYear[y] || 0),
-            borderColor: '#3b82f6',
-            backgroundColor: 'rgba(59, 130, 246, 0.15)',
-            fill: true,
-            borderWidth: 3,
-            pointBackgroundColor: '#3b82f6',
-            pointBorderColor: '#fff',
-            pointBorderWidth: 2
-          },
-          {
-            label: 'Pengabdian',
-            data: this.chartYears.map(y => this.servicesByYear[y] || 0),
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.15)',
-            fill: true,
-            borderWidth: 3,
-            pointBackgroundColor: '#10b981',
-            pointBorderColor: '#fff',
-            pointBorderWidth: 2
-          }
-        ]
+        datasets
       };
     },
 
@@ -557,6 +583,7 @@ export default {
       
       this.lecturers.forEach(lec => {
         const authorPhoto = lec.photo || null;
+        const sintaId = lec.sintaId ? String(lec.sintaId) : null;
 
         // Research
         (lec.research || []).forEach(r => {
@@ -565,6 +592,7 @@ export default {
             title: r.title,
             year: r.year,
             author: lec.name,
+            sintaId,
             authorPhoto,
             prodi: lec.prodi,
             raw: r
@@ -578,6 +606,7 @@ export default {
             title: s.title,
             year: s.year,
             author: lec.name,
+            sintaId,
             authorPhoto,
             prodi: lec.prodi,
             raw: s
@@ -600,6 +629,7 @@ export default {
             q: d.category,
             year: d.year,
             author: lec.name,
+            sintaId,
             authorPhoto,
             prodi: lec.prodi,
             raw: d
@@ -613,6 +643,7 @@ export default {
             title: b.title,
             year: b.year,
             author: lec.name,
+            sintaId,
             authorPhoto,
             prodi: lec.prodi,
             raw: b
@@ -627,6 +658,7 @@ export default {
             year: i.year || null,
             category: i.category,
             author: lec.name,
+            sintaId,
             authorPhoto,
             prodi: lec.prodi,
             raw: i

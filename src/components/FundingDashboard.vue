@@ -159,7 +159,12 @@
           <tbody>
             <tr v-for="lecturer in lecturerPerformance" :key="lecturer.name" class="border-b border-slate-100 hover:bg-slate-50">
               <td class="py-3 px-4">
-                <div class="font-medium text-slate-800">{{ lecturer.name }}</div>
+                <router-link
+                  v-if="lecturer.sintaId"
+                  :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }"
+                  class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
+                >{{ lecturer.name }}</router-link>
+                <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
               </td>
               <td class="py-3 px-2 text-center">
                 <span v-if="lecturer.researchAsLeader > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.researchAsLeader }}</span>
@@ -220,28 +225,96 @@
     <!-- 5. VISUALISASI GRAFIK -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Funding by Year Chart -->
-      <div class="card hover:shadow-lg transition-shadow">
-        <div class="mb-4">
-          <div class="flex items-center gap-2">
+      <div class="card transition-shadow hover:shadow-md">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
             <h3 class="text-lg font-bold text-slate-800">Tren Pendanaan per Tahun</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Dana penelitian vs pengabdian · klik batang untuk fokus tahun</p>
           </div>
-          <p class="text-xs text-slate-500 mt-1">Perbandingan dana penelitian vs pengabdian setiap tahun</p>
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Mode tampilan grafik">
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1 transition-colors"
+              :class="chartMode === 'grouped' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+              :aria-pressed="chartMode === 'grouped'"
+              @click="chartMode = 'grouped'"
+            >Berdampingan</button>
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1 transition-colors"
+              :class="chartMode === 'stacked' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+              :aria-pressed="chartMode === 'stacked'"
+              @click="chartMode = 'stacked'"
+            >Tumpuk</button>
+          </div>
         </div>
+
+        <div class="mb-3 flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-blue-700">
+            <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+            Penelitian · {{ formatCurrencyShort(totalResearchFunding) }}
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Pengabdian · {{ formatCurrencyShort(totalServiceFunding) }}
+          </span>
+        </div>
+
         <div class="h-64">
           <Bar :data="fundingByYearData" :options="barChartOptions" />
         </div>
       </div>
 
       <!-- Funding by Source Chart -->
-      <div class="card hover:shadow-lg transition-shadow">
+      <div class="card transition-shadow hover:shadow-md flex flex-col">
         <div class="mb-4">
-          <div class="flex items-center gap-2">
-            <h3 class="text-lg font-bold text-slate-800">Distribusi Sumber Pendanaan</h3>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Internal = institusi · Eksternal (BIMA) = Kemdiktisaintek</p>
+          <h3 class="text-lg font-bold text-slate-800">Distribusi Sumber Pendanaan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Internal = institusi · Eksternal (BIMA) = Kemdiktisaintek</p>
         </div>
-        <div class="h-64 flex items-center justify-center">
-          <Doughnut :data="fundingBySourceData" :options="doughnutOptions" />
+
+        <div v-if="fundingSourceItems.length" class="flex-1 grid grid-cols-1 sm:grid-cols-[210px_1fr] items-center gap-6">
+          <div class="relative mx-auto h-52 w-52">
+            <Doughnut :data="fundingBySourceData" :options="doughnutOptions" />
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span class="text-[11px] font-semibold text-slate-500 truncate max-w-[120px]">
+                {{ activeSourceItem ? activeSourceItem.label : 'Total Hibah' }}
+              </span>
+              <span class="mt-0.5 text-lg font-black tabular-nums text-slate-900">
+                {{ formatCurrencyShort(activeSourceItem ? activeSourceItem.amount : totalFunding) }}
+              </span>
+              <span v-if="activeSourceItem" class="text-[11px] font-bold tabular-nums" :style="{ color: activeSourceItem.color }">
+                {{ activeSourceItem.pct.toFixed(1) }}%
+              </span>
+            </div>
+          </div>
+
+          <ul class="space-y-3">
+            <li
+              v-for="(item, idx) in fundingSourceItems"
+              :key="item.key"
+              class="rounded-xl border p-3 transition-colors cursor-default"
+              :class="hoveredSourceIdx === idx ? 'border-slate-300 bg-slate-50' : 'border-slate-100 bg-white hover:border-slate-200'"
+              @mouseenter="hoveredSourceIdx = idx"
+              @mouseleave="hoveredSourceIdx = null"
+            >
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="flex items-center gap-2 font-semibold text-slate-700">
+                  <span class="h-2.5 w-2.5 rounded-full shrink-0" :style="{ background: item.color }"></span>
+                  {{ item.label }}
+                </span>
+                <span class="font-bold tabular-nums text-slate-900">{{ formatCurrencyShort(item.amount) }}</span>
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full transition-all duration-500" :style="{ width: `${item.pct}%`, background: item.color }"></div>
+                </div>
+                <span class="w-11 text-right text-[11px] font-semibold tabular-nums text-slate-500">{{ item.pct.toFixed(1) }}%</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div v-else class="flex h-52 items-center justify-center text-sm text-slate-500">
+          Belum ada data pendanaan pada periode ini.
         </div>
       </div>
     </div>
@@ -432,6 +505,7 @@ import {
 import { prodiRegistry, prodiList as prodiListData } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
 import { useFilters } from '../composables/useFilters.js'
+import { formatCurrencyShort as formatRupiahShort } from '../utils/format.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import ExportButton from './ui/ExportButton.vue'
 import FadeContent from './vue-bits/FadeContent.vue'
@@ -449,7 +523,9 @@ export default {
     return {
       itemType: 'all',
       currentPage: 1,
-      itemsPerPage: 20
+      itemsPerPage: 20,
+      chartMode: 'grouped',
+      hoveredSourceIdx: null
     }
   },
   computed: {
@@ -625,6 +701,7 @@ export default {
         const normalizedName = this.normalizeName(lecturer.name)
         lecturerMap[normalizedName] = {
           name: lecturer.name,
+          sintaId: lecturer.sintaId ? String(lecturer.sintaId) : null,
           normalizedName,
           researchAsLeader: 0,
           researchAsMember: 0,
@@ -958,7 +1035,7 @@ export default {
         .sort((a, b) => b.totalFunding - a.totalFunding)
     },
 
-    // Chart data: Funding by Year
+    // Chart data: Funding by Year (nilai asli Rupiah agar sumbu & tooltip adaptif Miliar/Juta)
     fundingByYearData() {
       const yearMap = {}
 
@@ -975,28 +1052,47 @@ export default {
       })
 
       const years = Object.keys(yearMap).filter(y => y !== 'Unknown').sort()
+      const makeGrad = (ctx, top, bottom) => {
+        const { chartArea, ctx: c } = ctx.chart
+        if (!chartArea) return top
+        const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
+        g.addColorStop(0, top)
+        g.addColorStop(1, bottom)
+        return g
+      }
+      const isStacked = this.chartMode === 'stacked'
 
       return {
         labels: years,
         datasets: [
           {
             label: 'Penelitian',
-            data: years.map(y => yearMap[y].research / 1000000),
-            backgroundColor: 'rgba(59, 130, 246, 0.8)',
-            borderRadius: 4
+            data: years.map(y => yearMap[y].research),
+            backgroundColor: (ctx) => makeGrad(ctx, 'rgba(37, 99, 235, 0.92)', 'rgba(96, 165, 250, 0.72)'),
+            hoverBackgroundColor: '#1d4ed8',
+            borderRadius: isStacked ? { topLeft: 4, topRight: 4 } : { topLeft: 8, topRight: 8 },
+            borderSkipped: 'bottom',
+            maxBarThickness: 48,
+            barPercentage: 0.82,
+            categoryPercentage: 0.72
           },
           {
             label: 'Pengabdian',
-            data: years.map(y => yearMap[y].service / 1000000),
-            backgroundColor: 'rgba(16, 185, 129, 0.8)',
-            borderRadius: 4
+            data: years.map(y => yearMap[y].service),
+            backgroundColor: (ctx) => makeGrad(ctx, 'rgba(5, 150, 105, 0.92)', 'rgba(52, 211, 153, 0.72)'),
+            hoverBackgroundColor: '#047857',
+            borderRadius: { topLeft: 8, topRight: 8 },
+            borderSkipped: 'bottom',
+            maxBarThickness: 48,
+            barPercentage: 0.82,
+            categoryPercentage: 0.72
           }
         ]
       }
     },
 
-    // Chart data: Funding by Source
-    fundingBySourceData() {
+    // Rincian sumber pendanaan (hanya tampilkan sumber yang > 0 agar bersih)
+    fundingSourceItems() {
       const sourceMap = { internal: 0, external: 0, other: 0 }
 
       this.allItems.forEach(item => {
@@ -1010,41 +1106,116 @@ export default {
         }
       })
 
+      const total = sourceMap.internal + sourceMap.external + sourceMap.other
+      if (!total) return []
+
+      return [
+        { key: 'internal', label: 'Internal', amount: sourceMap.internal, color: '#2563eb' },
+        { key: 'external', label: 'Eksternal (BIMA)', amount: sourceMap.external, color: '#f59e0b' },
+        { key: 'other', label: 'Lainnya', amount: sourceMap.other, color: '#94a3b8' },
+      ]
+        .filter(x => x.amount > 0)
+        .map(x => ({ ...x, pct: (x.amount / total) * 100 }))
+    },
+
+    activeSourceItem() {
+      if (this.hoveredSourceIdx === null) return null
+      return this.fundingSourceItems[this.hoveredSourceIdx] || null
+    },
+
+    // Chart data: Funding by Source
+    fundingBySourceData() {
       return {
-        labels: ['Internal', 'Eksternal (BIMA)', 'Lainnya'],
+        labels: this.fundingSourceItems.map(x => x.label),
         datasets: [{
-          data: [sourceMap.internal, sourceMap.external, sourceMap.other],
-          backgroundColor: [
-            'rgba(59, 130, 246, 0.8)',
-            'rgba(245, 158, 11, 0.8)',
-            'rgba(156, 163, 175, 0.8)'
-          ],
-          borderWidth: 0
+          data: this.fundingSourceItems.map(x => x.amount),
+          backgroundColor: this.fundingSourceItems.map(x => x.color),
+          borderWidth: 3,
+          borderColor: '#ffffff',
+          borderRadius: 6,
+          hoverOffset: 10
         }]
       }
     },
 
     barChartOptions() {
+      const isStacked = this.chartMode === 'stacked'
       return {
         responsive: true,
         maintainAspectRatio: false,
+        animation: {
+          duration: 600,
+          easing: 'easeOutQuart'
+        },
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        onClick: (_evt, elements, chart) => {
+          if (!elements?.length) return
+          const year = chart.data.labels[elements[0].index]
+          if (!year) return
+          this.periodeKey = this.periodeKey === String(year) ? 'ts3' : String(year)
+        },
+        onHover: (evt, elements) => {
+          if (evt?.native?.target) {
+            evt.native.target.style.cursor = elements?.length ? 'pointer' : 'default'
+          }
+        },
         plugins: {
-          legend: {
-            position: 'top',
-            labels: { font: { size: 11 } }
-          },
+          legend: { display: false },
           tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
+            footerColor: '#93c5fd',
+            borderColor: 'rgba(148, 163, 184, 0.2)',
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 12,
+            displayColors: true,
+            boxPadding: 5,
+            titleFont: { size: 12, weight: 'bold' },
+            bodyFont: { size: 12 },
+            footerFont: { size: 12, weight: 'bold' },
             callbacks: {
-              label: (ctx) => `${ctx.dataset.label}: Rp ${ctx.raw.toFixed(1)} Juta`
+              title: (items) => `Tahun ${items[0]?.label || ''}`,
+              label: (ctx) => ` ${ctx.dataset.label}: ${formatRupiahShort(ctx.raw)}`,
+              footer: (items) => {
+                const total = items.reduce((s, it) => s + (it.raw || 0), 0)
+                return `Total: ${formatRupiahShort(total)}`
+              }
             }
           }
         },
         scales: {
+          x: {
+            stacked: isStacked,
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: '#475569',
+              font: { size: 12, weight: '600' }
+            }
+          },
           y: {
+            stacked: isStacked,
             beginAtZero: true,
-            title: {
-              display: true,
-              text: 'Juta Rupiah'
+            border: { display: false, dash: [4, 4] },
+            grid: {
+              color: '#e2e8f0',
+              drawTicks: false
+            },
+            ticks: {
+              color: '#64748b',
+              padding: 8,
+              font: { size: 11 },
+              callback: (v) => {
+                if (!v) return 'Rp 0'
+                if (v >= 1e9) return `Rp ${(v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`
+                if (v >= 1e6) return `Rp ${(v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 0 })} Jt`
+                return `Rp ${(v / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 0 })} rb`
+              }
             }
           }
         }
@@ -1055,16 +1226,34 @@ export default {
       return {
         responsive: true,
         maintainAspectRatio: false,
+        cutout: '68%',
+        animation: {
+          animateRotate: true,
+          animateScale: true,
+          duration: 650,
+          easing: 'easeOutQuart'
+        },
+        onHover: (evt, elements) => {
+          this.hoveredSourceIdx = elements?.length ? elements[0].index : null
+          if (evt?.native?.target) {
+            evt.native.target.style.cursor = elements?.length ? 'pointer' : 'default'
+          }
+        },
         plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { font: { size: 11 } }
-          },
+          legend: { display: false },
           tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
+            padding: 10,
+            cornerRadius: 10,
+            displayColors: true,
+            boxPadding: 4,
             callbacks: {
               label: (ctx) => {
-                const value = ctx.raw / 1000000
-                return `${ctx.label}: Rp ${value.toFixed(1)} Juta`
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1
+                const pct = ((ctx.raw / total) * 100).toFixed(1)
+                return ` ${ctx.label}: ${formatRupiahShort(ctx.raw)} (${pct}%)`
               }
             }
           }
@@ -1150,14 +1339,7 @@ export default {
     },
 
     formatCurrencyShort(value) {
-      if (!value) return 'Rp 0'
-      if (value >= 1000000000) {
-        return `Rp ${(value / 1000000000).toFixed(1)}M`
-      }
-      if (value >= 1000000) {
-        return `Rp ${(value / 1000000).toFixed(0)}Jt`
-      }
-      return this.formatCurrency(value)
+      return formatRupiahShort(value)
     }
   },
   watch: {

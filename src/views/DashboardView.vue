@@ -63,7 +63,7 @@
               <IconTile :icon="card.icon" :color="card.accent" size="lg" />
               <div>
                 <h3 class="text-base font-bold text-slate-800">{{ card.title }}</h3>
-                <p class="text-[11px] text-slate-400">{{ card.source }}</p>
+                <p class="text-[11px] text-slate-500">{{ card.source }}</p>
               </div>
             </div>
             <dl v-if="card.metrics.length" class="space-y-2.5">
@@ -81,6 +81,9 @@
         </router-link>
       </FadeContent>
     </section>
+
+    <!-- Perbandingan antar-prodi (saat cakupan FSTI / Jurusan) -->
+    <ProdiBenchmark v-if="slugs.length > 1" />
 
     <!-- Cakupan data per jurusan -->
     <section>
@@ -113,7 +116,7 @@
                 @click="p.hasData && selectProdi(p)"
               >{{ p.name }}</button>
               <span class="flex shrink-0 items-center gap-2 text-xs">
-                <span v-if="p.lecturerCount" class="tabular-nums text-slate-400">{{ p.lecturerCount }} dosen</span>
+                <span v-if="p.lecturerCount" class="tabular-nums text-slate-500">{{ p.lecturerCount }} dosen</span>
                 <span class="rounded-md px-2 py-0.5 font-semibold" :class="STATUS[p.status].cls">{{ STATUS[p.status].label }}</span>
               </span>
             </li>
@@ -121,7 +124,7 @@
         </div>
       </div>
       <p class="mt-3 text-xs text-slate-500">
-        Daftar dosen mengikuti web FSTI, SINTA ID dicocokkan otomatis. Rincian ada di <code>docs/DATA_DOSEN_JTEIB.md</code>.
+        Daftar dosen mengikuti web resmi FSTI &amp; homebase PDDikti, dengan SINTA ID dicocokkan otomatis.
       </p>
     </section>
   </div>
@@ -139,6 +142,7 @@ import { collectOutputs, kpiTable, kpiYearSummary, currentStage, mergeMappings, 
 import { formatNumber, formatCurrencyShort, syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
+import ProdiBenchmark from '../components/ProdiBenchmark.vue'
 import SpotlightCard from '../components/vue-bits/SpotlightCard.vue'
 import FadeContent from '../components/vue-bits/FadeContent.vue'
 

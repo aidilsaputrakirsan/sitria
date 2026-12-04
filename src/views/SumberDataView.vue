@@ -69,9 +69,9 @@ const sources = [
     hrefLabel: 'sinta.kemdiktisaintek.go.id',
     synced: syncLabel('SINTA', 'sintaData'),
     rows: [
-      { data: 'Publikasi Scopus (Q1–Q4) dan SINTA (S1–S6)', menu: 'Ringkasan, Penelitian → Statistik & Koleksi Karya, profil dosen, rekap LKPS' },
+      { data: 'Publikasi Scopus (Q1–Q4) dan SINTA (S1–S6)', menu: 'Ringkasan, Penelitian → Statistik & Publikasi Terpadu, profil dosen, rekap LKPS' },
       { data: 'Penelitian & pengabdian (judul, ketua, anggota, skema, dana)', menu: 'Ringkasan, Penelitian, Pengabdian, Pendanaan, DTPS Akreditasi, rekap LKPS, profil dosen' },
-      { data: 'HKI dan buku', menu: 'Statistik, Koleksi Karya, profil dosen, rekap LKPS (luaran)' },
+      { data: 'HKI dan buku', menu: 'Statistik, Penelitian & Luaran, profil dosen, rekap LKPS (luaran)' },
       { data: 'Kata kunci kepakaran (diolah dari judul)', menu: 'Cari Pakar, pencarian Direktori Dosen, kepakaran di profil', derived: true },
       { data: 'Pemetaan judul ke roadmap FSTI/ITK, kolaborasi lintas prodi', menu: 'Roadmap FSTI → Pilar & Pemetaan (bukti AMI), Grup Riset, Tahapan', derived: true },
       { data: 'Realisasi target luaran roadmap (publikasi, HKI, buku)', menu: 'Roadmap FSTI → Capaian Target, Ringkasan', derived: true },
@@ -101,7 +101,7 @@ const sources = [
     dot: 'bg-sky-400',
     rows: [
       { data: 'Jumlah artikel, sitasi, dan h-index', menu: 'KPI Publikasi di Ringkasan, kolom G.Scholar di Statistik (kumulatif, tanpa tahun per item)' },
-      { data: 'Daftar karya', menu: 'Koleksi Karya → tab G.Scholar' },
+      { data: 'Daftar karya', menu: 'Penelitian → Publikasi Terpadu' },
       { data: 'Foto profil', menu: 'Foto di Direktori Dosen dan profil' },
     ],
     note: 'Tautan "Google Scholar" di profil dosen berasal dari daftar dosen web FSTI.',

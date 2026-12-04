@@ -12,7 +12,7 @@
       <div :key="activeTab">
         <SintaStatistics v-if="activeTab === 'statistik'" />
         <PublicationExplorer v-else-if="activeTab === 'publikasi'" />
-        <ResearchGallery v-else-if="activeTab === 'gallery'" />
+        <ResearchGallery v-else-if="activeTab === 'gallery'" mode="research" initial-tab="research" />
         <ResearchInsight v-else-if="activeTab === 'roadmap'" />
       </div>
     </transition>

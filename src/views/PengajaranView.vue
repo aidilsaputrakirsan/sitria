@@ -4,7 +4,11 @@
       title="Pengajaran"
       description="Mata kuliah diampu, riwayat pendidikan, HKI, dan bimbingan tugas akhir per dosen."
       :meta="meta"
-     />
+    >
+      <template v-if="data" #actions>
+        <ExportButton label="Unduh rekap (Excel)" :action="exportPengajaran" />
+      </template>
+    </PageHeader>
 
     <SingleProdiNote v-if="targetProdi" :prodi="targetProdi" />
 
@@ -67,7 +71,16 @@
                 {{ initials(selected.name) }}
               </div>
               <div class="flex-1 min-w-0">
-                <h2 class="text-xl font-black text-slate-900">{{ selected.profile?.nama_dosen || selected.name }}</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-xl font-black text-slate-900">{{ selected.name }}</h2>
+                  <router-link
+                    v-if="selectedSintaId"
+                    :to="{ name: 'DosenProfil', params: { sintaId: selectedSintaId } }"
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    Profil lengkap <Icon name="arrow-right" class="h-3.5 w-3.5" />
+                  </router-link>
+                </div>
                 <p class="text-sm text-slate-500 mt-0.5">
                   {{ selected.profile?.nama_prodi || '—' }} · {{ selected.profile?.nama_pt || '—' }}
                 </p>
@@ -91,15 +104,15 @@
             <!-- Mini stats -->
             <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-100">
               <div>
-                <p class="text-[11px] font-bold text-slate-400">Semester Mengajar</p>
+                <p class="text-[11px] font-bold text-slate-500">Semester Mengajar</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalSemestersTaught }}</p>
               </div>
               <div>
-                <p class="text-[11px] font-bold text-slate-400">Mata Kuliah Unik</p>
+                <p class="text-[11px] font-bold text-slate-500">Mata Kuliah Unik</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalUniqueCourses }}</p>
               </div>
               <div>
-                <p class="text-[11px] font-bold text-slate-400">Total Kelas</p>
+                <p class="text-[11px] font-bold text-slate-500">Total Kelas</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalClassesTaught }}</p>
               </div>
             </div>
@@ -286,13 +299,15 @@
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import { ref, computed, watch } from 'vue'
-import { prodiList, prodiRegistry } from '../data/prodi/index.js'
+import { prodiRegistry } from '../data/prodi/index.js'
+import { normName } from '../utils/names.js'
 import { useFilters } from '../composables/useFilters.js'
 import SingleProdiNote from '../components/ui/SingleProdiNote.vue'
-import { relativeTime, latestGeneratedAt } from '../utils/format.js'
 import { syncLabel } from '../utils/format.js'
+import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import KpiCard from '../components/ui/KpiCard.vue'
+import ExportButton from '../components/ui/ExportButton.vue'
 import FadeContent from '../components/vue-bits/FadeContent.vue'
 
 const meta = `${syncLabel('PDDikti', 'pddiktiData')} · ${syncLabel('Repository ITK', 'supervisionData').replace(/^Data /, '')}`
@@ -320,6 +335,15 @@ const filteredLecturers = computed(() => {
 })
 
 const selected = computed(() => data.value?.lecturers[selectedIdx.value] || null)
+
+const selectedSintaId = computed(() => {
+  const lec = selected.value
+  const cfg = selectedProdi.value ? prodiRegistry[selectedProdi.value]?.config?.lecturers : null
+  if (!lec || !cfg) return null
+  const byPddikti = lec.pddiktiId && cfg.find(c => c.pddiktiId === lec.pddiktiId)
+  const hit = byPddikti || cfg.find(c => normName(c.name) === normName(lec.name))
+  return hit?.sintaId ? String(hit.sintaId) : null
+})
 
 const sortedStudy = computed(() => {
   if (!selected.value?.studyHistory) return []
@@ -401,5 +425,67 @@ const summary = computed(() => {
 
 function initials(name) {
   return name.split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+}
+
+async function exportPengajaran() {
+  if (!data.value || !targetProdi.value) return
+  const info = standardInfo({ scope: targetProdi.value.name, periode: 'Kumulatif (PDDikti & Repository ITK)' })
+  const rekapRows = data.value.lecturers.map((l, i) => {
+    const sup = supervisionFor(l)
+    return {
+      no: i + 1,
+      name: l.name,
+      jabfung: l.profile?.jabatan_akademik || '',
+      pendidikan: l.profile?.pendidikan_tertinggi || '',
+      semester: l.stats?.totalSemestersTaught || 0,
+      matkul: l.stats?.totalUniqueCourses || 0,
+      kelas: l.stats?.totalClassesTaught || 0,
+      ta: sup?.totalSupervised || 0,
+    }
+  })
+  const kelasRows = data.value.lecturers.flatMap(l =>
+    (l.teachingBySemester || []).flatMap(sem =>
+      (sem.classes || []).map(c => ({
+        dosen: l.name,
+        semester: sem.semester,
+        kode: c.kode_matkul || '',
+        matkul: c.nama_matkul || '',
+        kelas: c.nama_kelas || '',
+      }))
+    )
+  ).map((r, i) => ({ no: i + 1, ...r }))
+
+  await downloadWorkbook(safeFilename(`Pengajaran_${targetProdi.value.name}`), [
+    {
+      name: 'Rekap Dosen',
+      title: `Rekap Pengajaran & Bimbingan — ${targetProdi.value.name}`,
+      info,
+      columns: [
+        { header: 'No', key: 'no', width: 5 },
+        { header: 'Nama Dosen', key: 'name', width: 28 },
+        { header: 'Jabatan Fungsional', key: 'jabfung', width: 18 },
+        { header: 'Pendidikan', key: 'pendidikan', width: 12 },
+        { header: 'Semester', key: 'semester', width: 10, type: 'number' },
+        { header: 'Matkul Unik', key: 'matkul', width: 12, type: 'number' },
+        { header: 'Total Kelas', key: 'kelas', width: 12, type: 'number' },
+        { header: 'Bimbingan/Uji TA', key: 'ta', width: 16, type: 'number' },
+      ],
+      rows: rekapRows,
+    },
+    {
+      name: 'Riwayat Mengajar',
+      title: `Daftar Kelas Diampu — ${targetProdi.value.name}`,
+      info,
+      columns: [
+        { header: 'No', key: 'no', width: 5 },
+        { header: 'Nama Dosen', key: 'dosen', width: 28 },
+        { header: 'Semester', key: 'semester', width: 18 },
+        { header: 'Kode', key: 'kode', width: 14 },
+        { header: 'Mata Kuliah', key: 'matkul', width: 42 },
+        { header: 'Kelas', key: 'kelas', width: 12 },
+      ],
+      rows: kelasRows,
+    },
+  ])
 }
 </script>

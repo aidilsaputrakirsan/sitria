@@ -39,7 +39,15 @@
             {{ doc.kpiSource }} · {{ scopeLabel }} · <template v-if="isAllScope">angka = realisasi / target · </template>klik angka untuk melihat daftar luarannya
           </p>
         </div>
-        <ExportButton :action="exportExcel" />
+        <div class="flex flex-wrap items-center gap-2">
+          <router-link
+            :to="{ name: 'Asisten', query: { ...$route.query, q: `Analisis capaian target luaran Roadmap FSTI untuk ${scopeLabel} dan beri rekomendasi konkret untuk menutup indikator yang masih jauh dari target.` } }"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-violet-200 hover:text-violet-700"
+          >
+            <Icon name="brain" class="h-4 w-4" /> Tanya TRIA
+          </router-link>
+          <ExportButton :action="exportExcel" />
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full min-w-[760px] text-sm">

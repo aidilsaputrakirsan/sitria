@@ -1,11 +1,14 @@
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Direktori Dosen"
-      description="Buka profil lengkap tiap dosen: penelitian, pengabdian, publikasi, pengajaran, bimbingan, dan kepakaran."
+      title="Dosen & Pakar"
+      description="Direktori profil lengkap tridarma dosen dan pencarian pakar berdasarkan ide atau kata kunci penelitian."
       :meta="meta"
     />
 
+    <TabNav v-model="activeTab" :tabs="tabs" />
+
+    <div v-if="activeTab === 'direktori'" class="space-y-6">
     <div class="flex flex-wrap items-center gap-3">
       <div class="relative min-w-[240px] flex-1">
         <input
@@ -53,20 +56,31 @@
     <p v-if="!filtered.length" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
       Tidak ada dosen yang cocok.
     </p>
+    </div>
+
+    <ExpertiseFinder v-else-if="activeTab === 'pakar'" />
   </div>
 </template>
 
 <script setup>
 import Icon from '../components/ui/Icon.vue'
+import { icon } from '../components/ui/icons.js'
 import { ref, computed } from 'vue'
 import { allLecturers } from '../data/lecturers.js'
 import { prodiRegistry } from '../data/prodi/index.js'
 import { useFilters } from '../composables/useFilters.js'
 import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
+import TabNav from '../components/ui/TabNav.vue'
+import ExpertiseFinder from '../components/ExpertiseFinder.vue'
 
 const { prodiNames, scopeLabel, periode, inPeriod } = useFilters()
 const meta = syncLabel('SINTA')
+const activeTab = ref('direktori')
+const tabs = [
+  { key: 'direktori', label: 'Direktori Dosen', icon: icon('idcard') },
+  { key: 'pakar', label: 'Cari Pakar', icon: icon('expert') },
+]
 const q = ref('')
 const sort = ref('name')
 

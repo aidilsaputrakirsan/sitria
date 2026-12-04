@@ -38,8 +38,8 @@
 
     <p v-else class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <Icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" />
-      Isi dokumen roadmap (target, tahapan, grup riset) belum diunggah ke SITRIA. Yang tersedia saat ini hanya pemetaan judul.
-      Pengelola: siapkan <code>src/data/shared/roadmap_fsti.json</code> lalu jalankan <code>npm run upload-data</code>.
+      Isi dokumen roadmap (target, tahapan, grup riset) belum tersedia di SITRIA. Yang tersedia saat ini hanya pemetaan judul.
+      Hubungi pengelola SITRIA bila dokumen roadmap perlu diperbarui.
     </p>
 
     <TabNav v-model="activeTab" :tabs="tabs" />

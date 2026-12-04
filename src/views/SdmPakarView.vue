@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="SDM & Pakar"
-      description="Simulasi rasio DTPS untuk akreditasi dan pencarian dosen pakar berdasarkan ide penelitian."
+      title="Akreditasi & Mutu"
+      description="Simulasi rasio DTPS & ekspor LKPS, serta audit kualitas data dosen lintas prodi untuk persiapan akreditasi dan AMI."
       :meta="meta"
     />
     <TabNav v-model="activeTab" :tabs="tabs" />
@@ -11,7 +11,7 @@
     <transition name="tab" mode="out-in">
       <div :key="activeTab">
         <DTPSAkreditasi v-if="activeTab === 'akreditasi'" />
-        <ExpertiseFinder v-else-if="activeTab === 'pakar'" />
+        <DataQualityAudit v-else-if="activeTab === 'kualitas'" />
       </div>
     </transition>
   </div>
@@ -24,14 +24,11 @@ import { syncLabel } from '../utils/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import TabNav from '../components/ui/TabNav.vue'
 import DTPSAkreditasi from '../components/DTPSAkreditasi.vue'
-import ExpertiseFinder from '../components/ExpertiseFinder.vue'
-
-const DTPSIcon = icon('document')
-const ExpertiseIcon = icon('expert')
+import DataQualityAudit from '../components/DataQualityAudit.vue'
 
 const tabs = [
-  { key: 'akreditasi', label: 'DTPS Akreditasi', icon: DTPSIcon },
-  { key: 'pakar', label: 'Cari Pakar', icon: ExpertiseIcon },
+  { key: 'akreditasi', label: 'DTPS Akreditasi', icon: icon('document') },
+  { key: 'kualitas', label: 'Audit Kualitas Data', icon: icon('check') },
 ]
 
 const activeTab = ref('akreditasi')

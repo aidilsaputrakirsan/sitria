@@ -22,8 +22,21 @@
         </div>
       </div>
 
+      <!-- Quick Search Trigger -->
+      <div class="px-3 pt-4">
+        <button
+          type="button"
+          class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-left text-xs font-medium text-slate-500 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-800"
+          @click="quickSearchOpen = true"
+        >
+          <Icon name="search" class="h-4 w-4 shrink-0 text-slate-400" />
+          <span class="flex-1 truncate">Cari dosen, prodi, menu…</span>
+          <kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500">⌘K</kbd>
+        </button>
+      </div>
+
       <!-- Navigation -->
-      <nav aria-label="Menu utama" class="flex-1 overflow-y-auto py-5 px-3 space-y-0.5 custom-scrollbar">
+      <nav aria-label="Menu utama" class="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 custom-scrollbar">
         <template v-for="item in menuItems" :key="item.isHeader ? `h-${item.label}` : item.path">
           <p v-if="item.isHeader" class="px-3 pt-5 pb-1.5 text-xs font-semibold text-slate-500">{{ item.label }}</p>
           <router-link
@@ -49,7 +62,7 @@
       <!-- Sumber data + kredit (ringkas) -->
       <div class="px-5 pt-4 pb-5 border-t border-slate-100 space-y-4">
         <div>
-          <router-link to="/sumber-data" class="mb-2 inline-block text-xs font-semibold text-slate-500 hover:text-blue-700">Sumber data →</router-link>
+          <p class="mb-2 text-xs font-semibold text-slate-500">Sumber data</p>
           <div class="flex flex-wrap gap-x-3 gap-y-1.5">
             <a
               v-for="src in dataSources"
@@ -94,9 +107,14 @@
               <span class="text-[11px] text-slate-400">Tridarma Akademik</span>
             </div>
          </div>
-         <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
-           <Icon name="menu" class="w-6 h-6" />
-         </button>
+         <div class="flex items-center gap-1">
+           <button @click="quickSearchOpen = true" aria-label="Pencarian cepat" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
+             <Icon name="search" class="w-5 h-5" />
+           </button>
+           <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
+             <Icon name="menu" class="w-6 h-6" />
+           </button>
+         </div>
       </div>
 
       <!-- Content -->
@@ -123,6 +141,7 @@
         </div>
       </div>
     </main>
+    <QuickSearch v-model:open="quickSearchOpen" />
   </div>
 </template>
 
@@ -135,8 +154,10 @@ import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
 import { supabase } from '../lib/supabase.js'
 import GlobalFilters from '../components/ui/GlobalFilters.vue'
+import QuickSearch from '../components/ui/QuickSearch.vue'
 
 const mobileMenuOpen = ref(false)
+const quickSearchOpen = ref(false)
 const baseUrl = import.meta.env.BASE_URL
 const logout = () => supabase.auth.signOut()
 const isActive = path => route.path === path || route.path.startsWith(path + '/')
@@ -147,6 +168,7 @@ watch(() => route.path, () => { mobileMenuOpen.value = false })
 
 const dataSources = [
   { label: 'SINTA', href: 'https://sinta.kemdiktisaintek.go.id', dot: 'bg-blue-400' },
+  { label: 'OpenAlex', href: 'https://openalex.org/institutions/I4210113440', dot: 'bg-violet-400' },
   { label: 'Google Scholar', href: 'https://scholar.google.com', dot: 'bg-emerald-400' },
   { label: 'PDDikti', href: 'https://pddikti.kemdiktisaintek.go.id', dot: 'bg-amber-400' },
   { label: 'Repository ITK', href: 'https://repository.itk.ac.id', dot: 'bg-purple-400' },
@@ -175,8 +197,8 @@ const menuItems = [
   { path: '/tria', label: 'Tanya TRIA', icon: icon('tria'), color: '#7c3aed' },
 
   { isHeader: true, label: 'Pendukung' },
-  { path: '/dosen', label: 'Direktori Dosen', icon: DosenIcon, color: '#7c3aed' },
-  { path: '/sdm-pakar', label: 'SDM & Pakar', icon: ExpertiseIcon, color: '#4f46e5' },
+  { path: '/dosen', label: 'Dosen & Pakar', icon: DosenIcon, color: '#7c3aed' },
+  { path: '/sdm-pakar', label: 'Akreditasi & Mutu', icon: ExpertiseIcon, color: '#4f46e5' },
   { path: '/funding', label: 'Pendanaan', icon: FundingIcon, color: '#d97706' },
   { path: '/sumber-data', label: 'Sumber Data', icon: SourceIcon, color: '#64748b' },
 ]

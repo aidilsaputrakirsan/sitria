@@ -189,6 +189,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useFilters } from '../composables/useFilters.js'
 import { buildContext } from '../lib/aiContext.js'
 import { aiRequest, streamChat } from '../lib/ai.js'
@@ -202,6 +203,8 @@ import TriaContact from '../components/ui/TriaContact.vue'
 const STORE = 'sitria-asisten-v1'
 const HISTORY_TURNS = 8
 
+const route = useRoute()
+const router = useRouter()
 const { scopeProdi, scopeLabel, selectedProdi, selectedJurusan, periode, inPeriod } = useFilters()
 
 const messages = ref(load())
@@ -407,6 +410,12 @@ function autosize() {
 
 onMounted(async () => {
   scroller = document.getElementById('snap-main-container')
+  if (route.query.q) {
+    draft.value = String(route.query.q)
+    const { q: _drop, ...rest } = route.query
+    router.replace({ query: rest })
+    nextTick(autosize)
+  }
   input.value?.focus()
   if (messages.value.length) scrollToBottom(true)
   try {

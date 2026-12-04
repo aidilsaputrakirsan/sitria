@@ -14,7 +14,7 @@
       <p class="font-semibold">Daftar DTPS di SITRIA berbeda dengan homebase PDDikti {{ selectedProdi }} (semester {{ homebaseDiff.semester }}).</p>
       <p v-if="homebaseDiff.notInPddikti.length" class="mt-1">Tidak ada di homebase PDDikti: {{ homebaseDiff.notInPddikti.join(', ') }}.</p>
       <p v-if="homebaseDiff.notInSitria.length" class="mt-1">Homebase PDDikti tetapi belum di SITRIA: {{ homebaseDiff.notInSitria.join(', ') }}.</p>
-      <p class="mt-1 text-xs text-amber-800">DTPS di LKPS mengikuti homebase PDDikti. Perbarui lewat <code>pddikti_import.py --sync-roster</code> (docs/PANDUAN_DATA.md bagian D).</p>
+      <p class="mt-1 text-xs text-amber-800">DTPS di LKPS mengikuti homebase PDDikti. Hubungi pengelola SITRIA untuk menyinkronkan daftar dosen terbaru.</p>
     </div>
 
     <!-- KPI rasio: digit bergulir setiap kali dosen dicentang / periode diganti -->
@@ -35,8 +35,20 @@
             </div>
             <p class="text-xs text-slate-500 mt-1">Centang dosen dari prodi lain untuk menambahkan ke hitungan DTPS</p>
           </div>
-          <div class="flex items-center gap-2 text-sm">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg font-bold">{{ currentDtpsCount }} DTPS terpilih</span>
+            <span v-if="dtpsQualification.withPend" class="px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-lg font-semibold" title="Persentase S3 dari DTPS yang memiliki data pendidikan PDDikti">
+              S3: {{ dtpsQualification.s3 }}/{{ currentDtpsCount }} ({{ dtpsQualification.s3Pct }}%)
+            </span>
+            <span v-if="dtpsQualification.withJabfung" class="px-2.5 py-1 bg-violet-50 text-violet-800 rounded-lg font-semibold" title="Lektor Kepala & Guru Besar (dari data profil PDDikti)">
+              LK/GB: {{ dtpsQualification.lkgb }}/{{ dtpsQualification.withJabfung }}
+            </span>
+            <button
+              v-if="hasCustomSelection"
+              type="button"
+              class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600"
+              @click="resetSimulation"
+            >Reset simulasi</button>
           </div>
         </div>
       </div>
@@ -45,7 +57,7 @@
         <span class="font-bold text-indigo-700">Homebase</span> otomatis terhitung.
         Centang <span class="font-bold text-purple-700">dosen lintas prodi</span> yang ikut mengajar untuk mensimulasikan rasio.
         Dosen homebase berstatus <span class="font-bold text-amber-700">tugas belajar</span> bisa dilepas bila instrumen akreditasi tidak menghitungnya.
-        Pilihan tidak disimpan dan kembali semula saat halaman dimuat ulang.
+        Pilihan simulasi tersimpan otomatis di browser ini per prodi.
       </p>
 
       <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
@@ -55,6 +67,7 @@
               <th class="text-center py-3 px-2 font-bold text-slate-700 w-12">✓</th>
               <th class="text-left py-3 px-4 font-bold text-slate-700">Nama Dosen</th>
               <th class="text-center py-3 px-4 font-bold text-slate-700">Homebase</th>
+              <th class="text-center py-3 px-3 font-bold text-slate-700">Pend. / Jabfung</th>
               <th class="text-center py-3 px-2 font-bold text-slate-700 bg-blue-50">Penelitian</th>
               <th class="text-center py-3 px-2 font-bold text-slate-700 bg-emerald-50">Pengabdian</th>
               <th class="text-right py-3 px-4 font-bold text-slate-700 bg-amber-50">Total Dana</th>
@@ -100,6 +113,13 @@
                   {{ lecturer.homebase }}
                 </span>
               </td>
+              <td class="py-3 px-3 text-center">
+                <div class="flex flex-col items-center gap-0.5">
+                  <span v-if="lecturer.pendidikan" class="rounded px-1.5 py-0.5 text-[11px] font-bold" :class="/s3|doktor/i.test(lecturer.pendidikan) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'">{{ lecturer.pendidikan }}</span>
+                  <span v-if="lecturer.jabfung" class="text-[11px] text-slate-500">{{ lecturer.jabfung }}</span>
+                  <span v-if="!lecturer.pendidikan && !lecturer.jabfung" class="text-slate-300">-</span>
+                </div>
+              </td>
               <td class="py-3 px-2 text-center">
                 <span v-if="lecturer.researchCount > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.researchCount }}</span>
                 <span v-else class="text-slate-300">-</span>
@@ -133,6 +153,7 @@
                 <span class="block text-xs font-normal text-slate-500">Judul unik; judul yang dikerjakan beberapa dosen dihitung sekali</span>
               </td>
               <td class="py-3 px-4"></td>
+              <td class="py-3 px-3"></td>
               <td class="py-3 px-2 text-center">
                 <span class="font-semibold tabular-nums text-slate-800">{{ filteredResearchCount }}</span>
               </td>
@@ -314,6 +335,8 @@ export default {
           tugasBelajar: lecturer.tugasBelajar,
           statusManual: lecturer.statusManual,
           statusNote: lecturer.statusNote,
+          pendidikan: lecturer.pendidikan,
+          jabfung: lecturer.jabfung,
           sintaLecturer: sintaLecturer || null,
           homebase: lecturer.homebase,
           isHomebase: lecturer.isHomebase,
@@ -340,6 +363,25 @@ export default {
 
     currentDtpsCount() {
       return this.selectedDtps.length
+    },
+
+    hasCustomSelection() {
+      return this.additionalDtps.length > 0 || this.excludedDtps.length > 0
+    },
+
+    dtpsQualification() {
+      const list = this.selectedDtps
+      const withPend = list.filter(l => !!l.pendidikan).length
+      const s3 = list.filter(l => /s3|doktor/i.test(l.pendidikan || '')).length
+      const withJabfung = list.filter(l => !!l.jabfung).length
+      const lkgb = list.filter(l => /lektor kepala|guru besar|profesor/i.test(l.jabfung || '')).length
+      return {
+        withPend,
+        s3,
+        s3Pct: list.length ? Math.round((s3 / list.length) * 100) : 0,
+        withJabfung,
+        lkgb,
+      }
     },
 
     // Judul unik yang melibatkan minimal satu DTPS terpilih (judul kolaborasi dihitung sekali)
@@ -409,13 +451,57 @@ export default {
       if (lecturer.isHomebase) return !this.excludedDtps.includes(lecturer.name)
       return this.additionalDtps.includes(lecturer.name)
     },
-    // Status aktif: catatan manual di lecturers.json diutamakan, lalu daftar homebase PDDikti
+    // Status aktif + kualifikasi (pendidikan & jabatan fungsional dari PDDikti)
     statusOf(l, prodiName) {
       const slug = prodiListData.find(p => p.name === prodiName)?.slug
       const hb = (slug && prodiRegistry[slug]?.pddiktiHomebase?.lecturers) || []
       const row = hb.find(x => normName(x.name) === normName(l.name))
-      const status = l.statusOverride || row?.statusAktif || ''
-      return { tugasBelajar: /tugas belajar/i.test(status), statusManual: !!l.statusOverride, statusNote: l.statusNote || '' }
+      const pdList = (slug && prodiRegistry[slug]?.pddiktiData?.lecturers) || []
+      const pd = (l.pddiktiId && pdList.find(x => String(x.pddiktiId) === String(l.pddiktiId)))
+        || pdList.find(x => normName(x.name) === normName(l.name))
+      const status = l.statusOverride || row?.statusAktif || pd?.profile?.status_aktivitas || ''
+      const pendidikan = pd?.profile?.pendidikan_tertinggi || row?.pendidikan || ''
+      const jabfung = pd?.profile?.jabatan_akademik || ''
+      return {
+        tugasBelajar: /tugas belajar/i.test(status),
+        statusManual: !!l.statusOverride,
+        statusNote: l.statusNote || '',
+        pendidikan,
+        jabfung,
+      }
+    },
+
+    storageKey(prodi) {
+      return `sitria-dtps-sim-v1:${prodi || ''}`
+    },
+    loadSimulation() {
+      if (!this.selectedProdi) return
+      try {
+        const saved = JSON.parse(localStorage.getItem(this.storageKey(this.selectedProdi)) || 'null')
+        this.additionalDtps = Array.isArray(saved?.additional) ? saved.additional : []
+        this.excludedDtps = Array.isArray(saved?.excluded) ? saved.excluded : []
+      } catch {
+        this.additionalDtps = []
+        this.excludedDtps = []
+      }
+    },
+    saveSimulation() {
+      if (!this.selectedProdi) return
+      try {
+        if (!this.additionalDtps.length && !this.excludedDtps.length) {
+          localStorage.removeItem(this.storageKey(this.selectedProdi))
+        } else {
+          localStorage.setItem(this.storageKey(this.selectedProdi), JSON.stringify({
+            additional: this.additionalDtps,
+            excluded: this.excludedDtps,
+          }))
+        }
+      } catch { /* ignore storage quota */ }
+    },
+    resetSimulation() {
+      this.additionalDtps = []
+      this.excludedDtps = []
+      this.saveSimulation()
     },
 
     toggleLecturer(lecturer) {
@@ -424,6 +510,7 @@ export default {
         if (!lecturer.tugasBelajar) return
         const i = this.excludedDtps.indexOf(lecturer.name)
         i >= 0 ? this.excludedDtps.splice(i, 1) : this.excludedDtps.push(lecturer.name)
+        this.saveSimulation()
         return
       }
 
@@ -433,6 +520,7 @@ export default {
       } else {
         this.additionalDtps.push(lecturer.name)
       }
+      this.saveSimulation()
     },
 
     formatCurrency(amount) {
@@ -457,11 +545,12 @@ export default {
       return this.formatCurrency(amount)
     }
   },
+  mounted() {
+    this.loadSimulation()
+  },
   watch: {
     selectedProdi() {
-      // Reset pilihan saat prodi berganti
-      this.additionalDtps = []
-      this.excludedDtps = []
+      this.loadSimulation()
     }
   }
 }

@@ -32,7 +32,7 @@
     </div>
 
     <div v-else-if="!mapping" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-      Belum ada data pemetaan untuk {{ scopeLabel }}. Jalankan <code>scripts/build_roadmap_mapping.py</code> lalu unggah data.
+      Belum ada data pemetaan untuk {{ scopeLabel }}. Data sedang disiapkan oleh pengelola SITRIA.
     </div>
 
     <template v-else>

@@ -15,7 +15,7 @@
       </template>
     </PageHeader>
 
-    <ResearchGallery initial-tab="services" />
+    <ResearchGallery mode="services" initial-tab="services" />
   </div>
 </template>
 

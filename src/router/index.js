@@ -60,13 +60,14 @@ const routes = [
     path: '/sdm-pakar',
     name: 'SdmPakar',
     component: SdmPakarView,
-    meta: { title: 'SDM & Pakar', filters: ['scope', 'periode'] }
+    beforeEnter: to => (to.query.tab === 'pakar' ? { path: '/dosen', query: { ...to.query, tab: 'pakar' } } : true),
+    meta: { title: 'Akreditasi & Mutu', filters: ['scope', 'periode'] }
   },
   {
     path: '/dosen',
     name: 'Dosen',
     component: DosenListView,
-    meta: { title: 'Direktori Dosen', filters: ['scope', 'periode'] }
+    meta: { title: 'Dosen & Pakar', filters: ['scope', 'periode'] }
   },
   {
     path: '/dosen/:sintaId',

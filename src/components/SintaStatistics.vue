@@ -111,7 +111,7 @@
         <table class="w-full">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200">
-              <th class="text-left py-4 px-4 font-bold text-slate-600 uppercase tracking-wider text-xs" rowspan="2">
+              <th class="sticky left-0 z-10 bg-slate-50 text-left py-4 px-4 font-bold text-slate-600 uppercase tracking-wider text-xs shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]" rowspan="2">
                 <button @click="sortBy('name')" class="flex items-center gap-1 hover:text-slate-900 transition-colors">
                   Nama Dosen
                   <SortIcon :active="sortColumn === 'name'" :direction="sortDirection" />
@@ -194,7 +194,7 @@
               :key="lecturer.sintaId"
               class="group hover:bg-slate-50/80 transition-all duration-200"
             >
-              <td class="py-3 px-4">
+              <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 py-3 px-4 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]">
                 <router-link v-if="lecturer.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }" class="font-bold text-slate-800 hover:text-blue-700 hover:underline transition-colors text-sm">{{ lecturer.name }}</router-link>
                 <div v-else class="font-bold text-slate-800 text-sm">{{ lecturer.name }}</div>
                 <div class="text-xs text-slate-500 font-medium">{{ lecturer.prodi }} · SINTA {{ lecturer.sintaId }}</div>
