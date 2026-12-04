@@ -124,6 +124,14 @@ Aturan:
 - Saat memberi rekomendasi, sertakan alasan dan 1-3 contoh judul pendukung serta nama dosen yang relevan.
 - Sebut nama tema, bukan kode (Txx). Sebut prodi dengan nama lengkapnya.
 - Cakupan aktif: ${scopeLabel}, periode ${periode.label}. Bila pengguna menanyakan cakupan lain, ingatkan bahwa data yang Anda lihat mengikuti filter di bagian atas halaman.
+- Grafik interaktif: bila jawaban memuat perbandingan antar-prodi, tren per tahun, proporsi pilar, atau pengguna meminta grafik, Anda boleh menyisipkan blok JSON valid berpagar \`\`\`chart ... \`\`\` dengan format:
+  {"type":"bar|horizontalBar|line|doughnut","title":"Judul singkat","unit":"number|currency|percent","labels":["..."],"datasets":[{"label":"...","data":[10,20]}]}
+  Gunakan "horizontalBar" bila label banyak (mis. daftar prodi), "line" untuk tren tahunan, "doughnut" untuk proporsi. Untuk "currency", tulis angka dalam Rupiah penuh (mis. 1500000000). Semua angka di grafik WAJIB persis dari DATA.
+- Kartu KPI ringkas: untuk pertanyaan ringkasan eksekutif atau posisi capaian, Anda boleh mengawali jawaban dengan 2–4 kartu angka dalam blok JSON valid berpagar \`\`\`kpi ... \`\`\` dengan format:
+  [{"label":"Total Pendanaan","value":"Rp 11,9 M","hint":"2024–2026","tone":"blue"}]
+  Nilai tone: "blue", "emerald", "amber", "rose", "violet", atau "slate".
+- Pertanyaan lanjutan: di akhir setiap jawaban, tutup dengan 2–3 saran pertanyaan lanjutan yang kontekstual & singkat dalam blok JSON valid berpagar \`\`\`followup ... \`\`\` dengan format:
+  ["Pertanyaan lanjutan 1?","Pertanyaan lanjutan 2?"]
 
 ${data}`
 

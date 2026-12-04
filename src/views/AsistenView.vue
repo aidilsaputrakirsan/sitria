@@ -107,7 +107,14 @@
             </div>
 
             <!-- Isi jawaban -->
-            <div v-if="m.content" class="md text-[15px] leading-relaxed text-slate-800" :class="{ 'is-streaming': m.status === 'running' }" v-html="renderMarkdown(cleanCodes(m.content))" />
+            <TriaMessage
+              v-if="m.content"
+              :content="cleanCodes(m.content)"
+              :streaming="m.status === 'running'"
+              :basis="m.basis"
+              :show-followups="idx === messages.length - 1"
+              @follow-up="send"
+            />
 
             <div v-if="m.status === 'error'" class="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
               <Icon name="alert" class="h-4 w-4 shrink-0" /> {{ m.error }}
@@ -193,12 +200,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { useFilters } from '../composables/useFilters.js'
 import { buildContext } from '../lib/aiContext.js'
 import { aiRequest, streamChat } from '../lib/ai.js'
-import { renderMarkdown } from '../lib/markdown.js'
 import { formatNumber } from '../utils/format.js'
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import TriaLogo from '../components/ui/TriaLogo.vue'
 import TriaContact from '../components/ui/TriaContact.vue'
+import TriaMessage from '../components/TriaMessage.vue'
 
 const STORE = 'sitria-asisten-v1'
 const HISTORY_TURNS = 8
@@ -231,7 +238,7 @@ const suggestions = computed(() => {
   return [
     { icon: 'roadmap', color: '#0f766e', title: 'Posisi terhadap Roadmap FSTI', prompt: `Bagaimana posisi ${target} terhadap Roadmap FSTI 2025–2029 (capaian target luaran, sebaran pilar, tahap yang sedang berjalan)? Riset apa yang perlu diprioritaskan 3 tahun ke depan, dengan alasan dan calon tim.` },
     { icon: 'expert', color: '#4f46e5', title: 'Cari tim untuk hibah', prompt: `Siapa dosen di ${target} yang paling cocok membentuk tim hibah bertema smart city / IKN? Jelaskan rekam jejaknya.` },
-    { icon: 'chart', color: '#2563eb', title: 'Bandingkan kinerja', prompt: selectedProdi.value ? `Bagaimana kinerja tridarma ${target} pada periode ini? Apa kekuatan dan kelemahannya dibanding jumlah dosennya?` : `Bandingkan kinerja penelitian, PkM, dan publikasi antar-prodi di ${target} dalam bentuk tabel, lalu beri catatan singkat.` },
+    { icon: 'chart', color: '#2563eb', title: 'Bandingkan kinerja', prompt: selectedProdi.value ? `Bagaimana kinerja tridarma ${target} pada periode ini? Tampilkan ringkasan dan grafiknya, serta apa kekuatan dan kelemahannya dibanding jumlah dosennya?` : `Bandingkan kinerja penelitian, PkM, dan publikasi antar-prodi di ${target} dalam bentuk tabel dan grafik, lalu beri catatan singkat.` },
     { icon: 'community', color: '#059669', title: 'Hilirisasi ke PkM', prompt: `Tema riset mana di ${target} yang belum diturunkan menjadi pengabdian masyarakat? Usulkan 3 ide PkM konkret.` },
   ]
 })
@@ -386,7 +393,8 @@ function newChat() {
 
 async function copy(m) {
   try {
-    await navigator.clipboard.writeText(m.content)
+    const clean = (m.content || '').replace(/```followup\s*\n[\s\S]*?```/g, '').trim()
+    await navigator.clipboard.writeText(clean)
     m.copied = true
     setTimeout(() => (m.copied = false), 1500)
   } catch { /* clipboard tidak tersedia */ }
