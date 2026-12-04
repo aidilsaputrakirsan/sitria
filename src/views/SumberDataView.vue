@@ -137,7 +137,7 @@ const sources = [
     rows: [
       { data: 'Pembimbing & penguji tugas akhir', menu: 'Pengajaran → Bimbingan TA, "TA sebagai Pembimbing 1" di Ringkasan, bimbingan di profil dosen' },
     ],
-    note: 'Saat ini baru tersedia untuk Sistem Informasi.',
+    note: 'Saat ini tersedia untuk Sistem Informasi dan Informatika.',
   },
   {
     key: 'manual',

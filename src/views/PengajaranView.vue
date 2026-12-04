@@ -43,15 +43,26 @@
               class="w-full text-left px-4 py-3 border-b border-slate-100 transition-colors flex items-start gap-3"
               :class="data.lecturers.indexOf(lec) === selectedIdx ? 'bg-blue-50' : 'hover:bg-slate-50'"
             >
+              <img
+                v-if="photoFor(lec)"
+                :src="photoFor(lec)"
+                alt=""
+                class="h-9 w-9 shrink-0 rounded-full border object-cover"
+                :class="data.lecturers.indexOf(lec) === selectedIdx ? 'border-blue-400 ring-2 ring-blue-200' : 'border-slate-100'"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                @error="brokenPhotos.add(photoFor(lec))"
+              />
               <div
-                class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                v-else
+                class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                 :class="data.lecturers.indexOf(lec) === selectedIdx ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
               >
                 {{ initials(lec.name) }}
               </div>
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold text-slate-800 truncate">{{ lec.name }}</p>
-                <p class="text-[11px] text-slate-500 truncate">
+                <p class="text-xs text-slate-500 truncate">
                   {{ lec.profile?.jabatan_akademik || '—' }} · {{ lec.stats?.totalUniqueCourses || 0 }} matkul
                 </p>
               </div>
@@ -67,7 +78,15 @@
           <!-- Identity card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div class="flex items-start gap-4 flex-wrap">
-              <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg font-bold shrink-0">
+              <img
+                v-if="photoFor(selected)"
+                :src="photoFor(selected)"
+                alt=""
+                class="h-16 w-16 shrink-0 rounded-2xl border border-slate-100 object-cover"
+                referrerpolicy="no-referrer"
+                @error="brokenPhotos.add(photoFor(selected))"
+              />
+              <div v-else class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg font-bold shrink-0">
                 {{ initials(selected.name) }}
               </div>
               <div class="flex-1 min-w-0">
@@ -104,15 +123,15 @@
             <!-- Mini stats -->
             <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-100">
               <div>
-                <p class="text-[11px] font-bold text-slate-500">Semester Mengajar</p>
+                <p class="text-xs font-bold text-slate-500">Semester Mengajar</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalSemestersTaught }}</p>
               </div>
               <div>
-                <p class="text-[11px] font-bold text-slate-500">Mata Kuliah Unik</p>
+                <p class="text-xs font-bold text-slate-500">Mata Kuliah Unik</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalUniqueCourses }}</p>
               </div>
               <div>
-                <p class="text-[11px] font-bold text-slate-500">Total Kelas</p>
+                <p class="text-xs font-bold text-slate-500">Total Kelas</p>
                 <p class="text-xl font-black text-slate-900 mt-0.5">{{ selected.stats.totalClassesTaught }}</p>
               </div>
             </div>
@@ -129,7 +148,7 @@
                 :class="activeSubTab === t.key ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'"
               >
                 <span>{{ t.label }}</span>
-                <span class="text-[11px] font-bold px-1.5 rounded-full" :class="activeSubTab === t.key ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'">{{ t.count }}</span>
+                <span class="text-xs font-bold px-1.5 rounded-full" :class="activeSubTab === t.key ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'">{{ t.count }}</span>
               </button>
             </div>
             <router-link
@@ -151,12 +170,12 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div v-for="(c, i) in sem.classes" :key="i" class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-                  <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">
+                  <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">
                     {{ c.nama_kelas || '—' }}
                   </div>
                   <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-800 truncate">{{ c.nama_matkul }}</p>
-                    <p class="text-[11px] text-slate-500 truncate">{{ c.kode_matkul }}</p>
+                    <p class="text-xs text-slate-500 truncate">{{ c.kode_matkul }}</p>
                   </div>
                 </div>
               </div>
@@ -176,7 +195,7 @@
             <template v-else>
               <!-- Distribusi per tahun -->
               <div>
-                <p class="text-[11px] font-bold text-slate-400 mb-2">Distribusi per Tahun</p>
+                <p class="text-xs font-bold text-slate-500 mb-2">Distribusi per Tahun</p>
                 <div class="flex items-end gap-2 h-24 border-b border-slate-100 pb-1">
                   <div
                     v-for="(count, year) in supervisionFor(selected).byYear"
@@ -185,8 +204,8 @@
                     :title="`${year}: ${count} TA`"
                   >
                     <div class="w-full bg-blue-500 rounded-t" :style="{ height: barHeight(count, supervisionFor(selected).byYear) + '%' }"></div>
-                    <span class="text-[10px] font-semibold text-slate-500">{{ year }}</span>
-                    <span class="text-[10px] font-bold text-slate-700">{{ count }}</span>
+                    <span class="text-xs font-semibold text-slate-500">{{ year }}</span>
+                    <span class="text-xs font-bold text-slate-700">{{ count }}</span>
                   </div>
                 </div>
               </div>
@@ -194,16 +213,16 @@
               <!-- Breakdown peran -->
               <div v-if="Object.keys(supervisionFor(selected).byRole).length">
                 <div class="flex items-center justify-between mb-2">
-                  <p class="text-[11px] font-bold text-slate-400">Peran</p>
+                  <p class="text-xs font-bold text-slate-500">Peran</p>
                   <button
                     @click="showRoleInfo = !showRoleInfo"
-                    class="text-[10px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                    class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
                   >
                     <Icon name="info" class="w-3.5 h-3.5" />
                     {{ showRoleInfo ? 'Tutup' : 'Apa arti label ini?' }}
                   </button>
                 </div>
-                <div v-if="showRoleInfo" class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-xl text-[11px] text-slate-700 leading-relaxed">
+                <div v-if="showRoleInfo" class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-slate-700 leading-relaxed">
                   Repository ITK <strong>tidak menyimpan label "Pembimbing 1/2" secara eksplisit</strong>.
                   Label di sini diturunkan dari urutan kontributor pada tiap TA: kontributor pertama
                   konvensional dianggap <strong>Pembimbing Utama (Pembimbing 1)</strong>, kontributor kedua
@@ -224,7 +243,7 @@
 
               <!-- Daftar tesis -->
               <div>
-                <p class="text-[11px] font-bold text-slate-400 mb-2">
+                <p class="text-xs font-bold text-slate-500 mb-2">
                   Daftar Tugas Akhir ({{ supervisionFor(selected).totalSupervised }})
                 </p>
                 <div class="space-y-2 max-h-[480px] overflow-y-auto pr-1">
@@ -236,21 +255,21 @@
                     rel="noopener"
                     class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl hover:bg-blue-50 transition-colors group"
                   >
-                    <span class="px-2 py-0.5 bg-white border border-slate-200 text-slate-600 text-[10px] font-bold rounded-full shrink-0 mt-0.5">
+                    <span class="px-2 py-0.5 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-full shrink-0 mt-0.5">
                       {{ t.year || '—' }}
                     </span>
                     <div class="min-w-0 flex-1">
                       <p class="text-sm font-semibold text-slate-800 group-hover:text-blue-700 line-clamp-2">{{ t.title }}</p>
-                      <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                      <p class="text-xs text-slate-500 mt-0.5 truncate">
                         <span v-if="t.students?.length">Mhs: {{ t.students.join(', ') }}</span>
                         <span v-else>—</span>
                       </p>
-                      <p class="text-[10px] mt-0.5 flex items-center gap-2">
+                      <p class="text-xs mt-0.5 flex items-center gap-2">
                         <span
                           class="px-1.5 py-0.5 rounded font-bold"
                           :class="roleChipClass(t.slot)"
                         >{{ t.slot || roleLabel(t.role) }}</span>
-                        <span class="text-slate-400">ID #{{ t.eprintId }}</span>
+                        <span class="text-slate-500">ID #{{ t.eprintId }}</span>
                       </p>
                     </div>
                   </a>
@@ -267,7 +286,7 @@
 <script setup>
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, reactive } from 'vue'
 import { prodiRegistry } from '../data/prodi/index.js'
 import { normName } from '../utils/names.js'
 import { useFilters } from '../composables/useFilters.js'
@@ -305,14 +324,26 @@ const filteredLecturers = computed(() => {
 
 const selected = computed(() => data.value?.lecturers[selectedIdx.value] || null)
 
-const selectedSintaId = computed(() => {
-  const lec = selected.value
+// Dosen PDDikti -> SINTA ID (lewat pddiktiId, cadangannya nama) -> foto SINTA, sama seperti Direktori Dosen
+function sintaIdFor(lec) {
   const cfg = selectedProdi.value ? prodiRegistry[selectedProdi.value]?.config?.lecturers : null
   if (!lec || !cfg) return null
   const byPddikti = lec.pddiktiId && cfg.find(c => c.pddiktiId === lec.pddiktiId)
   const hit = byPddikti || cfg.find(c => normName(c.name) === normName(lec.name))
   return hit?.sintaId ? String(hit.sintaId) : null
+}
+const selectedSintaId = computed(() => sintaIdFor(selected.value))
+
+const photoBySinta = computed(() => {
+  const list = selectedProdi.value ? prodiRegistry[selectedProdi.value]?.sintaData?.lecturers || [] : []
+  return new Map(list.filter(l => l.photo).map(l => [String(l.sintaId), l.photo]))
 })
+// Foto yang gagal dimuat diganti inisial
+const brokenPhotos = reactive(new Set())
+function photoFor(lec) {
+  const url = photoBySinta.value.get(sintaIdFor(lec))
+  return url && !brokenPhotos.has(url) ? url : null
+}
 
 const sortedStudy = computed(() => {
   if (!selected.value?.studyHistory) return []
