@@ -76,4 +76,10 @@ const strokeW = computed(() => (props.size === 'sm' ? 1.9 : 1.75))
     inset 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent),
     0 4px 10px -3px color-mix(in srgb, var(--c) 35%, transparent);
 }
+
+html.dark .si-tile:not(.is-solid) {
+  color: color-mix(in srgb, var(--c) 72%, white);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 24%, #161b22), color-mix(in srgb, var(--c) 12%, #161b22));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent);
+}
 </style>

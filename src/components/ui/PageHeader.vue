@@ -8,8 +8,8 @@
       <DotGrid
         :dot-size="3"
         :gap="22"
-        base-color="#dbe3ef"
-        active-color="#2563eb"
+        :base-color="isDark ? '#2a303c' : '#dbe3ef'"
+        active-color="#3b82f6"
         :proximity="110"
         :shock-radius="220"
         :shock-strength="3"
@@ -38,6 +38,9 @@
 
 <script setup>
 import DotGrid from '../vue-bits/DotGrid.vue'
+import { useTheme } from '../../composables/useTheme.js'
+
+const { isDark } = useTheme()
 
 defineProps({
   title: { type: String, required: true },

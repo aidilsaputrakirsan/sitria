@@ -172,20 +172,20 @@
               <th class="text-center py-3 px-4 font-bold text-slate-500 uppercase tracking-wider text-xs" rowspan="2">Link</th>
             </tr>
             <tr class="bg-slate-50/50 border-b border-slate-200">
-              <th class="text-center py-2 px-1 font-semibold text-indigo-800 text-[11px] border-l border-slate-200 bg-indigo-100/50">Q1</th>
-              <th class="text-center py-2 px-1 font-semibold text-indigo-700 text-[11px] bg-indigo-50/50">Q2</th>
-              <th class="text-center py-2 px-1 font-semibold text-indigo-600 text-[11px] bg-indigo-50/30">Q3</th>
-              <th class="text-center py-2 px-1 font-semibold text-indigo-500 text-[11px] bg-indigo-50/20">Q4</th>
-              <th class="text-center py-2 px-1 font-semibold text-slate-400 text-[11px]" title="Tanpa Quartile">-</th>
-              <th class="text-center py-2 px-1 font-semibold text-indigo-600 text-[11px] bg-indigo-100/30">Jml</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-800 text-[11px] border-l border-slate-200 bg-sky-100/50">S1</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-700 text-[11px] bg-sky-50/50">S2</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-600 text-[11px] bg-sky-50/40">S3</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-500 text-[11px] bg-sky-50/30">S4</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-400 text-[11px] bg-sky-50/20">S5</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-300 text-[11px]">S6</th>
-              <th class="text-center py-2 px-1 font-semibold text-slate-400 text-[11px]" title="Tanpa Akreditasi">-</th>
-              <th class="text-center py-2 px-1 font-semibold text-sky-600 text-[11px] bg-sky-100/30">Jml</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-indigo-800 text-[11px] border-l border-slate-200 bg-indigo-100/50 whitespace-nowrap">Q1</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-indigo-700 text-[11px] bg-indigo-50/50 whitespace-nowrap">Q2</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-indigo-600 text-[11px] bg-indigo-50/30 whitespace-nowrap">Q3</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-indigo-500 text-[11px] bg-indigo-50/20 whitespace-nowrap">Q4</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-slate-400 text-[11px] whitespace-nowrap" title="Tanpa Quartile">-</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-indigo-600 text-[11px] bg-indigo-100/30 whitespace-nowrap">Jml</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-800 text-[11px] border-l border-slate-200 bg-sky-100/50 whitespace-nowrap">S1</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-700 text-[11px] bg-sky-50/50 whitespace-nowrap">S2</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-600 text-[11px] bg-sky-50/40 whitespace-nowrap">S3</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-500 text-[11px] bg-sky-50/30 whitespace-nowrap">S4</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-400 text-[11px] bg-sky-50/20 whitespace-nowrap">S5</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-300 text-[11px] whitespace-nowrap">S6</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-slate-400 text-[11px] whitespace-nowrap" title="Tanpa Akreditasi">-</th>
+              <th class="text-center py-2 px-1.5 font-semibold text-sky-600 text-[11px] bg-sky-100/30 whitespace-nowrap">Jml</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">

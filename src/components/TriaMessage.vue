@@ -356,3 +356,35 @@ async function exportTable(seg, idx) {
 }
 @keyframes caret { 50% { opacity: 0; } }
 </style>
+
+<style>
+html.dark .tria-msg {
+  color: #e6edf3;
+}
+html.dark .tria-msg .md h3,
+html.dark .tria-msg .md h4,
+html.dark .tria-msg .md h5,
+html.dark .tria-msg .md strong {
+  color: #f0f6fc !important;
+}
+html.dark .tria-msg .md code {
+  background: #1f242d !important;
+  color: #e6edf3 !important;
+}
+html.dark .tria-msg .md blockquote {
+  border-left-color: #7c3aed !important;
+  background: rgba(139, 92, 246, 0.14) !important;
+  color: #ddd6fe !important;
+}
+html.dark .tria-msg .md hr {
+  border-color: #2a303c !important;
+}
+html.dark .tria-msg .tria-dosen-link {
+  color: #60a5fa !important;
+  text-decoration-color: rgba(96, 165, 250, 0.45) !important;
+}
+html.dark .tria-msg .tria-dosen-link:hover {
+  color: #93c5fd !important;
+  background-color: rgba(59, 130, 246, 0.15) !important;
+}
+</style>

@@ -308,3 +308,26 @@ onBeforeUnmount(() => {
 @keyframes gf-flash { from { opacity: 1 } to { opacity: 0 } }
 @keyframes gf-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgb(16 185 129 / .15) } 50% { box-shadow: 0 0 0 5px rgb(16 185 129 / .05) } }
 </style>
+
+<style>
+html.dark .gf .gf-bar {
+  border-color: #2a303c !important;
+  background: rgba(22, 27, 34, 0.92) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+html.dark .gf.is-stuck .gf-bar {
+  background: rgba(22, 27, 34, 0.92) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.7) !important;
+}
+html.dark .gf .gf-chip:hover { background: #1f242d !important; }
+html.dark .gf .gf-k { color: #8b949e !important; }
+html.dark .gf .gf-v { color: #f0f6fc !important; }
+html.dark .gf .gf-badge {
+  color: #93c5fd !important;
+  background: rgba(59, 130, 246, 0.2) !important;
+}
+html.dark .gf .gf-summary { border-left-color: #2a303c !important; color: #8b949e !important; }
+html.dark .gf .gf-btn { color: #8b949e !important; }
+html.dark .gf .gf-btn:hover { background: #1f242d !important; color: #f0f6fc !important; }
+</style>

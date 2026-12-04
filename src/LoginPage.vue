@@ -16,7 +16,7 @@
               SITRIA <span class="hidden sm:inline text-slate-500 font-medium">— FSTI Institut Teknologi Kalimantan</span>
             </p>
           </div>
-          <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="shrink-0 rounded-xl bg-white/95 px-3 py-1.5 hover:bg-white transition-colors" title="Fakultas Sains dan Teknologi Informasi ITK">
+          <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="logo-pill shrink-0 rounded-xl bg-white/95 px-3 py-1.5 hover:bg-white transition-colors" title="Fakultas Sains dan Teknologi Informasi ITK">
             <img :src="`${baseUrl}images/logo-fsti.png`" alt="FSTI ITK" class="h-7 w-auto" />
           </a>
         </div>
@@ -70,12 +70,12 @@
     <!-- ============ Panel kanan: form login ============ -->
     <section class="relative flex-1 flex items-center justify-center px-4 py-12 sm:px-8 overflow-hidden">
       <div class="absolute inset-0 pointer-events-auto">
-        <DotGrid :dot-size="4" :gap="22" base-color="#dbe3ef" active-color="#2563eb" :proximity="110" :opacity="0.9" />
+        <DotGrid :dot-size="4" :gap="22" :base-color="isDark ? '#2a303c' : '#dbe3ef'" active-color="#2563eb" :proximity="110" :opacity="0.9" />
       </div>
 
       <FadeContent trigger="mount" :duration="0.8" :delay="0.15" class-name="relative z-10 w-full max-w-sm">
         <BorderGlow
-          background-color="#ffffff"
+          :background-color="isDark ? '#161b22' : '#ffffff'"
           glow-color="217 91 60"
           :border-radius="24"
           :glow-radius="36"
@@ -86,7 +86,7 @@
           <form @submit.prevent="submit" class="p-8 space-y-5">
             <div>
               <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
-                <ShinyText text="Selamat datang" color="#0f172a" shine-color="#60a5fa" :speed="3" />
+                <ShinyText text="Selamat datang" :color="isDark ? '#f0f6fc' : '#0f172a'" shine-color="#60a5fa" :speed="3" />
               </h2>
               <p class="text-sm text-slate-500 mt-1">Masuk dengan akun yang sudah didaftarkan admin.</p>
             </div>
@@ -137,6 +137,7 @@
 import Icon from './components/ui/Icon.vue'
 import { ref } from 'vue'
 import { supabase } from './lib/supabase.js'
+import { useTheme } from './composables/useTheme.js'
 import { prodiCount, jurusanList } from './data/prodi/index.js'
 import Aurora from './components/vue-bits/Aurora.vue'
 import BlurText from './components/vue-bits/BlurText.vue'
@@ -147,6 +148,7 @@ import BorderGlow from './components/vue-bits/BorderGlow.vue'
 import DotGrid from './components/vue-bits/DotGrid.vue'
 import FadeContent from './components/vue-bits/FadeContent.vue'
 
+const { isDark } = useTheme()
 const baseUrl = import.meta.env.BASE_URL
 const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const intro = 'SITRIA merangkum data SINTA, PDDIKTI, dan Repository ITK menjadi satu dashboard, supaya bahan akreditasi dan audit mutu tidak lagi dikumpulkan satu per satu.'

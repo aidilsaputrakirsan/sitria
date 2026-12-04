@@ -40,6 +40,7 @@ import {
 } from 'chart.js'
 import { formatCurrencyShort, formatNumber } from '../utils/format.js'
 import { safeFilename } from '../utils/exportExcel.js'
+import { useTheme } from '../composables/useTheme.js'
 import Icon from './ui/Icon.vue'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, ArcElement, Title, Tooltip, Legend, Filler)
@@ -48,6 +49,7 @@ const props = defineProps({
   spec: { type: Object, required: true },
 })
 
+const { isDark } = useTheme()
 const chartRef = ref(null)
 const PALETTE = ['#2563eb', '#059669', '#7c3aed', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#64748b']
 
@@ -102,7 +104,7 @@ const chartData = computed(() => {
         label: ds.label || props.spec?.title || '',
         data: (ds.data || []).map(x => Number(x) || 0),
         backgroundColor: labels.map((_, i) => PALETTE[i % PALETTE.length]),
-        borderColor: '#ffffff',
+        borderColor: isDark.value ? '#161b22' : '#ffffff',
         borderWidth: 3,
         borderRadius: 6,
         hoverOffset: 8,
@@ -143,6 +145,9 @@ const chartData = computed(() => {
 })
 
 const chartOptions = computed(() => {
+  const dark = isDark.value
+  const tickColor = dark ? '#8b949e' : '#475569'
+  const gridColor = dark ? '#2a303c' : '#e2e8f0'
   const base = {
     responsive: true,
     maintainAspectRatio: false,
@@ -151,7 +156,7 @@ const chartOptions = computed(() => {
       legend: {
         display: isDoughnut.value || (props.spec?.datasets?.length || 0) > 1,
         position: isDoughnut.value ? 'bottom' : 'top',
-        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: '#475569', font: { size: 11, weight: '600' } },
+        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: dark ? '#c9d1d9' : '#475569', font: { size: 11, weight: '600' } },
       },
       tooltip: {
         backgroundColor: 'rgba(15, 23, 42, 0.94)',
@@ -186,20 +191,20 @@ const chartOptions = computed(() => {
     scales: {
       x: {
         beginAtZero: isHorizontal.value,
-        grid: { display: isHorizontal.value, color: '#e2e8f0' },
+        grid: { display: isHorizontal.value, color: gridColor },
         border: { display: false },
         ticks: {
-          color: '#475569',
+          color: tickColor,
           font: { size: 11, weight: '500' },
           ...(isHorizontal.value ? { callback: fmtTick } : {}),
         },
       },
       y: {
         beginAtZero: !isHorizontal.value,
-        grid: { display: !isHorizontal.value, color: '#e2e8f0' },
+        grid: { display: !isHorizontal.value, color: gridColor },
         border: { display: false },
         ticks: {
-          color: '#475569',
+          color: tickColor,
           font: { size: 11, weight: '500' },
           ...(!isHorizontal.value ? { callback: fmtTick } : {}),
         },

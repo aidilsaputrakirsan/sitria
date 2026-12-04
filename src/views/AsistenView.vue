@@ -558,3 +558,25 @@ onBeforeUnmount(() => { abort?.abort(); clearInterval(ticker) })
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
 @keyframes caret { 50% { opacity: 0; } }
 </style>
+
+<style>
+html.dark .asisten .composer-wrap {
+  background: linear-gradient(to top, #0d1117 70%, rgba(13, 17, 23, 0)) !important;
+}
+html.dark .asisten .composer {
+  background-color: #161b22 !important;
+  border-color: #2a303c !important;
+}
+html.dark .asisten .ctx-chip {
+  border-color: #2a303c !important;
+  background: #1f242d !important;
+  color: #c9d1d9 !important;
+}
+html.dark .asisten .act:hover {
+  background: #1f242d !important;
+  color: #f0f6fc !important;
+}
+html.dark .asisten .step-dot {
+  border-color: #3a4352 !important;
+}
+</style>

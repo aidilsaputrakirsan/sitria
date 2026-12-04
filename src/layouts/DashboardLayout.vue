@@ -76,12 +76,26 @@
             </a>
           </div>
         </div>
-        <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="block opacity-90 hover:opacity-100 transition-opacity" title="Fakultas Sains dan Teknologi Informasi ITK">
+        <a href="https://fsti.itk.ac.id" target="_blank" rel="noopener" class="inline-block opacity-90 hover:opacity-100 transition-opacity dark:rounded-xl dark:bg-white/95 dark:px-2.5 dark:py-1.5" title="Fakultas Sains dan Teknologi Informasi ITK">
           <img :src="`${baseUrl}images/logo-fsti.png`" alt="FSTI ITK" class="h-9 w-auto" />
         </a>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <img :src="`${baseUrl}images/profil.jpg`" alt="ADL" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
           <p class="text-xs text-slate-500 leading-tight flex-1">Dibuat oleh <span class="font-black text-slate-700">ADL</span></p>
+          <button
+            type="button"
+            @click="toggleTheme"
+            :aria-label="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
+            :title="isDark ? 'Mode Terang' : 'Mode Gelap'"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
+          >
+            <svg v-if="isDark" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+            </svg>
+            <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
           <button @click="logout" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors">Keluar</button>
         </div>
       </div>
@@ -108,6 +122,14 @@
             </div>
          </div>
          <div class="flex items-center gap-1">
+           <button @click="toggleTheme" :aria-label="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
+             <svg v-if="isDark" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+               <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+             </svg>
+             <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+             </svg>
+           </button>
            <button @click="quickSearchOpen = true" aria-label="Pencarian cepat" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
              <Icon name="search" class="w-5 h-5" />
            </button>
@@ -155,7 +177,9 @@ import GradientText from '../components/vue-bits/GradientText.vue'
 import { supabase } from '../lib/supabase.js'
 import GlobalFilters from '../components/ui/GlobalFilters.vue'
 import QuickSearch from '../components/ui/QuickSearch.vue'
+import { useTheme } from '../composables/useTheme.js'
 
+const { isDark, toggleTheme } = useTheme()
 const mobileMenuOpen = ref(false)
 const quickSearchOpen = ref(false)
 const baseUrl = import.meta.env.BASE_URL

@@ -505,6 +505,7 @@ import {
 import { prodiRegistry, prodiList as prodiListData } from '../data/prodi/index.js'
 import KpiCard from './ui/KpiCard.vue'
 import { useFilters } from '../composables/useFilters.js'
+import { useTheme } from '../composables/useTheme.js'
 import { formatCurrencyShort as formatRupiahShort } from '../utils/format.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import ExportButton from './ui/ExportButton.vue'
@@ -517,7 +518,8 @@ export default {
   components: { Bar, Doughnut, KpiCard, FadeContent, ExportButton },
   setup() {
     const { scope, scopeLabel, selectedProdi: prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod } = useFilters()
-    return { scope, scopeLabel, prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod }
+    const { isDark } = useTheme()
+    return { scope, scopeLabel, prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod, isDark }
   },
   data() {
     return {
@@ -1131,7 +1133,7 @@ export default {
           data: this.fundingSourceItems.map(x => x.amount),
           backgroundColor: this.fundingSourceItems.map(x => x.color),
           borderWidth: 3,
-          borderColor: '#ffffff',
+          borderColor: this.isDark ? '#161b22' : '#ffffff',
           borderRadius: 6,
           hoverOffset: 10
         }]
@@ -1140,6 +1142,7 @@ export default {
 
     barChartOptions() {
       const isStacked = this.chartMode === 'stacked'
+      const dark = this.isDark
       return {
         responsive: true,
         maintainAspectRatio: false,
@@ -1194,7 +1197,7 @@ export default {
             grid: { display: false },
             border: { display: false },
             ticks: {
-              color: '#475569',
+              color: dark ? '#c9d1d9' : '#475569',
               font: { size: 12, weight: '600' }
             }
           },
@@ -1203,11 +1206,11 @@ export default {
             beginAtZero: true,
             border: { display: false, dash: [4, 4] },
             grid: {
-              color: '#e2e8f0',
+              color: dark ? '#2a303c' : '#e2e8f0',
               drawTicks: false
             },
             ticks: {
-              color: '#64748b',
+              color: dark ? '#8b949e' : '#64748b',
               padding: 8,
               font: { size: 11 },
               callback: (v) => {
