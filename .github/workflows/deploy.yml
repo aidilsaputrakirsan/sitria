@@ -23,6 +23,10 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # Pengaman konvensi UI mobile (docs/ARSITEKTUR.md); gagal = deploy dibatalkan
+      - name: Lint UI
+        run: npm run lint:ui
+
       - name: Build
         run: npm run build
         env:

@@ -85,7 +85,8 @@ const routes = [
     path: '/tria',
     name: 'Asisten',
     component: AsistenView,
-    meta: { title: 'TRIA', filters: ['scope', 'periode'] }
+    // chat: tampilan layar penuh ala aplikasi chat di mobile (header khusus, tanpa navigasi bawah)
+    meta: { title: 'TRIA', filters: ['scope', 'periode'], chat: true }
   },
   { path: '/asisten', redirect: to => ({ path: '/tria', query: to.query }) }, // alamat lama
   {

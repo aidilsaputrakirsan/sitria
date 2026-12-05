@@ -36,6 +36,7 @@
         </div>
       </div>
       <div class="overflow-x-auto">
+        <!-- ui-lint-allow-table: 2 kolom teks pendek, muat di mobile -->
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-slate-200 text-left text-xs text-slate-500">

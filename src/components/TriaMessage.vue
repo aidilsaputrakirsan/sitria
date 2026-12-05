@@ -53,6 +53,7 @@
           </button>
         </div>
         <div class="overflow-x-auto">
+          <!-- ui-lint-allow-table: tabel markdown jawaban AI -->
           <table class="w-full border-collapse text-[13.5px]">
             <thead>
               <tr class="bg-slate-50/50">

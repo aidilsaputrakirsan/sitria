@@ -74,55 +74,33 @@
         </div>
       </div>
 
-      <div v-if="filtered.length" class="overflow-x-auto rounded-xl border border-slate-100">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-600">
-              <th class="px-4 py-3">Dosen</th>
-              <th class="px-3 py-3 text-center">Belum di SINTA</th>
-              <th class="px-3 py-3 text-center">Tanpa Dana</th>
-              <th class="px-3 py-3 text-center">Tanpa Tahun</th>
-              <th class="px-4 py-3">Catatan Utama</th>
-              <th class="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="r in filtered" :key="r.sintaId" class="hover:bg-slate-50/70">
-              <td class="px-4 py-3">
-                <router-link :to="{ name: 'DosenProfil', params: { sintaId: r.sintaId } }" class="font-semibold text-slate-800 hover:text-blue-700 hover:underline">
-                  {{ r.name }}
-                </router-link>
-                <p class="text-xs text-slate-500">{{ r.prodiName }}</p>
-              </td>
-              <td class="px-3 py-3 text-center tabular-nums">
-                <span v-if="r.onlyOa" class="inline-flex min-w-[2rem] justify-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800">{{ r.onlyOa }}</span>
-                <span v-else class="text-slate-300">–</span>
-              </td>
-              <td class="px-3 py-3 text-center tabular-nums">
-                <span v-if="r.noFund" class="inline-flex min-w-[2rem] justify-center rounded-md bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">{{ r.noFund }}</span>
-                <span v-else class="text-slate-300">–</span>
-              </td>
-              <td class="px-3 py-3 text-center tabular-nums">
-                <span v-if="r.noYear" class="inline-flex min-w-[2rem] justify-center rounded-md bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-700">{{ r.noYear }}</span>
-                <span v-else class="text-slate-300">–</span>
-              </td>
-              <td class="px-4 py-3">
-                <div class="flex flex-wrap gap-1.5">
-                  <span v-if="r.homebaseIssue" class="rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-800">{{ r.homebaseIssue }}</span>
-                  <span v-if="r.inactive" class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">Tanpa aktivitas {{ periode.short }}</span>
-                  <span v-if="r.onlyOa" class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{{ r.onlyOa }} karya OpenAlex belum di SINTA</span>
-                  <span v-if="r.noFund" class="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">{{ r.noFund }} hibah ketua tanpa nominal dana</span>
-                  <span v-if="r.noYear" class="rounded-md bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">{{ r.noYear }} kegiatan tanpa tahun</span>
-                </div>
-              </td>
-              <td class="px-4 py-3 text-right">
-                <router-link :to="{ name: 'DosenProfil', params: { sintaId: r.sintaId } }" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
-                  Cek profil <Icon name="arrow-right" class="h-3.5 w-3.5" />
-                </router-link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Desktop: tabel. Mobile: kartu per dosen berisi catatan (angka per kolom sudah tercakup di catatan) -->
+      <div v-if="filtered.length" class="overflow-hidden rounded-xl border border-slate-100">
+        <DataTable bare :columns="columns" :rows="filtered" row-key="sintaId" :meta-cols="1">
+          <template #cell-name="{ row: r }">
+            <router-link :to="{ name: 'DosenProfil', params: { sintaId: r.sintaId } }" class="font-semibold text-slate-800 hover:text-blue-700 hover:underline">
+              {{ r.name }}
+            </router-link>
+            <p class="text-xs text-slate-500">{{ r.prodiName }}</p>
+          </template>
+          <template #cell-onlyOa="{ value }"><span v-if="value" class="inline-flex min-w-[2rem] justify-center rounded-md bg-amber-50 text-amber-800 px-2 py-0.5 text-xs font-bold">{{ value }}</span><span v-else class="text-slate-300">–</span></template>
+          <template #cell-noFund="{ value }"><span v-if="value" class="inline-flex min-w-[2rem] justify-center rounded-md bg-rose-50 text-rose-700 px-2 py-0.5 text-xs font-bold">{{ value }}</span><span v-else class="text-slate-300">–</span></template>
+          <template #cell-noYear="{ value }"><span v-if="value" class="inline-flex min-w-[2rem] justify-center rounded-md bg-orange-50 text-orange-700 px-2 py-0.5 text-xs font-bold">{{ value }}</span><span v-else class="text-slate-300">–</span></template>
+          <template #cell-notes="{ row: r }">
+            <div class="flex flex-wrap gap-1.5">
+              <span v-if="r.homebaseIssue" class="rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-800">{{ r.homebaseIssue }}</span>
+              <span v-if="r.inactive" class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">Tanpa aktivitas {{ periode.short }}</span>
+              <span v-if="r.onlyOa" class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{{ r.onlyOa }} karya OpenAlex belum di SINTA</span>
+              <span v-if="r.noFund" class="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">{{ r.noFund }} hibah ketua tanpa nominal dana</span>
+              <span v-if="r.noYear" class="rounded-md bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">{{ r.noYear }} kegiatan tanpa tahun</span>
+            </div>
+          </template>
+          <template #cell-action="{ row: r }">
+            <router-link :to="{ name: 'DosenProfil', params: { sintaId: r.sintaId } }" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+              Cek profil <Icon name="arrow-right" class="h-3.5 w-3.5" />
+            </router-link>
+          </template>
+        </DataTable>
       </div>
 
       <div v-else class="rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/40 p-8 text-center">
@@ -142,6 +120,17 @@ import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExc
 import KpiCard from './ui/KpiCard.vue'
 import Icon from './ui/Icon.vue'
 import ExportButton from './ui/ExportButton.vue'
+import DataTable from './ui/DataTable.vue'
+
+// Kolom DataTable. Di mobile, angka per kolom disembunyikan karena sudah tertulis di "Catatan".
+const columns = [
+  { key: 'name', label: 'Dosen', mobile: 'title' },
+  { key: 'onlyOa', label: 'Belum di SINTA', align: 'center', class: 'tabular-nums', mobile: 'hidden' },
+  { key: 'noFund', label: 'Tanpa Dana', align: 'center', class: 'tabular-nums', mobile: 'hidden' },
+  { key: 'noYear', label: 'Tanpa Tahun', align: 'center', class: 'tabular-nums', mobile: 'hidden' },
+  { key: 'notes', label: 'Catatan Utama' },
+  { key: 'action', label: 'Aksi', align: 'right', mobile: 'hidden' },
+]
 
 const { prodiNames, scopeLabel, periode, inPeriod } = useFilters()
 const q = ref('')

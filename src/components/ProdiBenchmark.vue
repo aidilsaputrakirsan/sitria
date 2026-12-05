@@ -11,6 +11,7 @@
     </div>
 
     <div class="overflow-x-auto">
+      <!-- ui-lint-allow-table: matriks dengan kolom sticky sendiri -->
       <table class="w-full min-w-[820px] text-sm">
         <thead>
           <tr class="border-y border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">

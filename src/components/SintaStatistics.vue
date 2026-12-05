@@ -133,6 +133,7 @@
       </div>
 
       <div class="overflow-x-auto rounded-xl border border-slate-100">
+        <!-- ui-lint-allow-table: matriks dengan kolom sticky sendiri -->
         <table class="w-full">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200">

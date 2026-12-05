@@ -13,6 +13,7 @@ Baca dulu:
 npm run dev                         # localhost:5173 (butuh .env VITE_SUPABASE_*; login)
 npm run build
 npm run upload-data                 # JSON lokal → Supabase (tambah --prune untuk sinkron penghapusan)
+npm run lint:ui                     # cek konvensi UI mobile (juga jalan di deploy)
 source .venv/bin/activate && python scripts/<script>.py [slug]
 ```
 

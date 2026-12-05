@@ -1,7 +1,8 @@
 <template>
   <div class="asisten relative mx-auto flex min-h-[calc(100dvh-10rem)] max-w-3xl flex-col">
     <!-- Header kecil -->
-    <div class="mb-4 flex items-center justify-between gap-3">
+    <!-- Mobile: judul ada di header chat layout; tombol "percakapan baru" di-teleport ke sana (#chat-actions) -->
+    <div class="mb-4 hidden items-center justify-between gap-3 md:flex">
       <div class="flex items-center gap-2.5">
         <TriaLogo :size="36" :thinking="running" />
         <div>
@@ -9,15 +10,20 @@
           <p class="text-xs text-slate-500">Teman analisis tridarma FSTI</p>
         </div>
       </div>
-      <button
-        v-if="messages.length"
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-300 hover:text-slate-900"
-        :disabled="running"
-        @click="newChat"
-      >
-        <Icon name="plus" class="h-4 w-4" /> Percakapan baru
-      </button>
+      <Teleport defer to="#chat-actions" :disabled="!isMobile">
+        <button
+          v-if="messages.length"
+          type="button"
+          aria-label="Percakapan baru"
+          class="new-chat inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 disabled:opacity-40"
+          :class="isMobile ? 'h-10 w-10 justify-center rounded-xl hover:bg-slate-100' : 'rounded-xl border border-slate-200 bg-white px-3 py-1.5 hover:border-slate-300'"
+          :disabled="running"
+          @click="newChat"
+        >
+          <Icon name="plus" :class="isMobile ? 'h-5 w-5' : 'h-4 w-4'" />
+          <span v-if="!isMobile">Percakapan baru</span>
+        </button>
+      </Teleport>
     </div>
 
     <div v-if="setupError" class="mb-4 space-y-2">
@@ -28,35 +34,35 @@
     </div>
 
     <!-- Layar awal -->
-    <section v-if="!messages.length" class="flex flex-1 flex-col items-center justify-center py-8 text-center">
-      <div class="hero-orb mb-5">
-        <TriaLogo :size="72" />
+    <section v-if="!messages.length" class="flex flex-1 flex-col items-center justify-center py-6 text-center md:py-8">
+      <div class="hero-orb mb-4 md:mb-5">
+        <TriaLogo :size="isMobile ? 56 : 72" />
       </div>
       <p class="text-sm font-semibold text-violet-700">Halo, saya TRIA</p>
-      <h2 class="mt-1 text-2xl font-black tracking-tight text-slate-900">Mau tahu apa tentang tridarma {{ shortScope }}?</h2>
+      <h2 class="mt-1 text-xl font-black tracking-tight text-slate-900 md:text-2xl">Mau tahu apa tentang tridarma {{ shortScope }}?</h2>
       <p class="mt-2 max-w-md text-sm text-slate-500">
         Saya membaca data SITRIA sesuai filter di atas: {{ formatNumber(ctx.stats.items) }} karya,
         {{ formatNumber(ctx.stats.lecturers) }} dosen, {{ ctx.stats.prodi }} prodi · {{ periode.short }}.
       </p>
-      <div class="mt-8 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="mt-6 grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:mt-8 md:gap-3">
         <button
           v-for="s in suggestions"
           :key="s.title"
           type="button"
-          class="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition-[border-color,box-shadow] hover:border-violet-200 hover:shadow-md hover:shadow-violet-500/5"
+          class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left sm:items-start md:p-4 transition-[border-color,box-shadow] hover:border-violet-200 hover:shadow-md hover:shadow-violet-500/5"
           @click="send(s.prompt)"
         >
           <IconTile :name="s.icon" :color="s.color" size="sm" />
           <span>
             <span class="block text-sm font-bold text-slate-800">{{ s.title }}</span>
-            <span class="mt-0.5 block text-xs leading-relaxed text-slate-500">{{ s.prompt }}</span>
+            <span class="mt-0.5 hidden text-xs leading-relaxed text-slate-500 sm:block">{{ s.prompt }}</span>
           </span>
         </button>
       </div>
     </section>
 
     <!-- Percakapan -->
-    <section v-else class="flex-1 space-y-8 pb-6" aria-live="polite">
+    <section v-else class="flex-1 space-y-6 pb-6 md:space-y-8" aria-live="polite">
       <template v-for="(m, idx) in messages" :key="m.id">
         <!-- Pesan pengguna -->
         <div v-if="m.role === 'user'" class="flex justify-end">
@@ -65,7 +71,7 @@
 
         <!-- Jawaban AI -->
         <div v-else class="flex gap-3">
-          <div class="shrink-0">
+          <div class="hidden shrink-0 sm:block">
             <TriaLogo :size="32" :thinking="m.status === 'running'" />
           </div>
           <div class="min-w-0 flex-1">
@@ -200,6 +206,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useFilters } from '../composables/useFilters.js'
 import { useBreakpoint } from '../composables/useBreakpoint.js'
+import { getScroller } from '../composables/useMainScroll.js'
 import { buildContext } from '../lib/aiContext.js'
 import { aiRequest, streamChat } from '../lib/ai.js'
 import { formatNumber } from '../utils/format.js'
@@ -428,7 +435,7 @@ function autosize() {
 }
 
 onMounted(async () => {
-  scroller = document.getElementById('snap-main-container')
+  scroller = getScroller()
   if (route.query.q) {
     draft.value = String(route.query.q)
     const { q: _drop, ...rest } = route.query

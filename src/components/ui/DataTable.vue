@@ -157,7 +157,7 @@ const props = defineProps({
   maxHeight: { type: String, default: '' },
   // objek nilai baris total (per key kolom), atau true bila semua via slot foot-*
   footer: { type: [Object, Boolean], default: null },
-  // jumlah kolom grid meta di mobile (2–4)
+  // jumlah kolom grid meta di mobile (1–4)
   metaCols: { type: Number, default: 3 },
   // mobile menampilkan sebagian dulu lalu "Tampilkan lagi"; 0 = tampilkan semua
   // (pakai 0 bila induk sudah punya paginasi sendiri)
@@ -176,7 +176,7 @@ const asideCols = computed(() => props.columns.filter(c => role(c) === 'aside'))
 const metaCols = computed(() => props.columns.filter(c => role(c) === 'meta'))
 const footMetaCols = computed(() => metaCols.value.filter(c => footVal(c) !== '' || slots[`foot-${c.key}`]))
 const firstTitleIndex = computed(() => Math.max(0, props.columns.findIndex(c => role(c) === 'title')))
-const metaGrid = computed(() => ({ 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' })[props.metaCols] || 'grid-cols-3')
+const metaGrid = computed(() => ({ 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' })[props.metaCols] || 'grid-cols-3')
 
 const limit = ref(props.mobilePageSize || Infinity)
 // Data/filter berubah → mulai lagi dari halaman pertama

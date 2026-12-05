@@ -141,6 +141,12 @@ kolaborasi grup riset) ada di `src/lib/roadmap.js` (fungsi murni, tanpa Vue). Da
 
 ### Mobile
 
+- Navigasi mobile: `BottomNav` (Ringkasan · Tridarma · TRIA · Dosen · Lainnya) di bagian bawah kolom konten.
+  Route dengan `meta.chat: true` (TRIA) tampil layar penuh ala aplikasi chat: header khusus, tanpa
+  BottomNav; aksi halaman di-teleport ke `#chat-actions`.
+- `npm run lint:ui` (`scripts/lint-ui.mjs`, juga dijalankan di workflow deploy) memeriksa aturan di bawah.
+  Pengecualian yang disengaja: komentar `ui-lint-allow-table: <alasan>` / `ui-lint-allow: <alasan>`.
+
 - Satu-satunya scroller halaman adalah `#snap-main-container`. Status scroll-nya dibaca lewat
   `useMainScroll()` (`src/composables/useMainScroll.js`), jangan pasang listener scroll sendiri.
 - Di mobile, topbar dan `GlobalFilters` menyusut saat scroll ke bawah dan muncul lagi saat scroll ke atas

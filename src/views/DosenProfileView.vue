@@ -52,7 +52,7 @@
           <h2 class="mb-1 text-base font-bold text-slate-800">Rekap per tahun</h2>
           <p class="mb-4 text-xs text-slate-500">Enam tahun terakhir, tidak terpengaruh filter periode.</p>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="table-sticky-first w-full text-sm">
               <thead>
                 <tr class="border-b border-slate-200 text-xs text-slate-500">
                   <th class="py-2 pr-3 text-left font-semibold">Indikator</th>

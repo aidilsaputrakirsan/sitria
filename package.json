@@ -9,7 +9,8 @@
         "dev:all": "concurrently \"npm run server\" \"npm run dev\"",
         "build": "vite build",
         "preview": "vite preview",
-        "upload-data": "node scripts/upload_to_supabase.mjs"
+        "upload-data": "node scripts/upload_to_supabase.mjs",
+        "lint:ui": "node scripts/lint-ui.mjs"
     },
     "dependencies": {
         "@supabase/supabase-js": "^2.120.0",

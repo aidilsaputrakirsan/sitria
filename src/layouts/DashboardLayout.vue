@@ -111,10 +111,23 @@
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 relative">
       <!-- Bingkai atas: di mobile menyusut saat scroll ke bawah, muncul lagi saat scroll ke atas -->
-      <div class="chrome shrink-0 z-30" :class="{ 'is-hidden': chromeHidden }">
+      <!-- (halaman chat: header tetap, tidak ikut menyusut — seperti aplikasi chat) -->
+      <div class="chrome shrink-0 z-30" :class="{ 'is-hidden': chromeHidden && !isChat }">
       <div class="chrome-inner">
+      <!-- Top Bar Mobile: halaman chat (TRIA) ala aplikasi Claude — menu · judul · aksi percakapan -->
+      <div v-if="isChat" class="md:hidden h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 grid grid-cols-[2.75rem_1fr_auto] items-center gap-1 px-2">
+        <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100">
+          <Icon name="menu" class="h-6 w-6" />
+        </button>
+        <div class="flex min-w-0 items-center justify-center gap-2">
+          <TriaLogo :size="24" />
+          <span class="truncate text-[15px] font-bold text-slate-900">TRIA</span>
+        </div>
+        <!-- Tombol aksi dari AsistenView (percakapan baru) di-teleport ke sini -->
+        <div id="chat-actions" class="flex min-w-[2.75rem] items-center justify-end"></div>
+      </div>
       <!-- Top Bar Mobile -->
-      <div class="md:hidden h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4">
+      <div v-else class="md:hidden h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4">
          <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 flex items-center justify-center">
               <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="w-full h-full object-contain" />
@@ -135,9 +148,6 @@
            </button>
            <button @click="quickSearchOpen = true" aria-label="Pencarian cepat" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
              <Icon name="search" class="w-5 h-5" />
-           </button>
-           <button @click="mobileMenuOpen = true" aria-label="Buka menu" :aria-expanded="mobileMenuOpen" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors">
-             <Icon name="menu" class="w-6 h-6" />
            </button>
          </div>
       </div>
@@ -167,6 +177,8 @@
           </router-view>
         </div>
       </div>
+      <!-- Navigasi bawah (mobile). Bagian dari kolom flex, jadi tidak menutupi konten. Disembunyikan di halaman chat. -->
+      <BottomNav v-if="!isChat" @menu="mobileMenuOpen = true" />
     </main>
     <QuickSearch v-model:open="quickSearchOpen" />
   </div>
@@ -176,13 +188,15 @@
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import { icon } from '../components/ui/icons.js'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMainScroll } from '../composables/useMainScroll.js'
 import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
 import { supabase } from '../lib/supabase.js'
 import GlobalFilters from '../components/ui/GlobalFilters.vue'
 import QuickSearch from '../components/ui/QuickSearch.vue'
+import BottomNav from '../components/ui/BottomNav.vue'
+import TriaLogo from '../components/ui/TriaLogo.vue'
 import { useTheme } from '../composables/useTheme.js'
 
 const { isDark, toggleTheme } = useTheme()
@@ -192,6 +206,7 @@ const baseUrl = import.meta.env.BASE_URL
 const logout = () => supabase.auth.signOut()
 const isActive = path => route.path === path || route.path.startsWith(path + '/')
 const route = useRoute()
+const isChat = computed(() => !!route.meta.chat)
 
 // Tutup menu mobile setiap kali pindah halaman
 watch(() => route.path, () => { mobileMenuOpen.value = false; showChrome() })
