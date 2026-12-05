@@ -425,6 +425,7 @@
 </template>
 
 <script>
+import '../lib/chartDefaults.js'
 import Icon from './ui/Icon.vue'
 import IconTile from './ui/IconTile.vue'
 import { Bar, Doughnut } from 'vue-chartjs';

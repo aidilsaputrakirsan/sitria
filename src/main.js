@@ -1,8 +1,7 @@
 import { createApp } from 'vue'
 import './style.css'
-import App from './App.vue'
-import LoginPage from './LoginPage.vue'
-import router from './router'
+// App & LoginPage dimuat dinamis: pengguna yang sudah login tidak mengunduh animasi halaman login
+// (motion-v, Aurora, dll.), dan halaman login tidak mengunduh dashboard.
 import { supabase } from './lib/supabase.js'
 import { loadData } from './data/prodi/index.js'
 
@@ -16,10 +15,14 @@ async function start() {
   })
 
   if (!session) {
+    const { default: LoginPage } = await import('./LoginPage.vue')
     createApp(LoginPage).mount('#app')
     return
   }
 
+  // Unduh kode dashboard bersamaan dengan data, bukan berurutan
+  const appModules = Promise.all([import('./App.vue'), import('./router')])
+  appModules.catch(() => {}) // hindari 'unhandled rejection' bila loadData gagal duluan
   try {
     await loadData()
   } catch (e) {
@@ -29,6 +32,7 @@ async function start() {
     return
   }
 
+  const [{ default: App }, { default: router }] = await appModules
   createApp(App).use(router).mount('#app')
 }
 

@@ -60,114 +60,70 @@
         Pilihan simulasi tersimpan otomatis di browser ini per prodi.
       </p>
 
-      <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
-        <table class="w-full text-sm">
-          <thead class="sticky top-0 bg-white z-10">
-            <tr class="border-b border-slate-200 bg-slate-50">
-              <th class="text-center py-3 px-2 font-bold text-slate-700 w-12">✓</th>
-              <th class="text-left py-3 px-4 font-bold text-slate-700">Nama Dosen</th>
-              <th class="text-center py-3 px-4 font-bold text-slate-700">Homebase</th>
-              <th class="text-center py-3 px-3 font-bold text-slate-700">Pend. / Jabfung</th>
-              <th class="text-center py-3 px-2 font-bold text-slate-700 bg-blue-50">Penelitian</th>
-              <th class="text-center py-3 px-2 font-bold text-slate-700 bg-emerald-50">Pengabdian</th>
-              <th class="text-right py-3 px-4 font-bold text-slate-700 bg-amber-50">Total Dana</th>
-              <th class="text-center py-3 px-4 font-bold text-slate-700">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr 
-              v-for="lecturer in allLecturersWithData" 
-              :key="lecturer.name" 
-              :class="[
-                'border-b border-slate-100 hover:bg-slate-50 transition-colors',
-                lecturer.isHomebase ? '' : 'bg-purple-50/30'
-              ]"
-            >
-              <td class="py-3 px-2 text-center">
-                <input 
-                  type="checkbox" 
-                  :checked="isSelected(lecturer)"
-                  :disabled="lecturer.isHomebase && !lecturer.tugasBelajar"
-                  :aria-label="`Hitung ${lecturer.name} sebagai DTPS`"
-                  @change="toggleLecturer(lecturer)"
-                  :class="[
-                    'w-5 h-5 rounded border-2 transition-all cursor-pointer',
-                    lecturer.isHomebase 
-                      ? 'text-indigo-600 border-indigo-300 cursor-not-allowed' 
-                      : 'text-purple-600 border-purple-300 hover:border-purple-500'
-                  ]"
-                />
-              </td>
-              <td class="py-3 px-4">
-                <router-link v-if="lecturer.sintaLecturer?.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaLecturer.sintaId) } }" class="font-medium text-slate-800 hover:text-blue-700 hover:underline">{{ lecturer.name }}</router-link>
-                <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
-                <span v-if="lecturer.tugasBelajar" class="mt-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800" :title="lecturer.statusNote || 'Status dari PDDikti'">Tugas belajar{{ lecturer.statusManual ? ' (manual)' : '' }}</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span :class="[
-                  'px-2 py-1 rounded-full text-xs font-bold',
-                  lecturer.isHomebase 
-                    ? 'bg-indigo-100 text-indigo-700' 
-                    : 'bg-purple-100 text-purple-700'
-                ]">
-                  {{ lecturer.homebase }}
-                </span>
-              </td>
-              <td class="py-3 px-3 text-center">
-                <div class="flex flex-col items-center gap-0.5">
-                  <span v-if="lecturer.pendidikan" class="rounded px-1.5 py-0.5 text-[11px] font-bold" :class="/s3|doktor/i.test(lecturer.pendidikan) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'">{{ lecturer.pendidikan }}</span>
-                  <span v-if="lecturer.jabfung" class="text-[11px] text-slate-500">{{ lecturer.jabfung }}</span>
-                  <span v-if="!lecturer.pendidikan && !lecturer.jabfung" class="text-slate-300">-</span>
-                </div>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.researchCount > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.researchCount }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.serviceCount > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.serviceCount }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-4 text-right">
-                <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(lecturer.totalFunding) }}</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span :class="[
-                  'px-2 py-1 rounded-lg text-xs font-bold',
-                  lecturer.isHomebase 
-                    ? 'bg-indigo-100 text-indigo-700' 
-                    : isSelected(lecturer) 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-slate-100 text-slate-500'
-                ]">
-                  {{ lecturer.isHomebase ? 'DTPS' : isSelected(lecturer) ? 'Ditambahkan' : 'Lintas Prodi' }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot class="sticky bottom-0 bg-slate-100">
-            <tr class="font-bold">
-              <td class="py-3 px-2"></td>
-              <td class="py-3 px-4 text-slate-800">
-                TOTAL DTPS ({{ currentDtpsCount }} dosen)
-                <span class="block text-xs font-normal text-slate-500">Judul unik; judul yang dikerjakan beberapa dosen dihitung sekali</span>
-              </td>
-              <td class="py-3 px-4"></td>
-              <td class="py-3 px-3"></td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ filteredResearchCount }}</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ filteredServiceCount }}</span>
-              </td>
-              <td class="py-3 px-4 text-right">
-                <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(totalSelectedFunding) }}</span>
-              </td>
-              <td class="py-3 px-4"></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      <!-- Desktop: tabel. Mobile: kartu per dosen (checkbox & status di kanan) + ringkasan total -->
+      <DataTable
+        bare
+        :columns="dtpsColumns"
+        :rows="allLecturersWithData"
+        row-key="name"
+        max-height="max-h-[600px]"
+        :row-class="l => (l.isHomebase ? '' : 'bg-purple-50/30')"
+        :footer="dtpsFooter"
+        :meta-cols="3"
+      >
+        <template #head-check>✓</template>
+        <template #cell-check="{ row: lecturer }">
+          <input
+            type="checkbox"
+            :checked="isSelected(lecturer)"
+            :disabled="lecturer.isHomebase && !lecturer.tugasBelajar"
+            :aria-label="`Hitung ${lecturer.name} sebagai DTPS`"
+            @change="toggleLecturer(lecturer)"
+            :class="[
+              'w-5 h-5 rounded border-2 transition-all cursor-pointer',
+              lecturer.isHomebase
+                ? 'text-indigo-600 border-indigo-300 cursor-not-allowed'
+                : 'text-purple-600 border-purple-300 hover:border-purple-500'
+            ]"
+          />
+        </template>
+        <template #cell-name="{ row: lecturer }">
+          <router-link v-if="lecturer.sintaLecturer?.sintaId" :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaLecturer.sintaId) } }" class="font-medium text-slate-800 hover:text-blue-700 hover:underline">{{ lecturer.name }}</router-link>
+          <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
+          <span v-if="lecturer.tugasBelajar" class="mt-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800" :title="lecturer.statusNote || 'Status dari PDDikti'">Tugas belajar{{ lecturer.statusManual ? ' (manual)' : '' }}</span>
+        </template>
+        <template #cell-homebase="{ row: lecturer }">
+          <span :class="[
+            'px-2 py-1 rounded-full text-xs font-bold',
+            lecturer.isHomebase ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700'
+          ]">{{ lecturer.homebase }}</span>
+        </template>
+        <template #cell-pend="{ row: lecturer }">
+          <div class="flex flex-col items-start gap-0.5 md:items-center">
+            <span v-if="lecturer.pendidikan" class="rounded px-1.5 py-0.5 text-[11px] font-bold" :class="/s3|doktor/i.test(lecturer.pendidikan) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'">{{ lecturer.pendidikan }}</span>
+            <span v-if="lecturer.jabfung" class="text-[11px] text-slate-500">{{ lecturer.jabfung }}</span>
+            <span v-if="!lecturer.pendidikan && !lecturer.jabfung" class="text-slate-300">-</span>
+          </div>
+        </template>
+        <template #cell-researchCount="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-serviceCount="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-totalFunding="{ value }">
+          <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(value) }}</span>
+        </template>
+        <template #cell-status="{ row: lecturer }">
+          <span :class="[
+            'px-2 py-1 rounded-lg text-xs font-bold',
+            lecturer.isHomebase
+              ? 'bg-indigo-100 text-indigo-700'
+              : isSelected(lecturer)
+                ? 'bg-green-100 text-green-700'
+                : 'bg-slate-100 text-slate-500'
+          ]">{{ lecturer.isHomebase ? 'DTPS' : isSelected(lecturer) ? 'Ditambahkan' : 'Lintas Prodi' }}</span>
+        </template>
+        <template #footer-note>
+          <span class="block text-xs font-normal text-slate-500">Judul unik; judul yang dikerjakan beberapa dosen dihitung sekali</span>
+        </template>
+      </DataTable>
     </div>
 
     <!-- 4. CARA PERHITUNGAN (ringkas, bisa dibuka) -->
@@ -195,11 +151,12 @@ import { normName } from '../data/lecturers.js'
 import { buildLkpsSheets } from '../utils/lkps.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import ExportButton from './ui/ExportButton.vue'
+import DataTable from './ui/DataTable.vue'
 import FadeContent from './vue-bits/FadeContent.vue'
 
 export default {
   name: 'DTPSAkreditasi',
-  components: { KpiCard, FadeContent, ExportButton },
+  components: { KpiCard, FadeContent, ExportButton, DataTable },
   data() {
     return {
       additionalDtps: [], // nama dosen lintas prodi yang ditambahkan
@@ -212,6 +169,27 @@ export default {
     return { prodiObj, scopeLabel, target, periode, inPeriod }
   },
   computed: {
+    // Kolom DataTable DTPS. Mobile: checkbox & status di kanan, angka di grid.
+    dtpsColumns() {
+      return [
+        { key: 'check', label: 'Hitung', align: 'center', headerClass: 'w-12', mobile: 'aside' },
+        { key: 'name', label: 'Nama Dosen', mobile: 'title' },
+        { key: 'homebase', label: 'Homebase', align: 'center' },
+        { key: 'pend', label: 'Pend. / Jabfung', align: 'center' },
+        { key: 'researchCount', label: 'Penelitian', align: 'center', headerClass: 'bg-blue-50' },
+        { key: 'serviceCount', label: 'Pengabdian', align: 'center', headerClass: 'bg-emerald-50' },
+        { key: 'totalFunding', label: 'Total Dana', align: 'right', headerClass: 'bg-amber-50' },
+        { key: 'status', label: 'Status', align: 'center', mobile: 'aside' },
+      ]
+    },
+    dtpsFooter() {
+      return {
+        name: `TOTAL DTPS (${this.currentDtpsCount} dosen)`,
+        researchCount: this.filteredResearchCount,
+        serviceCount: this.filteredServiceCount,
+        totalFunding: this.formatCurrencyShort(this.totalSelectedFunding),
+      }
+    },
     selectedProdi() {
       return this.target?.name || null
     },

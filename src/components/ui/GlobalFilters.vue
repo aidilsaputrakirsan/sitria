@@ -1,8 +1,8 @@
 <template>
   <!-- Filter global: menempel rapi di bagian atas area konten (docked topbar) -->
   <div v-if="show.scope || show.periode" class="gf" :class="{ 'is-stuck': stuck }">
-    <div class="gf-bar relative border-b px-4 md:px-8 py-2">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-2">
+    <div class="gf-bar relative border-b px-3 py-1.5 md:px-8 md:py-2">
+      <div class="gf-row mx-auto flex max-w-7xl items-center gap-1 md:flex-wrap md:gap-2">
       <!-- Cakupan -->
       <label
         v-if="show.scope"
@@ -43,7 +43,7 @@
           <span class="gf-k">Periode</span>
           <span class="gf-v flex items-center gap-1.5">
             <span class="truncate">{{ periodeText.main }}</span>
-            <span v-if="periodeText.badge" class="gf-badge">{{ periodeText.badge }}</span>
+            <span v-if="periodeText.badge" class="gf-badge hidden sm:inline">{{ periodeText.badge }}</span>
           </span>
         </span>
         <Icon name="chevron-down" class="gf-caret h-4 w-4 shrink-0 text-slate-400" />
@@ -52,7 +52,7 @@
         </select>
       </label>
 
-      <span v-if="show.scope && !show.periode" class="px-1 text-xs text-slate-500">Periode tidak berlaku di menu ini</span>
+      <span v-if="show.scope && !show.periode" class="hidden px-1 text-xs text-slate-500 sm:inline">Periode tidak berlaku di menu ini</span>
 
       <!-- Ringkasan cakupan -->
       <span v-if="show.scope" class="gf-summary hidden items-center gap-1.5 text-xs font-medium text-slate-500 lg:inline-flex">
@@ -60,7 +60,7 @@
         {{ scopeProdi.length }} prodi dalam cakupan
       </span>
 
-      <div class="ml-auto flex items-center gap-1">
+      <div class="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1">
         <Transition name="gf-fade">
           <button
             v-if="isModified"
@@ -100,6 +100,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { prodiList, jurusanList } from '../../data/prodi/index.js'
 import { useFilters, periodeOptions, DEFAULT_PERIODE } from '../../composables/useFilters.js'
+import { useMainScroll } from '../../composables/useMainScroll.js'
 
 const route = useRoute()
 const { scope, periodeKey, periode, scopeLabel, scopeProdi, selectedProdi, selectedJurusan } = useFilters()
@@ -145,32 +146,15 @@ async function copyLink() {
 }
 
 // === Keadaan saat konten di-scroll ===
-// Scroller utama ada di DashboardLayout (#snap-main-container), bukan window.
-const stuck = ref(false)
+// Status scroll dari useMainScroll (scroller #snap-main-container di DashboardLayout).
+const { scrollTop, progress, attach, detach } = useMainScroll()
+const stuck = computed(() => scrollTop.value > 12)
 const ready = ref(false) // kilau perubahan hanya setelah load awal
-const progress = ref(0)
-let scroller = null
-let raf = 0
-function onScroll() {
-  if (raf) return
-  raf = requestAnimationFrame(() => {
-    raf = 0
-    const max = scroller.scrollHeight - scroller.clientHeight
-    stuck.value = scroller.scrollTop > 12
-    progress.value = max > 0 ? Math.min(1, scroller.scrollTop / max) : 0
-  })
-}
 onMounted(() => {
   setTimeout(() => (ready.value = true), 300)
-  scroller = document.getElementById('snap-main-container')
-  if (!scroller) return
-  scroller.addEventListener('scroll', onScroll, { passive: true })
-  onScroll()
+  attach()
 })
-onBeforeUnmount(() => {
-  scroller?.removeEventListener('scroll', onScroll)
-  if (raf) cancelAnimationFrame(raf)
-})
+onBeforeUnmount(detach)
 </script>
 
 <style scoped>
@@ -279,6 +263,14 @@ onBeforeUnmount(() => {
 
 .gf-fade-enter-active, .gf-fade-leave-active { transition: opacity .2s ease, transform .2s ease; }
 .gf-fade-enter-from, .gf-fade-leave-to { opacity: 0; transform: scale(.9); }
+
+/* ——— Mobile: satu baris ringkas, label kecil disembunyikan, chip berbagi lebar ——— */
+@media (max-width: 767.98px) {
+  .gf-chip { flex: 1 1 0; gap: .4rem; padding-right: .375rem; }
+  .gf-chip .gf-k { display: none; }
+  .gf-v { font-size: .8125rem; }
+  .gf-btn { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; padding: .4rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Kilau singkat saat nilai filter berubah (chip di-remount lewat :key) */

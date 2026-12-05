@@ -23,6 +23,7 @@
 </template>
 
 <script setup>
+import '../lib/chartDefaults.js'
 import { computed, ref } from 'vue'
 import { Bar, Line, Doughnut } from 'vue-chartjs'
 import {

@@ -28,7 +28,7 @@
 
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="table-sticky-first w-full min-w-[760px] text-sm">
           <thead>
             <tr class="border-b border-slate-200">
               <th class="text-left py-3 px-4 font-bold text-slate-700">{{ selectedProdi === 'all' ? 'Prodi' : 'Indikator' }}</th>
@@ -118,7 +118,7 @@
     <!-- 4. KINERJA DOSEN -->
     <div class="card hover:shadow-lg transition-shadow">
       <div class="mb-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Kinerja Dosen</h3>
@@ -132,89 +132,50 @@
         </div>
       </div>
 
-      <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
-        <table class="w-full text-sm">
-          <thead class="sticky top-0 bg-white z-10">
-            <tr class="border-b border-slate-200 bg-slate-50">
-              <th class="text-left py-3 px-4 font-bold text-slate-700">Nama Dosen</th>
-              <th class="text-center py-3 px-2 font-bold text-slate-700 bg-blue-50" colspan="2">
-                <div>Penelitian</div>
-              </th>
-              <th class="text-center py-3 px-2 font-bold text-slate-700 bg-emerald-50" colspan="2">
-                <div>Pengabdian</div>
-              </th>
-              <th class="text-center py-3 px-2 font-bold text-slate-700">Total Judul</th>
-              <th class="text-right py-3 px-4 font-bold text-slate-700 bg-amber-50">Total Dana</th>
-            </tr>
-            <tr class="border-b border-slate-200 bg-slate-50 text-[10px]">
-              <th></th>
-              <th class="text-center py-2 px-1 bg-blue-50 text-blue-600">Ketua</th>
-              <th class="text-center py-2 px-1 text-blue-500">Anggota*</th>
-              <th class="text-center py-2 px-1 bg-emerald-50 text-emerald-600">Ketua</th>
-              <th class="text-center py-2 px-1 text-emerald-500">Anggota*</th>
-              <th></th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="lecturer in lecturerPerformance" :key="lecturer.name" class="border-b border-slate-100 hover:bg-slate-50">
-              <td class="py-3 px-4">
-                <router-link
-                  v-if="lecturer.sintaId"
-                  :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }"
-                  class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
-                >{{ lecturer.name }}</router-link>
-                <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.researchAsLeader > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.researchAsLeader }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.researchAsMember > 0" class="tabular-nums text-slate-600">{{ lecturer.researchAsMember }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.serviceAsLeader > 0" class="font-semibold tabular-nums text-slate-800">{{ lecturer.serviceAsLeader }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span v-if="lecturer.serviceAsMember > 0" class="tabular-nums text-slate-600">{{ lecturer.serviceAsMember }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturer.totalTitles }}</span>
-              </td>
-              <td class="py-3 px-4 text-right">
-                <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(lecturer.totalFunding) }}</span>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot class="sticky bottom-0 bg-slate-100">
-            <tr class="font-bold">
-              <td class="py-3 px-4 text-slate-800">TOTAL ({{ lecturerPerformance.length }} dosen)</td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturerPerformanceTotal.researchAsLeader }}</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturerPerformanceTotal.researchAsMember }}</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturerPerformanceTotal.serviceAsLeader }}</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturerPerformanceTotal.serviceAsMember }}</span>
-              </td>
-              <td class="py-3 px-2 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ lecturerPerformanceTotal.totalTitles }}</span>
-              </td>
-              <td class="py-3 px-4 text-right">
-                <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(lecturerPerformanceTotal.totalFunding) }}</span>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      <!-- Desktop: tabel (header bertingkat). Mobile: kartu per dosen + ringkasan total -->
+      <DataTable
+        bare
+        :columns="lecturerColumns"
+        :rows="lecturerPerformance"
+        row-key="name"
+        max-height="max-h-[500px]"
+        :footer="{ ...lecturerPerformanceTotal, name: `TOTAL (${lecturerPerformance.length} dosen)`, totalFunding: formatCurrencyShort(lecturerPerformanceTotal.totalFunding) }"
+        :meta-cols="2"
+      >
+        <template #thead>
+          <tr class="border-b border-slate-200 bg-slate-50">
+            <th class="text-left py-3 px-4 font-bold text-slate-700">Nama Dosen</th>
+            <th class="text-center py-3 px-2 font-bold text-slate-700 bg-blue-50" colspan="2">Penelitian</th>
+            <th class="text-center py-3 px-2 font-bold text-slate-700 bg-emerald-50" colspan="2">Pengabdian</th>
+            <th class="text-center py-3 px-2 font-bold text-slate-700">Total Judul</th>
+            <th class="text-right py-3 px-4 font-bold text-slate-700 bg-amber-50">Total Dana</th>
+          </tr>
+          <tr class="border-b border-slate-200 bg-slate-50 text-[10px]">
+            <th></th>
+            <th class="text-center py-2 px-1 bg-blue-50 text-blue-600">Ketua</th>
+            <th class="text-center py-2 px-1 text-blue-500">Anggota*</th>
+            <th class="text-center py-2 px-1 bg-emerald-50 text-emerald-600">Ketua</th>
+            <th class="text-center py-2 px-1 text-emerald-500">Anggota*</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </template>
+        <template #cell-name="{ row: lecturer }">
+          <router-link
+            v-if="lecturer.sintaId"
+            :to="{ name: 'DosenProfil', params: { sintaId: String(lecturer.sintaId) } }"
+            class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
+          >{{ lecturer.name }}</router-link>
+          <div v-else class="font-medium text-slate-800">{{ lecturer.name }}</div>
+        </template>
+        <template #cell-researchAsLeader="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-researchAsMember="{ value }"><span v-if="value > 0" class="tabular-nums text-slate-600">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-serviceAsLeader="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-serviceAsMember="{ value }"><span v-if="value > 0" class="tabular-nums text-slate-600">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-totalFunding="{ value }">
+          <span class="text-sm font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(value) }}</span>
+        </template>
+      </DataTable>
 
       <p class="mt-3 text-xs leading-relaxed text-slate-500">
         <strong class="text-slate-600">*Anggota</strong> hanya dihitung bila ketuanya dari luar prodi, sehingga total di tabel ini bisa lebih besar dari KPI di atas.
@@ -333,63 +294,28 @@
       </div>
 
 
-      <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
-        <table class="w-full text-sm">
-          <thead class="sticky top-0 bg-white">
-            <tr class="border-b border-slate-200">
-              <th class="text-left py-3 px-4 font-bold text-slate-700">Jenis Hibah</th>
-              <th class="text-center py-3 px-4 font-bold text-slate-700">Jumlah</th>
-              <th class="text-center py-3 px-4 font-bold text-slate-700">Penelitian</th>
-              <th class="text-center py-3 px-4 font-bold text-slate-700">Pengabdian</th>
-              <th class="text-right py-3 px-4 font-bold text-slate-700">Total Dana</th>
-              <th class="text-right py-3 px-4 font-bold text-slate-700">Rata-rata/Kegiatan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(grant, idx) in grantTypeDetails" :key="idx" class="border-b border-slate-100 hover:bg-slate-50">
-              <td class="py-3 px-4">
-                <div class="font-medium text-slate-800">{{ grant.name }}</div>
-                <div class="text-xs text-slate-500">{{ grant.source }}</div>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ grant.count }}</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span v-if="grant.researchCount > 0" class="font-semibold tabular-nums text-slate-800">{{ grant.researchCount }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span v-if="grant.serviceCount > 0" class="font-semibold tabular-nums text-slate-800">{{ grant.serviceCount }}</span>
-                <span v-else class="text-slate-300">-</span>
-              </td>
-              <td class="py-3 px-4 text-right tabular-nums text-slate-700 font-bold">{{ formatCurrency(grant.totalFunding) }}</td>
-              <td class="py-3 px-4 text-right tabular-nums text-slate-700">{{ formatCurrency(grant.avgFunding) }}</td>
-            </tr>
-          </tbody>
-          <tfoot class="sticky bottom-0 bg-slate-100">
-            <tr class="font-bold">
-              <td class="py-3 px-4 text-slate-800">TOTAL</td>
-              <td class="py-3 px-4 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ totalResearchCount + totalServiceCount }}</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ totalResearchCount }}</span>
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span class="font-semibold tabular-nums text-slate-800">{{ totalServiceCount }}</span>
-              </td>
-              <td class="py-3 px-4 text-right tabular-nums text-slate-700">{{ formatCurrency(totalFunding) }}</td>
-              <td class="py-3 px-4 text-right tabular-nums text-slate-700">{{ formatCurrency(totalFunding / (totalResearchCount + totalServiceCount || 1)) }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      <DataTable
+        bare
+        :columns="grantColumns"
+        :rows="grantTypeDetails"
+        :row-key="(g, i) => g.name + i"
+        max-height="max-h-[400px]"
+        :footer="grantFooter"
+        :meta-cols="3"
+      >
+        <template #cell-name="{ row: grant }">
+          <div class="font-medium text-slate-800">{{ grant.name }}</div>
+          <div class="text-xs text-slate-500">{{ grant.source }}</div>
+        </template>
+        <template #cell-researchCount="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+        <template #cell-serviceCount="{ value }"><span v-if="value > 0" class="font-semibold tabular-nums text-slate-800">{{ value }}</span><span v-else class="text-slate-300">-</span></template>
+      </DataTable>
     </div>
 
     <!-- 7. DAFTAR DETAIL HIBAH -->
     <div class="card hover:shadow-lg transition-shadow">
       <div class="mb-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-slate-800">Daftar Detail Kegiatan</h3>
@@ -429,14 +355,14 @@
       </div>
 
 
-      <div class="space-y-3 max-h-[600px] overflow-y-auto">
+      <div class="space-y-3 md:max-h-[600px] md:overflow-y-auto">
         <div
           v-for="(item, idx) in paginatedItems"
           :key="idx"
           class="p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-all"
         >
-          <div class="flex items-start justify-between gap-4">
-            <div class="flex-1">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <span :class="[
                   'px-2 py-0.5 rounded text-[10px] font-bold uppercase',
@@ -460,7 +386,7 @@
                 <div v-if="item.source"><span class="font-medium">Sumber:</span> {{ item.source }}</div>
               </div>
             </div>
-            <div class="text-right">
+            <div class="flex items-baseline justify-between gap-2 sm:block sm:text-right">
               <div class="text-lg font-black text-amber-600">{{ item.fundingFormatted || formatCurrency(item.fundingAmount) }}</div>
               <div class="text-xs text-slate-500">{{ item.prodi }}</div>
             </div>
@@ -491,6 +417,7 @@
 </template>
 
 <script>
+import '../lib/chartDefaults.js'
 import { Bar, Doughnut } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -509,13 +436,14 @@ import { useTheme } from '../composables/useTheme.js'
 import { formatCurrencyShort as formatRupiahShort } from '../utils/format.js'
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js'
 import ExportButton from './ui/ExportButton.vue'
+import DataTable from './ui/DataTable.vue'
 import FadeContent from './vue-bits/FadeContent.vue'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend)
 
 export default {
   name: 'FundingDashboard',
-  components: { Bar, Doughnut, KpiCard, FadeContent, ExportButton },
+  components: { Bar, Doughnut, KpiCard, FadeContent, ExportButton, DataTable },
   setup() {
     const { scope, scopeLabel, selectedProdi: prodiObj, prodiNames, periode, periodeKey, isAllTime, inPeriod } = useFilters()
     const { isDark } = useTheme()
@@ -762,6 +690,40 @@ export default {
         }))
         .filter(l => l.totalTitles > 0 || this.isAllTime)
         .sort((a, b) => b.totalFunding - a.totalFunding || b.totalTitles - a.totalTitles)
+    },
+
+    // Kolom DataTable "Kinerja Dosen" (header bertingkat via slot #thead di desktop)
+    lecturerColumns() {
+      return [
+        { key: 'name', label: 'Nama Dosen', mobile: 'title' },
+        { key: 'researchAsLeader', label: 'Penelitian · Ketua', align: 'center' },
+        { key: 'researchAsMember', label: 'Penelitian · Anggota*', align: 'center' },
+        { key: 'serviceAsLeader', label: 'PkM · Ketua', align: 'center' },
+        { key: 'serviceAsMember', label: 'PkM · Anggota*', align: 'center' },
+        { key: 'totalTitles', label: 'Total Judul', align: 'center', class: 'font-semibold tabular-nums text-slate-800' },
+        { key: 'totalFunding', label: 'Total Dana', align: 'right', mobile: 'aside' },
+      ]
+    },
+    grantColumns() {
+      return [
+        { key: 'name', label: 'Jenis Hibah', mobile: 'title' },
+        { key: 'count', label: 'Jumlah', align: 'center', class: 'font-semibold tabular-nums text-slate-800' },
+        { key: 'researchCount', label: 'Penelitian', align: 'center' },
+        { key: 'serviceCount', label: 'Pengabdian', align: 'center' },
+        { key: 'totalFunding', label: 'Total Dana', get: g => this.formatCurrency(g.totalFunding), align: 'right', class: 'tabular-nums text-slate-700 font-bold' },
+        { key: 'avgFunding', label: 'Rata-rata/Kegiatan', mobileLabel: 'Rata-rata', get: g => this.formatCurrency(g.avgFunding), align: 'right', class: 'tabular-nums text-slate-700' },
+      ]
+    },
+    grantFooter() {
+      const n = this.totalResearchCount + this.totalServiceCount
+      return {
+        name: 'TOTAL',
+        count: n,
+        researchCount: this.totalResearchCount,
+        serviceCount: this.totalServiceCount,
+        totalFunding: this.formatCurrency(this.totalFunding),
+        avgFunding: this.formatCurrency(this.totalFunding / (n || 1)),
+      }
     },
 
     // Total for lecturerPerformance

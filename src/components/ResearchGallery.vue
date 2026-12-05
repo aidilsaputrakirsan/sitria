@@ -88,78 +88,55 @@
     </div>
 
     <!-- Content: Table View (Default) -->
-    <div v-if="viewMode === 'table' && visibleItems.length" class="card !p-0 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[720px] text-sm">
-          <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-600">
-              <th class="w-20 px-4 py-3">
-                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('year')">
-                  Tahun <span class="text-[10px]">{{ sortMark('year') }}</span>
-                </button>
-              </th>
-              <th class="px-4 py-3">
-                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('title')">
-                  {{ isGrantTab ? 'Judul & Skema' : 'Judul & Keterangan' }} <span class="text-[10px]">{{ sortMark('title') }}</span>
-                </button>
-              </th>
-              <th class="w-56 px-4 py-3">
-                <button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('author')">
-                  Dosen &amp; Prodi <span class="text-[10px]">{{ sortMark('author') }}</span>
-                </button>
-              </th>
-              <th v-if="isGrantTab" class="w-36 px-4 py-3 text-right">
-                <button type="button" class="inline-flex items-center justify-end gap-1 hover:text-slate-900" @click="toggleSort('funding')">
-                  Dana <span class="text-[10px]">{{ sortMark('funding') }}</span>
-                </button>
-              </th>
-              <th v-else class="w-32 px-4 py-3">Kategori</th>
-              <th class="w-20 px-4 py-3 text-right">Detail</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr
-              v-for="(item, index) in visibleItems"
-              :key="`${item.type}-${index}`"
-              class="cursor-pointer transition-colors hover:bg-slate-50"
-              @click="openModal(item)"
-            >
-              <td class="px-4 py-3 align-top font-semibold tabular-nums text-slate-700">
-                {{ item.year || '–' }}
-              </td>
-              <td class="px-4 py-3 align-top">
-                <p class="font-semibold leading-snug text-slate-800 line-clamp-2">{{ item.title }}</p>
-                <p v-if="itemSubline(item)" class="mt-1 text-xs text-slate-500 line-clamp-1">{{ itemSubline(item) }}</p>
-              </td>
-              <td class="px-4 py-3 align-top">
-                <router-link
-                  v-if="item.sintaId"
-                  :to="{ name: 'DosenProfil', params: { sintaId: String(item.sintaId) } }"
-                  class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
-                  @click.stop
-                >{{ item.author }}</router-link>
-                <span v-else class="font-medium text-slate-800">{{ item.author }}</span>
-                <p class="text-xs text-slate-500">{{ item.prodi }}</p>
-              </td>
-              <td v-if="isGrantTab" class="px-4 py-3 align-top text-right tabular-nums">
-                <span v-if="item.raw?.fundingAmount" class="font-semibold text-slate-800">{{ formatCurrencyShort(item.raw.fundingAmount) }}</span>
-                <span v-else class="text-slate-400">–</span>
-              </td>
-              <td v-else class="px-4 py-3 align-top">
-                <span :class="getBadgeClass(item)">{{ getBadgeText(item) }}</span>
-              </td>
-              <td class="px-4 py-3 align-top text-right">
-                <button
-                  type="button"
-                  class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-                  @click.stop="openModal(item)"
-                >Lihat</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <!-- Desktop: tabel bisa diurutkan. Mobile: kartu per karya (ketuk untuk detail). Paginasi milik komponen ini. -->
+    <DataTable
+      v-if="viewMode === 'table' && visibleItems.length"
+      :columns="galleryColumns"
+      :rows="visibleItems"
+      :row-key="(item, i) => `${item.type}-${i}`"
+      min-width="min-w-[720px]"
+      clickable
+      align-top
+      :mobile-page-size="0"
+      :meta-cols="2"
+      @row-click="openModal"
+    >
+      <template #head-year><button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('year')">Tahun <span class="text-[10px]">{{ sortMark('year') }}</span></button></template>
+      <template #head-title><button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('title')">{{ isGrantTab ? 'Judul &amp; Skema' : 'Judul &amp; Keterangan' }} <span class="text-[10px]">{{ sortMark('title') }}</span></button></template>
+      <template #head-author><button type="button" class="inline-flex items-center gap-1 hover:text-slate-900" @click="toggleSort('author')">Dosen &amp; Prodi <span class="text-[10px]">{{ sortMark('author') }}</span></button></template>
+      <template #head-funding><button type="button" class="inline-flex items-center gap-1 hover:text-slate-900 justify-end" @click="toggleSort('funding')">Dana <span class="text-[10px]">{{ sortMark('funding') }}</span></button></template>
+      <template #cell-year="{ value }">
+        <span class="font-semibold tabular-nums text-slate-700">{{ value || '–' }}</span>
+      </template>
+      <template #cell-title="{ row: item }">
+        <p class="font-semibold leading-snug text-slate-800 line-clamp-2">{{ item.title }}</p>
+        <p v-if="itemSubline(item)" class="mt-1 text-xs text-slate-500 line-clamp-1">{{ itemSubline(item) }}</p>
+      </template>
+      <template #cell-author="{ row: item }">
+        <router-link
+          v-if="item.sintaId"
+          :to="{ name: 'DosenProfil', params: { sintaId: String(item.sintaId) } }"
+          class="font-medium text-slate-800 hover:text-blue-700 hover:underline"
+          @click.stop
+        >{{ item.author }}</router-link>
+        <span v-else class="font-medium text-slate-800">{{ item.author }}</span>
+        <p class="text-xs text-slate-500">{{ item.prodi }}</p>
+      </template>
+      <template #cell-funding="{ row: item }">
+        <span v-if="item.raw?.fundingAmount" class="font-semibold tabular-nums text-slate-800">{{ formatCurrencyShort(item.raw.fundingAmount) }}</span>
+        <span v-else class="text-slate-400">–</span>
+      </template>
+      <template #cell-category="{ row: item }">
+        <span :class="getBadgeClass(item)">{{ getBadgeText(item) }}</span>
+      </template>
+      <template #cell-detail="{ row: item }">
+        <button
+          type="button"
+          class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+          @click.stop="openModal(item)"
+        >Lihat</button>
+      </template>
+    </DataTable>
 
     <!-- Content: Card Grid (Optional) -->
     <div v-else-if="visibleItems.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -401,6 +378,7 @@
 </template>
 
 <script>
+import '../lib/chartDefaults.js'
 import { Line } from 'vue-chartjs';
 import {
   Chart as ChartJS,
@@ -418,6 +396,7 @@ import { useFilters } from '../composables/useFilters.js';
 import { formatCurrencyShort } from '../utils/format.js';
 import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExcel.js';
 import ExportButton from './ui/ExportButton.vue';
+import DataTable from './ui/DataTable.vue';
 
 const PAGE_SIZE = 24;
 
@@ -436,7 +415,8 @@ export default {
   name: 'ResearchGallery',
   components: {
     Line,
-    ExportButton
+    ExportButton,
+    DataTable
   },
   setup() {
     const { scope, scopeLabel, prodiNames, periode, periodeKey, inPeriod } = useFilters();
@@ -543,6 +523,18 @@ export default {
     };
   },
   computed: {
+    // Kolom DataTable. Mobile: judul jadi isi kartu, tahun & kategori/dana di kanan, dosen di bawah.
+    galleryColumns() {
+      return [
+        { key: 'year', label: 'Tahun', headerClass: 'w-20', mobile: 'aside' },
+        { key: 'title', label: 'Judul', mobile: 'title' },
+        { key: 'author', label: 'Dosen & Prodi', headerClass: 'w-56' },
+        this.isGrantTab
+          ? { key: 'funding', label: 'Dana', align: 'right', headerClass: 'w-36', mobile: 'aside' }
+          : { key: 'category', label: 'Kategori', headerClass: 'w-32', mobile: 'aside' },
+        { key: 'detail', label: 'Detail', align: 'right', headerClass: 'w-20', mobile: 'hidden' },
+      ];
+    },
     availableProdi() {
       return prodiList.filter(p => p.hasData);
     },

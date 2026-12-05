@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  /* viewport-fit=cover (index.html): jaga konten dari notch saat HP landscape */
   body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     @apply bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen font-sans;
   }
 }
@@ -25,6 +28,33 @@
     @apply w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all;
   }
   
+  /* Tabel matriks (baris × banyak kolom angka): kolom pertama menempel saat digeser ke samping.
+     Pakai di <table>; tabel daftar biasa pakai DataTable. */
+  .table-sticky-first tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: #fff;
+    box-shadow: 2px 0 4px -2px rgb(15 23 42 / .08);
+  }
+  .table-sticky-first thead tr > :first-child { background-color: rgb(248 250 252); }
+  /* Mobile: kolom sticky dibatasi ±40% layar agar kolom angka tetap terlihat; teks panjang membungkus */
+  @media (max-width: 767.98px) {
+    .table-sticky-first tr > :first-child {
+      width: 40vw;
+      min-width: 8.5rem;
+      max-width: 11rem;
+      padding-left: .875rem;
+      padding-right: .625rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-size: .8125rem;
+      line-height: 1.3;
+    }
+    /* sel colspan (mis. judul jurusan) tidak ikut dibatasi */
+    .table-sticky-first tr > :first-child[colspan] { width: auto; max-width: none; }
+  }
+
   .table-row {
     @apply bg-white hover:bg-primary-50/50 transition-colors border-b border-slate-100;
   }
@@ -418,4 +448,17 @@ html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
 }
 html.dark .custom-scrollbar:hover::-webkit-scrollbar-thumb {
   background-color: #484f58;
+}
+
+/* Tabel matriks: kolom sticky di tema gelap */
+html.dark .table-sticky-first tr > :first-child { background-color: #161b22; box-shadow: 2px 0 4px -2px rgba(0, 0, 0, .5); }
+html.dark .table-sticky-first thead tr > :first-child { background-color: #1f242d; }
+
+/* iOS memperbesar layar saat input berfont < 16px difokus. Di mobile semua kolom isian minimal 16px. */
+@media (max-width: 767.98px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

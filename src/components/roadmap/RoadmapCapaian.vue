@@ -50,7 +50,7 @@
         </div>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[760px] text-sm">
+        <table class="table-sticky-first w-full min-w-[760px] text-sm">
           <thead>
             <tr class="border-y border-slate-100 bg-slate-50/70 text-left text-xs font-semibold text-slate-500">
               <th scope="col" class="px-5 py-2.5">Indikator</th>
@@ -83,7 +83,7 @@
                   <span v-if="c.target !== null" class="mt-1 block h-1 w-16 overflow-hidden rounded-full bg-slate-100">
                     <span class="block h-full rounded-full" :class="barClass(c)" :style="{ width: Math.min(c.pct, 100) + '%' }" />
                   </span>
-                  <span v-else-if="c.share !== null" class="text-[11px] text-slate-500">{{ c.share }}% dari FSTI</span>
+                  <span v-else-if="c.share !== null" class="whitespace-nowrap text-[11px] text-slate-500">{{ c.share }}% dari FSTI</span>
                 </button>
               </td>
             </tr>

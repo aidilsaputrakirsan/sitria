@@ -1,5 +1,5 @@
 <template>
-  <div class="asisten relative mx-auto flex min-h-[calc(100vh-10rem)] max-w-3xl flex-col">
+  <div class="asisten relative mx-auto flex min-h-[calc(100dvh-10rem)] max-w-3xl flex-col">
     <!-- Header kecil -->
     <div class="mb-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -146,7 +146,7 @@
     </section>
 
     <!-- Kotak tulis -->
-    <div class="composer-wrap sticky bottom-0 -mx-2 px-2 pb-3 pt-4">
+    <div class="composer-wrap sticky bottom-0 -mx-2 px-2 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4">
       <form class="composer rounded-3xl border border-slate-200 bg-white p-2 shadow-lg shadow-slate-900/5" @submit.prevent="send()">
         <textarea
           ref="input"
@@ -155,9 +155,10 @@
           :disabled="!!setupError && !ready"
           placeholder="Tanya TRIA tentang penelitian, PkM, publikasi, atau dosen…"
           aria-label="Pertanyaan untuk TRIA"
-          class="block max-h-52 w-full resize-none bg-transparent px-3 py-2 text-[15px] text-slate-800 placeholder-slate-400 focus:outline-none"
+          class="block max-h-52 w-full resize-none bg-transparent px-3 py-2 text-base md:text-[15px] text-slate-800 placeholder-slate-400 focus:outline-none"
           @input="autosize"
-          @keydown.enter.exact.prevent="send()"
+          :enterkeyhint="isMobile ? 'enter' : 'send'"
+          @keydown.enter.exact="onEnter"
         />
         <div class="flex items-center gap-2 px-1.5 pt-1">
           <span class="ctx-chip" title="Data yang dibaca AI mengikuti filter cakupan & periode di atas">
@@ -198,6 +199,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useFilters } from '../composables/useFilters.js'
+import { useBreakpoint } from '../composables/useBreakpoint.js'
 import { buildContext } from '../lib/aiContext.js'
 import { aiRequest, streamChat } from '../lib/ai.js'
 import { formatNumber } from '../utils/format.js'
@@ -211,6 +213,14 @@ const STORE = 'sitria-asisten-v1'
 const HISTORY_TURNS = 8
 
 const route = useRoute()
+// HP: Enter = baris baru (keyboard HP tidak punya Shift+Enter), kirim lewat tombol.
+// Desktop: Enter = kirim, Shift+Enter = baris baru.
+const { isMobile } = useBreakpoint()
+function onEnter(e) {
+  if (isMobile.value) return
+  e.preventDefault()
+  send()
+}
 const router = useRouter()
 const { scopeProdi, scopeLabel, selectedProdi, selectedJurusan, periode, inPeriod } = useFilters()
 
@@ -300,6 +310,7 @@ async function send(text) {
   if (!q || running.value) return
   draft.value = ''
   nextTick(autosize)
+  if (isMobile.value) input.value?.blur() // tutup keyboard HP agar jawaban terlihat
   messages.value.push({ id: crypto.randomUUID(), role: 'user', content: q })
   await answer()
 }
@@ -424,7 +435,8 @@ onMounted(async () => {
     router.replace({ query: rest })
     nextTick(autosize)
   }
-  input.value?.focus()
+  // Jangan buka keyboard HP otomatis (menutupi separuh layar); desktop tetap fokus langsung
+  if (!isMobile.value) input.value?.focus()
   if (messages.value.length) scrollToBottom(true)
   try {
     const me = await aiRequest('whoami')

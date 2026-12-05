@@ -139,11 +139,37 @@ kolaborasi grup riset) ada di `src/lib/roadmap.js` (fungsi murni, tanpa Vue). Da
 - Tombol ikon tanpa teks wajib `aria-label`.
 - Font: Inter (isi), Plus Jakarta Sans (`font-display`, judul).
 
+### Mobile
+
+- Satu-satunya scroller halaman adalah `#snap-main-container`. Status scroll-nya dibaca lewat
+  `useMainScroll()` (`src/composables/useMainScroll.js`), jangan pasang listener scroll sendiri.
+- Di mobile, topbar dan `GlobalFilters` menyusut saat scroll ke bawah dan muncul lagi saat scroll ke atas
+  (`chromeHidden`). Jangan membuat bar `sticky`/`fixed` tambahan di atas konten.
+- Tinggi layar pakai `h-dvh`, bukan `h-screen`/`100vh` (address bar HP).
+- Hindari scroll bersarang (`max-h-[…] overflow-y-auto`) di halaman; di mobile ini menjebak sentuhan.
+- Tabel data baru pakai `DataTable` (`src/components/ui/DataTable.vue`): desktop berupa tabel, mobile
+  berupa daftar kartu. Tiap kolom diberi peran `mobile: 'title' | 'aside' | 'meta' | 'hidden'`.
+  Contoh: `DosenListView.vue` (sederhana), `FundingDashboard.vue` (header bertingkat `#thead` + baris total
+  `footer`), `ResearchGallery.vue` (baris bisa diklik, paginasi sendiri → `:mobile-page-size="0"`).
+  `max-height` hanya berlaku di desktop; mobile tidak pernah memakai scroll bersarang.
+- Tabel **matriks** (prodi × pilar/tahun/grup) tetap digeser ke samping: beri kelas `table-sticky-first`
+  di `<table>` agar kolom pertama menempel (contoh: komponen `roadmap/`).
+- Komponen grafik baru: `import '../lib/chartDefaults.js'` (tooltip ramah sentuhan, label sumbu tidak
+  miring, font/legend lebih ringkas di mobile). Pakai `maintainAspectRatio: false` + tinggi wadah tetap.
+- Layout dua kolom yang bertumpuk di bawah `lg` (master–detail) pakai `isBelowLg` dari `useBreakpoint()`.
+- Panel rincian pakai `SideDrawer`: panel kanan di desktop, bottom sheet di mobile.
+- Breakpoint di JS lewat `useBreakpoint()` (`isMobile`), bukan `window.innerWidth`.
+- Target sentuh minimal ±40px; input/select/textarea otomatis 16px di mobile (aturan global di `style.css`,
+  mencegah auto-zoom iOS), jadi tidak perlu diatur per komponen.
+- `index.html` memakai `viewport-fit=cover`: elemen yang menempel di tepi bawah tambahkan
+  `env(safe-area-inset-bottom)` (contoh: kotak tulis Tanya TRIA, footer `SideDrawer`).
+
 ## Menambah sesuatu
 
 | Ingin… | Lakukan |
 |---|---|
 | Halaman baru | buat view, daftarkan route + `meta.filters`, tambahkan ke `menuItems` di `DashboardLayout.vue` |
 | Jenis data baru | script Python → `<key>.json`, tambah `FILE_KEYS`, `upload-data` |
+| Tabel data | `DataTable` dengan definisi `columns` (lihat Konvensi UI → Mobile) |
 | Tabel yang bisa diunduh | `ExportButton` + `downloadWorkbook()` dengan `standardInfo()` |
 | Prodi/jurusan baru | lihat `PANDUAN_DATA.md` bagian B & G |

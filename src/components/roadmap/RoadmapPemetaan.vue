@@ -125,7 +125,7 @@
           </p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[640px] text-sm">
+          <table class="table-sticky-first w-full min-w-[640px] text-sm">
             <thead>
               <tr class="border-y border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                 <th scope="col" class="px-5 py-2 text-left">Prodi</th>

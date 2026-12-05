@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen bg-slate-50 text-slate-600 font-sans selection:bg-rose-500/30" @keydown.esc="mobileMenuOpen = false">
+  <div class="flex h-screen h-dvh bg-slate-50 text-slate-600 font-sans selection:bg-rose-500/30" @keydown.esc="mobileMenuOpen = false">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Lewati ke konten</a>
     <!-- Sidebar -->
     <aside 
@@ -110,8 +110,11 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 relative">
+      <!-- Bingkai atas: di mobile menyusut saat scroll ke bawah, muncul lagi saat scroll ke atas -->
+      <div class="chrome shrink-0 z-30" :class="{ 'is-hidden': chromeHidden }">
+      <div class="chrome-inner">
       <!-- Top Bar Mobile -->
-      <div class="md:hidden h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-30">
+      <div class="md:hidden h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4">
          <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 flex items-center justify-center">
               <img :src="`${baseUrl}images/logo-mark.png`" alt="SITRIA" class="w-full h-full object-contain" />
@@ -140,11 +143,13 @@
       </div>
 
       <!-- Global Filter Topbar (menempel rapi di atas area scroll, tidak menutupi konten) -->
-      <GlobalFilters class="shrink-0 z-20" />
+      <GlobalFilters />
+      </div>
+      </div>
 
       <!-- Content -->
       <!-- id dipakai Vue Bits FadeContent (GSAP ScrollTrigger) sebagai scroller -->
-      <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:px-8 md:py-6 scroll-smooth">
+      <div id="snap-main-container" class="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-4 md:px-8 md:py-6 scroll-smooth">
         <div id="konten" tabindex="-1" class="max-w-7xl mx-auto w-full focus:outline-none">
            <router-view v-slot="{ Component }">
             <transition 
@@ -171,7 +176,8 @@
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
 import { icon } from '../components/ui/icons.js'
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useMainScroll } from '../composables/useMainScroll.js'
 import { useRoute } from 'vue-router'
 import GradientText from '../components/vue-bits/GradientText.vue'
 import { supabase } from '../lib/supabase.js'
@@ -188,7 +194,12 @@ const isActive = path => route.path === path || route.path.startsWith(path + '/'
 const route = useRoute()
 
 // Tutup menu mobile setiap kali pindah halaman
-watch(() => route.path, () => { mobileMenuOpen.value = false })
+watch(() => route.path, () => { mobileMenuOpen.value = false; showChrome() })
+
+// Header auto-hide (mobile) — status scroll dipakai bersama GlobalFilters
+const { chromeHidden, attach, detach, showChrome } = useMainScroll()
+onMounted(attach)
+onBeforeUnmount(detach)
 
 const dataSources = [
   { label: 'SINTA', href: 'https://sinta.kemdiktisaintek.go.id', dot: 'bg-blue-400' },
@@ -229,6 +240,20 @@ const menuItems = [
 </script>
 
 <style scoped>
+/* Bingkai atas mobile: collapse tinggi lewat grid-rows (tanpa tinggi tetap) */
+.chrome {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .25s ease;
+}
+.chrome-inner { min-height: 0; overflow: hidden; }
+@media (max-width: 767.98px) {
+  .chrome.is-hidden { grid-template-rows: 0fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome { transition: none; }
+}
+
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;

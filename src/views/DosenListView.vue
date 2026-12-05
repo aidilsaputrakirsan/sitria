@@ -10,19 +10,19 @@
 
     <div v-if="activeTab === 'direktori'" class="space-y-5">
       <div class="flex flex-wrap items-center gap-3">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1">
           <input
             v-model="q"
             type="search"
             placeholder="Cari nama dosen atau kata kunci keahlian…"
             aria-label="Cari dosen"
-            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 pl-10 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 pl-10 text-base sm:text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
           />
           <Icon name="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-500">
           Urutkan
-          <select v-model="sort" class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700">
+          <select v-model="sort" class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-base font-semibold sm:text-xs text-slate-700">
             <option value="name">Nama A–Z</option>
             <option value="activity">Aktivitas tertinggi ({{ periode.short }})</option>
             <option value="low">Aktivitas terendah ({{ periode.short }})</option>
@@ -50,49 +50,30 @@
 
       <p class="text-xs text-slate-500">{{ filtered.length }} dosen · {{ scopeLabel }} · {{ periode.short }}</p>
 
-      <!-- Mode Tabel Rekap Lintas Darma -->
-      <div v-if="viewMode === 'table' && filtered.length" class="card !p-0 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[760px] text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                <th class="px-4 py-3 text-left">Dosen &amp; Prodi</th>
-                <th class="px-3 py-3 text-center">Penelitian</th>
-                <th class="px-3 py-3 text-center">Pengabdian</th>
-                <th class="px-3 py-3 text-center">Scopus</th>
-                <th class="px-3 py-3 text-center">SINTA</th>
-                <th class="px-3 py-3 text-center">Sitasi <span class="font-normal text-slate-500">(kum.)</span></th>
-                <th class="px-3 py-3 text-center">H-Index</th>
-                <th class="px-4 py-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="l in filtered" :key="l.sintaId" class="hover:bg-slate-50">
-                <td class="px-4 py-3">
-                  <router-link :to="{ name: 'DosenProfil', params: { sintaId: l.sintaId } }" class="flex items-center gap-3 group">
-                    <img v-if="l.photo" :src="l.photo" alt="" class="h-9 w-9 shrink-0 rounded-full border border-slate-100 object-cover" referrerpolicy="no-referrer" loading="lazy" />
-                    <div v-else class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">{{ initials(l.name) }}</div>
-                    <div class="min-w-0">
-                      <p class="truncate font-semibold text-slate-800 group-hover:text-blue-700 group-hover:underline">{{ l.name }}</p>
-                      <p class="truncate text-xs text-slate-500">{{ l.prodi.name }}</p>
-                    </div>
-                  </router-link>
-                </td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-blue-700">{{ l.act.research }}</td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-emerald-700">{{ l.act.service }}</td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-indigo-700">{{ l.act.scopus }}</td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-sky-700">{{ l.act.sinta }}</td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-rose-700">{{ l.act.citations }}</td>
-                <td class="px-3 py-3 text-center font-semibold tabular-nums text-purple-700">{{ l.act.hIndex }}</td>
-                <td class="px-4 py-3 text-right">
-                  <span v-if="l.act.total === 0" class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Tanpa aktivitas</span>
-                  <span v-else class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Aktif</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <!-- Mode Tabel Rekap Lintas Darma (mobile otomatis jadi daftar kartu) -->
+      <DataTable
+        v-if="viewMode === 'table' && filtered.length"
+        :columns="columns"
+        :rows="filtered"
+        row-key="sintaId"
+        min-width="min-w-[760px]"
+      >
+        <template #head-citations>Sitasi <span class="font-normal text-slate-500">(kum.)</span></template>
+        <template #cell-name="{ row: l }">
+          <router-link :to="{ name: 'DosenProfil', params: { sintaId: l.sintaId } }" class="flex items-center gap-3 group">
+            <img v-if="l.photo" :src="l.photo" alt="" class="h-9 w-9 shrink-0 rounded-full border border-slate-100 object-cover" referrerpolicy="no-referrer" loading="lazy" />
+            <div v-else class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">{{ initials(l.name) }}</div>
+            <div class="min-w-0">
+              <p class="truncate font-semibold text-slate-800 group-hover:text-blue-700 group-hover:underline">{{ l.name }}</p>
+              <p class="truncate text-xs text-slate-500">{{ l.prodi.name }}</p>
+            </div>
+          </router-link>
+        </template>
+        <template #cell-status="{ row: l }">
+          <span v-if="l.act.total === 0" class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Tanpa aktivitas</span>
+          <span v-else class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Aktif</span>
+        </template>
+      </DataTable>
 
       <!-- Mode Kartu -->
       <div v-else-if="filtered.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -138,6 +119,7 @@ import { downloadWorkbook, standardInfo, safeFilename } from '../utils/exportExc
 import PageHeader from '../components/ui/PageHeader.vue'
 import TabNav from '../components/ui/TabNav.vue'
 import ExportButton from '../components/ui/ExportButton.vue'
+import DataTable from '../components/ui/DataTable.vue'
 import ExpertiseFinder from '../components/ExpertiseFinder.vue'
 
 const { prodiNames, scopeLabel, periode, inPeriod } = useFilters()
@@ -178,6 +160,19 @@ const filtered = computed(() => {
   if (sort.value === 'citations') list = [...list].sort((a, b) => b.act.citations - a.act.citations)
   return list
 })
+
+// Kolom tabel rekap. `mobile`: title/aside/meta/hidden (lihat DataTable.vue)
+const num = 'font-semibold tabular-nums'
+const columns = [
+  { key: 'name', label: 'Dosen & Prodi', mobile: 'title' },
+  { key: 'research', get: r => r.act.research, label: 'Penelitian', align: 'center', class: `${num} text-blue-700` },
+  { key: 'service', get: r => r.act.service, label: 'Pengabdian', align: 'center', class: `${num} text-emerald-700` },
+  { key: 'scopus', get: r => r.act.scopus, label: 'Scopus', align: 'center', class: `${num} text-indigo-700` },
+  { key: 'sinta', get: r => r.act.sinta, label: 'SINTA', align: 'center', class: `${num} text-sky-700` },
+  { key: 'citations', get: r => r.act.citations, label: 'Sitasi', mobileLabel: 'Sitasi (kum.)', align: 'center', class: `${num} text-rose-700` },
+  { key: 'hIndex', get: r => r.act.hIndex, label: 'H-Index', align: 'center', class: `${num} text-purple-700` },
+  { key: 'status', label: 'Status', align: 'right', mobile: 'aside' },
+]
 
 const initials = n => n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
 

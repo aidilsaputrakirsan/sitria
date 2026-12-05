@@ -26,20 +26,22 @@
       <!-- Two-column: lecturer list + detail panel -->
       <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
         <!-- Lecturer list -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div ref="listRef" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-4">
           <div class="p-3 border-b border-slate-100 bg-slate-50/50">
             <input
               v-model="search"
               type="text"
               placeholder="Cari dosen..."
-              class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              aria-label="Cari dosen"
+              class="w-full text-base sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
-          <div class="max-h-[640px] overflow-y-auto">
+          <!-- Desktop: daftar ber-scroll di samping detail. Mobile: daftar ringkas + "tampilkan semua" (tanpa scroll bersarang) -->
+          <div class="lg:max-h-[640px] lg:overflow-y-auto">
             <button
-              v-for="(lec, idx) in filteredLecturers"
+              v-for="(lec, idx) in shownLecturers"
               :key="lec.pddiktiId"
-              @click="selectedIdx = data.lecturers.indexOf(lec)"
+              @click="pick(lec)"
               class="w-full text-left px-4 py-3 border-b border-slate-100 transition-colors flex items-start gap-3"
               :class="data.lecturers.indexOf(lec) === selectedIdx ? 'bg-blue-50' : 'hover:bg-slate-50'"
             >
@@ -70,11 +72,25 @@
             <div v-if="!filteredLecturers.length" class="p-6 text-center text-sm text-slate-500">
               Tidak ada hasil.
             </div>
+            <button
+              v-if="shownLecturers.length < filteredLecturers.length"
+              type="button"
+              class="w-full px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+              @click="showAllLecturers = true"
+            >Tampilkan semua {{ filteredLecturers.length }} dosen</button>
           </div>
         </div>
 
         <!-- Detail panel -->
-        <div v-if="selected" class="space-y-4">
+        <div v-if="selected" ref="detailRef" class="space-y-4 scroll-mt-4">
+          <button
+            v-if="isStacked"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+            @click="listRef?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+          >
+            <Icon name="chevron-down" class="h-4 w-4 rotate-180" /> Pilih dosen lain
+          </button>
           <!-- Identity card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div class="flex items-start gap-4 flex-wrap">
@@ -246,7 +262,7 @@
                 <p class="text-xs font-bold text-slate-500 mb-2">
                   Daftar Tugas Akhir ({{ supervisionFor(selected).totalSupervised }})
                 </p>
-                <div class="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+                <div class="space-y-2 md:max-h-[480px] md:overflow-y-auto md:pr-1">
                   <a
                     v-for="t in supervisionFor(selected).theses"
                     :key="t.eprintId"
@@ -286,7 +302,8 @@
 <script setup>
 import Icon from '../components/ui/Icon.vue'
 import IconTile from '../components/ui/IconTile.vue'
-import { ref, computed, watch, reactive } from 'vue'
+import { ref, computed, watch, reactive, nextTick } from 'vue'
+import { useBreakpoint } from '../composables/useBreakpoint.js'
 import { prodiRegistry } from '../data/prodi/index.js'
 import { normName } from '../utils/names.js'
 import { useFilters } from '../composables/useFilters.js'
@@ -323,6 +340,23 @@ const filteredLecturers = computed(() => {
 })
 
 const selected = computed(() => data.value?.lecturers[selectedIdx.value] || null)
+
+// Layout bertumpuk (< lg): daftar dosen ringkas (8 dulu), memilih dosen → gulir ke panel detail
+const { isBelowLg: isStacked } = useBreakpoint()
+const MOBILE_LIST = 8
+const showAllLecturers = ref(false)
+watch([selectedProdi, search], () => { showAllLecturers.value = false })
+const shownLecturers = computed(() =>
+  isStacked.value && !showAllLecturers.value && !search.value.trim()
+    ? filteredLecturers.value.slice(0, MOBILE_LIST)
+    : filteredLecturers.value
+)
+const listRef = ref(null)
+const detailRef = ref(null)
+function pick(lec) {
+  selectedIdx.value = data.value.lecturers.indexOf(lec)
+  if (isStacked.value) nextTick(() => detailRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
 
 // Dosen PDDikti -> SINTA ID (lewat pddiktiId, cadangannya nama) -> foto SINTA, sama seperti Direktori Dosen
 function sintaIdFor(lec) {
