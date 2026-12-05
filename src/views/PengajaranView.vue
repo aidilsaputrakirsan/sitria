@@ -26,8 +26,10 @@
       <!-- Two-column: lecturer list + detail panel -->
       <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
         <!-- Lecturer list -->
-        <div ref="listRef" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-4">
-          <div class="p-3 border-b border-slate-100 bg-slate-50/50">
+        <!-- Desktop: panel daftar sticky setinggi layar (tidak ikut memanjang setinggi detail → tidak ada area kosong),
+             tetap terlihat saat detail di-scroll. Mobile: bertumpuk di atas detail. -->
+        <div ref="listRef" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-4 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-7.5rem)] lg:flex-col lg:self-start">
+          <div class="p-3 border-b border-slate-100 bg-slate-50/50 lg:shrink-0">
             <input
               v-model="search"
               type="text"
@@ -36,12 +38,16 @@
               class="w-full text-base sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
-          <!-- Desktop: daftar ber-scroll di samping detail. Mobile: daftar ringkas + "tampilkan semua" (tanpa scroll bersarang) -->
-          <div class="lg:max-h-[640px] lg:overflow-y-auto">
+          <p class="px-4 pt-2.5 pb-1 text-[11px] font-semibold text-slate-500 lg:shrink-0">
+            {{ filteredLecturers.length }} dosen<template v-if="search.trim()"> cocok</template>
+          </p>
+          <!-- Desktop: daftar ber-scroll di dalam panel sticky. Mobile: daftar ringkas + "tampilkan semua" (tanpa scroll bersarang) -->
+          <div ref="listScrollRef" @keydown.down.prevent="stepLecturer(1)" @keydown.up.prevent="stepLecturer(-1)" class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
             <button
               v-for="(lec, idx) in shownLecturers"
               :key="lec.pddiktiId"
               @click="pick(lec)"
+              :aria-current="data.lecturers.indexOf(lec) === selectedIdx ? 'true' : undefined"
               class="w-full text-left px-4 py-3 border-b border-slate-100 transition-colors flex items-start gap-3"
               :class="data.lecturers.indexOf(lec) === selectedIdx ? 'bg-blue-50' : 'hover:bg-slate-50'"
             >
@@ -355,7 +361,24 @@ const listRef = ref(null)
 const detailRef = ref(null)
 function pick(lec) {
   selectedIdx.value = data.value.lecturers.indexOf(lec)
-  if (isStacked.value) nextTick(() => detailRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  nextTick(() => {
+    const el = detailRef.value
+    if (!el) return
+    // Bertumpuk: selalu gulir ke detail. Desktop: hanya bila awal detail sudah ter-scroll lewat,
+    // supaya dosen baru dibaca dari atas (bukan dari tengah tabel dosen sebelumnya).
+    if (isStacked.value || el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+const listScrollRef = ref(null)
+
+// Navigasi keyboard di desktop: ↑/↓ saat fokus di daftar → dosen sebelumnya/berikutnya
+function stepLecturer(dir) {
+  const list = filteredLecturers.value
+  const i = list.indexOf(selected.value)
+  const next = list[Math.min(list.length - 1, Math.max(0, i + dir))]
+  if (!next || next === selected.value) return
+  pick(next)
+  nextTick(() => listScrollRef.value?.querySelector('[aria-current="true"]')?.focus())
 }
 
 // Dosen PDDikti -> SINTA ID (lewat pddiktiId, cadangannya nama) -> foto SINTA, sama seperti Direktori Dosen
