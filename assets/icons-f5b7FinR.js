@@ -1,0 +1,1 @@
+import{A as t}from"./index-BmahwoSX.js";import{I as s}from"./Icon-CW6z6og4.js";const c={};function I(o){if(!c[o]){const i=(p,{attrs:r})=>t(s,{...r,name:o});i.displayName=`Icon-${o}`,c[o]=i}return c[o]}export{I as i};
