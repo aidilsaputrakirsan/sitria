@@ -1,1 +1,0 @@
-import{A as t}from"./index-BxvWJSrt.js";import{I as s}from"./Icon-DCObLENE.js";const c={};function I(o){if(!c[o]){const i=(p,{attrs:r})=>t(s,{...r,name:o});i.displayName=`Icon-${o}`,c[o]=i}return c[o]}export{I as i};
