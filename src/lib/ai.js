@@ -47,7 +47,7 @@ export async function aiRequest(action, payload = {}, { signal } = {}) {
  *   onContent(text)    potongan jawaban
  *   onUsage(usage)     ringkasan token/biaya di akhir
  */
-export async function streamChat({ messages, reasoning = true, signal, onOpen, onStatus, onKeepAlive, onReasoning, onContent, onUsage }) {
+export async function streamChat({ messages, reasoning = false, temperature = 0.15, signal, onOpen, onStatus, onKeepAlive, onReasoning, onContent, onUsage }) {
   // Penjaga koneksi: bila 90 detik tidak ada data sama sekali, anggap putus
   const watchdog = new AbortController()
   let idleTimer = null
@@ -63,7 +63,7 @@ export async function streamChat({ messages, reasoning = true, signal, onOpen, o
   try {
     const res = await fetch(ENDPOINT, {
       method: 'POST', signal: watchdog.signal, headers: await headers(),
-      body: JSON.stringify({ action: 'chat', messages, reasoning }),
+      body: JSON.stringify({ action: 'chat', messages, reasoning, temperature }),
     })
     if (!res.ok || !res.body) throw await errorFrom(res)
     onOpen?.()

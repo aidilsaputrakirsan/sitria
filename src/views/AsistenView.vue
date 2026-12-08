@@ -208,6 +208,7 @@ import { useFilters } from '../composables/useFilters.js'
 import { useBreakpoint } from '../composables/useBreakpoint.js'
 import { getScroller } from '../composables/useMainScroll.js'
 import { buildContext } from '../lib/aiContext.js'
+import { runSmartRetrieval } from '../lib/aiTools.js'
 import { aiRequest, streamChat } from '../lib/ai.js'
 import { formatNumber } from '../utils/format.js'
 import Icon from '../components/ui/Icon.vue'
@@ -253,10 +254,10 @@ const shortScope = computed(() => selectedProdi.value?.name || (selectedJurusan.
 const suggestions = computed(() => {
   const target = selectedProdi.value ? `Prodi ${selectedProdi.value.name}` : shortScope.value
   return [
+    { icon: 'funding', color: '#d97706', title: 'Hibah BIMA & pendanaan', prompt: `Rincikan capaian hibah eksternal (BIMA/Kemdiktisaintek) vs internal ITK di ${target} pada periode ini: total dana, skema hibah terbesar, dan daftar dosen ketuanya.` },
     { icon: 'roadmap', color: '#0f766e', title: 'Posisi terhadap Roadmap FSTI', prompt: `Bagaimana posisi ${target} terhadap Roadmap FSTI 2025–2029 (capaian target luaran, sebaran pilar, tahap yang sedang berjalan)? Riset apa yang perlu diprioritaskan 3 tahun ke depan, dengan alasan dan calon tim.` },
-    { icon: 'expert', color: '#4f46e5', title: 'Cari tim untuk hibah', prompt: `Siapa dosen di ${target} yang paling cocok membentuk tim hibah bertema smart city / IKN? Jelaskan rekam jejaknya.` },
-    { icon: 'chart', color: '#2563eb', title: 'Bandingkan kinerja', prompt: selectedProdi.value ? `Bagaimana kinerja tridarma ${target} pada periode ini? Tampilkan ringkasan dan grafiknya, serta apa kekuatan dan kelemahannya dibanding jumlah dosennya?` : `Bandingkan kinerja penelitian, PkM, dan publikasi antar-prodi di ${target} dalam bentuk tabel dan grafik, lalu beri catatan singkat.` },
-    { icon: 'community', color: '#059669', title: 'Hilirisasi ke PkM', prompt: `Tema riset mana di ${target} yang belum diturunkan menjadi pengabdian masyarakat? Usulkan 3 ide PkM konkret.` },
+    { icon: 'chart', color: '#2563eb', title: 'Bandingkan kinerja & SDM', prompt: selectedProdi.value ? `Bagaimana kinerja tridarma dan kualifikasi SDM (S3, jabatan fungsional, rasio per dosen) di ${target} pada periode ini? Tampilkan ringkasan dan grafiknya.` : `Bandingkan kinerja penelitian, PkM, publikasi Scopus/SINTA, dan pendanaan antar-prodi di ${target} dalam bentuk tabel dan grafik, lalu beri catatan singkat.` },
+    { icon: 'community', color: '#059669', title: 'Hilirisasi riset ke PkM', prompt: `Tema riset mana di ${target} yang sudah kuat penelitiannya namun belum diturunkan menjadi pengabdian masyarakat? Usulkan 3 ide PkM konkret beserta calon tim dosennya.` },
   ]
 })
 
@@ -282,7 +283,9 @@ watch(messages, v => {
 
 // ── Langkah proses ──
 const STEP_LABEL = {
-  context: c => `Membaca data SITRIA: ${formatNumber(c.items)} karya, ${formatNumber(c.lecturers)} dosen, ${c.prodi} prodi`,
+  context: (c, extra = []) =>
+    `Membaca data SITRIA: ${formatNumber(c.items)} karya, ${formatNumber(c.lecturers)} dosen, ${c.prodi} prodi` +
+    (extra.length ? ` · query: ${extra.join(', ')}` : ''),
   send: () => 'Mengirim data ke TRIA',
   think: (_, r) => (r ? 'TRIA membaca data & berpikir' : 'TRIA membaca & menganalisis data'),
   answer: () => 'TRIA menulis jawaban',
@@ -334,19 +337,31 @@ async function answer() {
   scrollToBottom(true)
 
   try {
-    // 1. Konteks data (nyata: dihitung di browser dari data yang sudah dimuat)
+    // 1. Konteks data primer + query presisi lokal di browser
     setStep(msg, 'context', 'active')
     const c = ctx.value
-    msg.steps[0].label = STEP_LABEL.context(c.stats)
-    msg.steps[1].label = STEP_LABEL.send()
     msg.basis = `${shortScope.value} · ${periode.value.short}`
-    msg.steps[2].label = STEP_LABEL.think(null, reasoningOn)
-    msg.steps[3].label = STEP_LABEL.answer()
     const history = messages.value
       .slice(0, -1)
       .filter(x => x.content && x.status !== 'error')
       .slice(-HISTORY_TURNS)
-      .map(x => ({ role: x.role, content: x.content }))
+      .map(x => ({
+        role: x.role,
+        content: x.role === 'assistant' && x.basis && x.basis !== msg.basis
+          ? `[Catatan: jawaban berikut dibuat saat filter cakupan/periode = ${x.basis}]\n${x.content}`
+          : x.content,
+      }))
+    const retrieval = runSmartRetrieval({
+      messages: history,
+      scopeProdi: scopeProdi.value,
+      scopeLabel: scopeLabel.value,
+      inPeriod,
+      periode: periode.value,
+    })
+    msg.steps[0].label = STEP_LABEL.context(c.stats, retrieval.labels)
+    msg.steps[1].label = STEP_LABEL.send()
+    msg.steps[2].label = STEP_LABEL.think(null, reasoningOn)
+    msg.steps[3].label = STEP_LABEL.answer()
     await new Promise(r => requestAnimationFrame(r))
     setStep(msg, 'context', 'done')
 
@@ -354,8 +369,9 @@ async function answer() {
     setStep(msg, 'send', 'active')
     abort = new AbortController()
     await streamChat({
-      messages: [{ role: 'system', content: c.system }, ...history],
+      messages: [{ role: 'system', content: c.system + retrieval.supplement }, ...history],
       reasoning: reasoningOn,
+      temperature: 0.15,
       signal: abort.signal,
       onOpen: () => { setStep(msg, 'send', 'done'); setStep(msg, 'think', 'active') },
       onStatus: st => {

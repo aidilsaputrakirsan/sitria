@@ -24,7 +24,7 @@ type Env = Record<string, string | undefined>
 type CreateClient = (url: string, key: string, opts?: any) => any
 
 const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1017'
-const MAX_CHARS = 700_000 // batas ukuran prompt (± 175 ribu token)
+const MAX_CHARS = 900_000 // batas ukuran prompt (± 225 ribu token)
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -66,6 +66,7 @@ function chatStream(
   env: Env,
   messages: { role: string; content: string }[],
   reasoning: boolean,
+  temperature: number,
   clientSignal: AbortSignal | undefined,
   onUsage: (u: Record<string, number> | null) => Promise<void>,
 ) {
@@ -95,7 +96,7 @@ function chatStream(
           extras.provider.sort = ATTEMPT_SORTS[attempt - 1]
           const up = await fetchOpenRouter(env, {
             ...extras, model: env.OPENROUTER_MODEL || DEFAULT_MODEL, messages, stream: true,
-            temperature: 0.4,
+            temperature,
             // token reasoning ikut dihitung → beri ruang lebih saat Mode berpikir aktif
             max_tokens: reasoning ? 16000 : 6000,
           }, upCtrl.signal)
@@ -258,7 +259,9 @@ export async function handle(req: Request, env: Env, createClient: CreateClient)
       if (!isAdmin && (await usedToday()) >= limit) {
         return fail(`Kuota harian ${limit} pertanyaan sudah habis. Coba lagi besok.`, 429)
       }
-      return chatStream(env, messages, body.reasoning === true, req.signal, usage => recordUsage('chat', usage))
+      const rawTemp = Number(body.temperature)
+      const temp = Number.isFinite(rawTemp) ? Math.min(Math.max(rawTemp, 0), 0.6) : 0.15
+      return chatStream(env, messages, body.reasoning === true, temp, req.signal, usage => recordUsage('chat', usage))
     }
 
     case 'complete': {

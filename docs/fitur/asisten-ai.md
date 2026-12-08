@@ -20,9 +20,7 @@ flowchart LR
 
 - **API key tidak pernah ada di browser.** Browser hanya mengirim token login; Edge Function memeriksa login,
   kuota, dan hak admin, lalu meneruskan ke OpenRouter.
-- **Konteks data dibangun di browser** (`src/lib/aiContext.js`) dari data yang sudah dimuat SITRIA, mengikuti
-  filter cakupan & periode: ringkasan per prodi, tema riset, daftar dosen + kepakaran, judul karya (maks. 1.600 terbaru).
-  ±60–80 ribu token per pertanyaan ≈ $0,002.
+- **Konteks data primer + query presisi lokal dibangun di browser** (`src/lib/aiContext.js` + `src/lib/aiTools.js`) langsung dari data primer SITRIA (`sintaData`, `publications`, `pddiktiHomebase`, `pddiktiData`, `supervisionData`, `roadmap_fsti`, `research_insight`), mengikuti filter cakupan & periode: total cakupan terdeduplikasi, tren tahunan, rincian sumber hibah (BIMA Eksternal vs Internal ITK) + skema + dana + peran Ketua/Anggota, indeksasi publikasi (Scopus Q1–Q4, SINTA S1–S6, OpenAlex belum di SINTA), audit kualitas data, kualifikasi SDM/DTPS, serta pengambilan dossier lengkap multi-tahun otomatis saat pertanyaan menyebut dosen, HKI, buku, pengajaran, atau bimbingan TA.
 - **Animasi proses = event nyata**: menyiapkan konteks → menghubungi model → reasoning model di-stream (proses
   berpikir asli DeepSeek, biasanya berbahasa Inggris) → jawaban di-stream. Analisis ulang menampilkan progres
   klasifikasi per batch dan narasi per cakupan yang benar-benar sedang dikerjakan.
@@ -39,7 +37,8 @@ flowchart LR
 | `supabase/schema_ai.sql` | tabel `ai_usage` (kuota & rekap biaya) |
 | `vite.config.js` | `npm run dev` melayani `/functions/v1/ai` dengan handler yang sama (pakai `.env`) |
 | `src/lib/ai.js` | klien browser (stream SSE, JSON) |
-| `src/lib/aiContext.js` | penyusun konteks data |
+| `src/lib/aiContext.js` | penyusun konteks data primer terdeduplikasi |
+| `src/lib/aiTools.js` | mesin query & *smart retrieval* lokal (dossier dosen semua tahun, BIMA, HKI/buku, pengajaran/TA, DTPS) |
 | `src/lib/insightPipeline.js` | analisis ulang dari web |
 | `src/lib/markdown.js` | render markdown aman (semua HTML di-escape) |
 | `src/views/AsistenView.vue` | halaman chat |

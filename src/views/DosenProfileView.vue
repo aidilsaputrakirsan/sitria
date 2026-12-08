@@ -27,7 +27,7 @@
         <div class="flex flex-col items-start gap-2 md:items-end">
           <div class="flex flex-wrap items-center gap-2">
             <router-link
-              :to="{ name: 'Asisten', query: { prodi: lec.prodi.slug, q: `Ringkas rekam jejak tridarma ${lec.name} (${lec.prodi.name}) dan sarankan potensi topik hibah serta calon mitra kolaborasi di FSTI.` } }"
+              :to="{ name: 'Asisten', query: { ...(route.query.periode ? { periode: route.query.periode } : {}), q: `Ringkas rekam jejak tridarma ${lec.name} (${lec.prodi.name}) dan sarankan potensi topik hibah serta calon mitra kolaborasi di FSTI.` } }"
               class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-violet-200 hover:text-violet-700"
             >
               <Icon name="brain" class="h-4 w-4" /> Tanya TRIA
