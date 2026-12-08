@@ -104,15 +104,25 @@ export function detectLecturers(messages, maxCount = 4) {
     return [...hits.values()].sort((a, b) => b.score - a.score).slice(0, maxCount).map(x => x.lec)
   }
 
-  const userMsgs = (messages || []).filter(m => m.role === 'user' && m.content)
+  const allMsgs = (messages || []).filter(m => m.content && (m.role === 'user' || m.role === 'assistant'))
+  const userMsgs = allMsgs.filter(m => m.role === 'user')
   if (!userMsgs.length) return []
   const latest = userMsgs[userMsgs.length - 1].content
   const direct = findInText(latest)
   if (direct.length) return direct
 
-  // Fallback ke pesan user sebelumnya bila pesan terbaru singkat / merujuk kata ganti ("dia", "-nya", "beliau", "dosen tadi")
-  if (userMsgs.length >= 2 && (latest.length < 110 || /\b(dia|beliau|dosen\s+(itu|tadi|tersebut)|nya)\b/i.test(latest))) {
-    return findInText(userMsgs[userMsgs.length - 2].content).slice(0, 2)
+  // Fallback multi-turn bila pesan terbaru singkat / merujuk kata ganti ("dia", "-nya", "beliau", "ini", "tersebut")
+  if (latest.length < 120 || /\b(dia|beliau|dosen\s+(itu|tadi|tersebut)|ini|itu|tadi|nya)\b/i.test(latest)) {
+    for (let i = userMsgs.length - 2; i >= Math.max(0, userMsgs.length - 4); i--) {
+      const prevHits = findInText(userMsgs[i].content)
+      if (prevHits.length) return prevHits.slice(0, 2)
+    }
+    // Bila user belum pernah menulis namanya tapi TRIA baru saja membahas 1-2 dosen di jawaban sebelumnya
+    for (let i = allMsgs.length - 2; i >= Math.max(0, allMsgs.length - 3); i--) {
+      if (allMsgs[i].role !== 'assistant') continue
+      const asstHits = findInText(allMsgs[i].content.slice(0, 600))
+      if (asstHits.length) return asstHits.slice(0, 2)
+    }
   }
   return []
 }
