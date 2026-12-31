@@ -299,3 +299,19 @@ Kapan diubah: dokumen roadmap direvisi (pilar, peran prodi, grup riset, tahapan)
 
 Kode pilar (P1–P4) dipakai juga oleh Peta & Arah Riset (AI); selama kodenya tetap, analisis AI tidak perlu diulang.
 Detail fitur: `docs/fitur/roadmap-fsti.md`.
+
+---
+
+## K. Data publik untuk website FSTI
+
+Website FSTI (fsti.itk.ac.id) membaca daftar penelitian & pengabdian dari tabel `public_tridarma`.
+
+1. Sekali saja: jalankan isi `supabase/schema_public.sql` di Supabase → SQL Editor.
+2. Selanjutnya otomatis: `npm run upload-data` ikut memperbarui tabel ini.
+
+Untuk memeriksa isinya tanpa mengunggah: `npm run public-data`, lalu buka `cache/public_tridarma.json`.
+File yang sama dipakai bila server FSTI tidak bisa menghubungi Supabase.
+
+Yang dipublikasikan hanya judul, ketua, prodi, dan tahun. `ketua_fsti = false` berarti ketuanya dari luar
+FSTI dan dosen FSTI menjadi anggota. Bila dosen FSTI terbaca sebagai "luar" karena namanya disingkat di
+SINTA, tambahkan di `ALIAS` pada `scripts/public_tridarma.mjs`.

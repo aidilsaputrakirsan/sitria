@@ -8,7 +8,7 @@
 // lalu jalankan `npm run upload-data`.
 
 import { supabase } from '../../lib/supabase.js'
-import { normName, displayName } from '../../utils/names.js'
+import { normName, displayName, cleanLeader } from '../../utils/names.js'
 
 // nama file / key di database -> kunci di registry (dipakai komponen)
 const FILE_KEYS = {
@@ -81,21 +81,6 @@ function buildProdiList() {
   }
 }
 
-// Scraper SINTA kadang menempelkan nama skema ke nama ketua, mis.
-// "Dwi Nur Amalia PENILAIAN INTERNAL ( RKS )". Dibersihkan agar pencocokan DTPS benar.
-// Varian lain: "Nama PENELITIAN", "Nama INSTITUSI", "Nama MANDIRI ( PMK )". Nama ditulis huruf
-// campuran sedangkan sisa skema KAPITAL, jadi nama dipotong mulai kata KAPITAL pertama
-// (sama dengan clean_leader() di scripts/build_roadmap_mapping.py). Nama yang seluruhnya KAPITAL dibiarkan.
-const LEADER_NOISE = /\s+(PENILAIAN\s+)?(INTERNAL|EKSTERNAL|EXTERNAL|BIMA|SIMLITABMAS)\b.*$/
-function cleanLeader(name) {
-  const n = name.replace(LEADER_NOISE, '').trim()
-  const words = n.split(/\s+/)
-  const caps = words.map(w => { const c = w.replace(/[^A-Za-z]/g, ''); return c.length >= 3 && c === c.toUpperCase() })
-  for (let i = 1; i < words.length; i++) {
-    if (caps[i] && !caps.slice(0, i).some(Boolean)) return words.slice(0, i).join(' ')
-  }
-  return n
-}
 function cleanSintaData(sinta) {
   for (const l of sinta?.lecturers || []) {
     for (const item of [...(l.research || []), ...(l.services || [])]) {

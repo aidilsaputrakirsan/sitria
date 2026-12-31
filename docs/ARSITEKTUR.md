@@ -19,6 +19,9 @@ Vue 3 SPA di GitHub Pages (myst-tech.com/sitria/)
 ```
 
 - Tidak ada server sendiri. Keamanan data sepenuhnya dari **Row Level Security** (`supabase/schema.sql`).
+- `public_tridarma` (`supabase/schema_public.sql`) **terbuka untuk publik**: daftar penelitian & pengabdian
+  untuk website FSTI. Isinya hanya judul, ketua, prodi, tahun; tanpa dana, anggota, dan skema. Disusun oleh
+  `scripts/public_tridarma.mjs` dan ikut diperbarui setiap `npm run upload-data`.
 - `heartbeat` boleh dibaca anon, dipakai GitHub Action `supabase-keepalive.yml` agar project free tidak dijeda.
 
 ## Urutan saat aplikasi dibuka (`src/main.js`)
@@ -43,7 +46,7 @@ Vue 3 SPA di GitHub Pages (myst-tech.com/sitria/)
 Pemetaan nama file/kunci di Supabase → kunci registry ada di `FILE_KEYS`. Jenis data baru:
 tambahkan di `FILE_KEYS`, buat script yang menulis `<key>.json`, lalu `upload-data`.
 
-`cleanSintaData()` membersihkan nama ketua yang tercampur nama skema (pola sama dengan
+`cleanSintaData()` membersihkan nama ketua yang tercampur nama skema (`cleanLeader()` di `src/utils/names.js`, pola sama dengan
 `clean_leader()` di `scripts/build_roadmap_mapping.py`): nama dipotong mulai kata KAPITAL pertama.
 
 Urutan pengolahan setelah data diambil: `reconcileByRoster()` (data PDDikti/bimbingan dosen pindahan

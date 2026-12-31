@@ -10,6 +10,7 @@
         "build": "vite build",
         "preview": "vite preview",
         "upload-data": "node scripts/upload_to_supabase.mjs",
+        "public-data": "node scripts/public_tridarma.mjs",
         "lint:ui": "node scripts/lint-ui.mjs"
     },
     "dependencies": {

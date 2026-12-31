@@ -8,6 +8,9 @@
 //   src/data/prodi/<slug>/<key>.json  → prodi=<slug>,   key=<key>
 //   src/data/shared/<key>.json        → prodi='_shared', key=<key>
 //
+// Setelah itu tabel `public_tridarma` ikut diperbarui. Tabel ini TERBUKA untuk publik dan dibaca
+// website FSTI; kolomnya dibatasi di scripts/public_tridarma.mjs.
+//
 // Butuh di .env (JANGAN di-commit, JANGAN diberi prefix VITE_):
 //   VITE_SUPABASE_URL=...
 //   SUPABASE_SERVICE_ROLE_KEY=...   (Project Settings → API → service_role / secret key)
@@ -17,6 +20,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { createClient } from '@supabase/supabase-js'
+import { buildPublicTridarma } from './public_tridarma.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const url = process.env.VITE_SUPABASE_URL
@@ -71,6 +75,25 @@ if (process.argv.includes('--prune') && !failed) {
       else console.log(`🗑️  dihapus dari Supabase: ${r.prodi}/${r.key}`)
     }
     if (!stale.length) console.log('Prune: tidak ada data usang di Supabase.')
+  }
+}
+
+// Data publik untuk website FSTI. Dilewati bila ada upload yang gagal, supaya keduanya tidak berbeda.
+if (!failed) {
+  const syncedAt = new Date().toISOString()
+  const items = buildPublicTridarma().map(r => ({ ...r, synced_at: syncedAt }))
+  let error = items.length ? null : { message: 'tidak ada data lokal, tabel publik dibiarkan' }
+  for (let i = 0; i < items.length && !error; i += 500) {
+    ;({ error } = await supabase.from('public_tridarma').upsert(items.slice(i, i + 500)))
+  }
+  // Baris yang tidak ikut diperbarui barusan berarti sudah tidak ada di sumber
+  if (!error) ({ error } = await supabase.from('public_tridarma').delete().lt('synced_at', syncedAt))
+  if (error) {
+    failed++
+    console.error(`❌ public_tridarma: ${error.message}`)
+    console.error('   Bila tabelnya belum ada, jalankan supabase/schema_public.sql di SQL Editor.')
+  } else {
+    console.log(`✅ public_tridarma: ${items.length} judul (publik)`)
   }
 }
 
